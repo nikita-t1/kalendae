@@ -1,3 +1,4 @@
+import zones from '../zones.json'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { fields, editEvent, readEvent } from '../../shared/calendar'
@@ -29,6 +30,18 @@ export async function save(
   old: any,
   event: ReturnType<typeof readEvent> | null,
 ) {
+  if (event?.data.zone && event.data.zone !== 'UTC') {
+    const zone = event.data.zone
+    const block = (zones as Record<string, string>)[zone]
+    if (
+      typeof block === 'string' &&
+      !event.ics.includes('\r\nTZID:' + zone + '\r\n')
+    ) {
+      event = parseObject(
+        event.ics.replace('BEGIN:VEVENT', () => block + '\r\nBEGIN:VEVENT'),
+      )
+    }
+  }
   if (!old && !event) return fail(404, 'Unknown event')
   const { rev } = await one(
     q,

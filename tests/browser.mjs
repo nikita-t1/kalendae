@@ -4,13 +4,15 @@ import assert from 'node:assert/strict'
 assert.ok(
   ['localhost', '127.0.0.1'].includes(new URL(process.env.APP_URL).hostname),
 )
-const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+})
 try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     timezoneId: 'Europe/Berlin',
   })
-  const p = await context.newPage()
+  let p = await context.newPage()
   p.setDefaultTimeout(6000)
   p.on('pageerror', (err) => console.log('ERROR', err.message))
   p.on('console', (m) => {
@@ -41,7 +43,7 @@ try {
     await api('calendars', { ...cals[0], color: '#74c67a' })
     await api('events', {
       calendarId: cals[0].id,
-      id: events[0].id,
+      id: events.find((e) => !e.deleted).id,
       opId: crypto.randomUUID(),
       kind: 'delete',
     })
@@ -89,7 +91,12 @@ try {
     await navigator.serviceWorker.ready
   })
   await p.reload()
-  await p.waitForSelector('.card')
+  await p.getByText('Lunch with Sam', { exact: true }).last().waitFor()
+  assert.equal(await p.locator('.card').count(), 3)
+  await p.getByRole('button', { name: 'Next day' }).click()
+  await p.getByText('No events for this day').waitFor()
+  await p.getByRole('button', { name: 'Previous day' }).click()
+  await p.locator('.heading').hover()
   await p.screenshot({ path: (process.env.OUTPUT_DIR || '.') + '/desktop.png' })
   await p.setViewportSize({ width: 390, height: 844 })
   await p.screenshot({ path: (process.env.OUTPUT_DIR || '.') + '/phone.png' })
@@ -98,9 +105,13 @@ try {
   await p.locator('dialog input[required]').first().fill('Train ride')
   await p.getByRole('button', { name: 'Save', exact: true }).click()
   await p.waitForSelector('.card em')
-  await p.reload({ waitUntil: 'domcontentloaded' })
+  await p.close()
+  p = await context.newPage()
+  p.setDefaultTimeout(7500)
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.goto(process.env.APP_URL, { waitUntil: 'domcontentloaded' })
   await p.waitForSelector('.card em')
-  console.log('offline reload OK')
+  console.log('Offline tab close and reopen OK')
   await context.setOffline(false)
   await p.waitForSelector('.card em', { state: 'detached' })
   const ok = await p.evaluate(async () =>

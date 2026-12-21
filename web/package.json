@@ -10,10 +10,14 @@
     "build": "nuxt build",
     "start": "node .output/server/index.mjs",
     "check": "nuxt typecheck",
-    "test": "node --experimental-strip-types --test tests/*.test.ts"
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "predev": "node zones.mjs",
+    "precheck": "node zones.mjs",
+    "prebuild": "node zones.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
+    "@touch4it/ical-timezones": "^1.9.0",
     "date-holidays": "^3.40.1",
     "dexie": "^4.4.7",
     "drizzle-orm": "^0.45.4",

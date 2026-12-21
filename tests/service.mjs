@@ -88,6 +88,8 @@ for (const [path, needle] of [
   assert.ok(res.text.includes(needle), res.text.slice(0, 200))
 }
 const { text, headers } = await call(file, 'GET', undefined, dav)
+assert.match(text, /BEGIN:VTIMEZONE/)
+assert.match(text, /TZID:Europe\/Berlin/)
 const put = {
   ...dav,
   'If-Match': headers.get('ETag'),
@@ -165,3 +167,38 @@ if (!process.argv[2]) {
     'Holiday subscription, read-only permissions, refresh and removal passed',
   )
 }
+const syncBody = (cursor = '') =>
+  '<d:sync-collection xmlns:d="DAV:"><d:sync-token>' +
+  cursor +
+  '</d:sync-token><d:sync-level>1</d:sync-level><d:prop><d:getetag/></d:prop></d:sync-collection>'
+const cursorOf = (s) => s.match(/<d:sync-token>([^<]+)<\/d:sync-token>/)[1]
+const oldToken = cursorOf(
+  (await call(dir, 'REPORT', syncBody(), dav, 207)).text,
+)
+const newFile = dir + 'from-dav.ics'
+const create = text.replace(/UID:[^\r\n]+/, 'UID:second@testing.invalid')
+await call(newFile, 'PUT', create, { ...dav, 'If-None-Match': '*' }, 201)
+await call(newFile, 'PUT', create, { ...dav, 'If-None-Match': '*' }, 412)
+const delta = (await call(dir, 'REPORT', syncBody(oldToken), dav, 207)).text
+assert.ok(delta.includes(newFile) && !delta.includes(file))
+const multi =
+  '<c:calendar-multiget xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><d:getetag/><c:calendar-data/></d:prop><d:href>' +
+  newFile +
+  '</d:href></c:calendar-multiget>'
+assert.match(
+  (await call(dir, 'REPORT', multi, dav, 207)).text,
+  /UID:second@testing.invalid/,
+)
+await call(newFile, 'DELETE', undefined, dav, 204)
+assert.match(
+  (await call(dir, 'REPORT', syncBody(cursorOf(delta)), dav, 207)).text,
+  /404 Not Found/,
+)
+const davKey = (await api('access', null, token)).sessions.find(
+  (x) => x.kind === 'dav',
+).key
+await api('revoke', { key: davKey }, token)
+await call(file, 'GET', undefined, dav, 401)
+console.log(
+  'DAV create, incremental sync, multiget, delete and app password revocation passed',
+)

@@ -15,3 +15,4 @@ dist/
 .idea/
 *.sqlite*
 *.bundle
+/web/server/zones.json
