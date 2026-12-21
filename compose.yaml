@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
     init: true
     environment:
+      ALLOW_LAN_HTTP: ${ALLOW_LAN_HTTP:-false}
       APP_URL: ${APP_URL:?Set the public HTTPS origin}
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       PGHOST: postgres

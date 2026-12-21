@@ -6,6 +6,7 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
+      ALLOW_LAN_HTTP: ${ALLOW_LAN_HTTP:-false}
       APP_URL: ${APP_URL:?Set APP_URL}
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       PGHOST: postgres

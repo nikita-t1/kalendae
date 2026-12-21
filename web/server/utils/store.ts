@@ -1,3 +1,4 @@
+import { allowedOrigin } from './origin'
 import { Pool } from 'pg'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { sql } from 'drizzle-orm'
@@ -50,11 +51,8 @@ export async function init() {
   )
     throw Error('Configure APP_URL and PostgreSQL')
   const url = new URL(process.env.APP_URL)
-  if (
-    url.protocol !== 'https:' &&
-    !['127.0.0.1', 'localhost'].includes(url.hostname)
-  )
-    throw Error('Use HTTPS outside localhost')
+  if (!allowedOrigin(url, process.env.ALLOW_LAN_HTTP === 'true'))
+    throw Error('Use HTTPS or explicitly enable ALLOW_LAN_HTTP for a private test IP')
   await write(async (q) => {
     await q.execute(
       sql.raw(`

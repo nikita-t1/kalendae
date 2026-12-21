@@ -53,6 +53,31 @@ class RequestFailed implements Exception {
   String toString() => message;
 }
 
+Uri serverOrigin(String address, {bool allowLan = false}) {
+  final u = Uri.parse(address.trim());
+  final ip = InternetAddress.tryParse(u.host);
+  final local =
+      ip != null &&
+      ip.type == InternetAddressType.IPv4 &&
+      ip.address == u.host &&
+      RegExp(
+        r'^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)',
+      ).hasMatch(u.host);
+  if ((u.scheme != 'https' && !(allowLan && u.scheme == 'http' && local)) ||
+      u.host.isEmpty ||
+      u.userInfo.isNotEmpty ||
+      u.hasQuery ||
+      u.hasFragment ||
+      (u.path.isNotEmpty && u.path != '/') ||
+      u.port < 1 ||
+      u.port > 65535) {
+    throw const FormatException(
+      'Use HTTPS or enable HTTP for a private IPv4 address',
+    );
+  }
+  return u;
+}
+
 class CalendarStore extends ChangeNotifier {
   final Cache db;
   final storage = const FlutterSecureStorage();
@@ -74,37 +99,46 @@ class CalendarStore extends ChangeNotifier {
     return s;
   }
 
-  Future<Json> call(String path, [Json? payload]) async {
-    final uri = Uri.parse('$url/api/v1/$path');
-    final headers = {
-      'X-Kalendae': 'android',
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    };
-    final response =
-        await (payload == null
-                ? http.get(uri, headers: headers)
-                : http.post(uri, body: jsonEncode(payload), headers: headers))
-            .timeout(const Duration(seconds: 12));
+  Future<http.Response> request(String path, [Json? payload]) async {
+    final origin = serverOrigin(url, allowLan: true);
+    final req =
+        http.Request(
+            payload == null ? 'GET' : 'POST',
+            Uri.parse('${origin.origin}/api/v1/$path'),
+          )
+          ..followRedirects = false
+          ..headers.addAll({
+            'X-Kalendae': 'android',
+            'Content-Type': 'application/json',
+            if (path != 'login' && token.isNotEmpty)
+              'Authorization': 'Bearer $token',
+          });
+    if (payload != null) req.bodyBytes = utf8.encode(jsonEncode(payload));
+    final response = await req
+        .send()
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 12));
     if (response.statusCode != 200) {
       throw RequestFailed(
         response.statusCode,
         'HTTP ${response.statusCode} · $path',
       );
     }
+    return response;
+  }
+
+  Future<Json> call(String path, [Json? payload]) async {
+    final response = await request(path, payload);
     return jsonDecode(utf8.decode(response.bodyBytes)) as Json;
   }
 
-  Future<void> login(String address, String user, String password) async {
-    final u = Uri.parse(address.trim());
-    if (u.scheme != 'https' ||
-        u.host.isEmpty ||
-        u.userInfo.isNotEmpty ||
-        u.hasQuery ||
-        u.hasFragment ||
-        u.path.length > 1) {
-      throw const FormatException('Use https://host');
-    }
+  Future<void> login(
+    String address,
+    String user,
+    String password, {
+    bool allowLan = false,
+  }) async {
+    final u = serverOrigin(address, allowLan: allowLan);
     if (data != null &&
         (url != u.origin || data!['user']['name'] != user.toLowerCase())) {
       throw StateError('Sign in with the same account');

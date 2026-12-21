@@ -119,7 +119,7 @@ class _Login extends State<Login> {
       name = TextEditingController(),
       password = TextEditingController();
   String error = '';
-  bool busy = false;
+  bool busy = false, allowLan = false;
   @override
   void initState() {
     super.initState();
@@ -141,7 +141,12 @@ class _Login extends State<Login> {
       error = '';
     });
     try {
-      await widget.s.login(host.text, name.text.trim(), password.text);
+      await widget.s.login(
+        host.text,
+        name.text.trim(),
+        password.text,
+        allowLan: allowLan,
+      );
     } catch (e) {
       if (mounted) setState(() => error = e.toString());
     } finally {
@@ -176,6 +181,27 @@ class _Login extends State<Login> {
                 decoration: const InputDecoration(
                   labelText: 'Server',
                   hintText: 'https://calendar.example.org',
+                ),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: allowLan,
+                onChanged: busy
+                    ? null
+                    : (v) => setState(() => allowLan = v == true),
+                title: Text(
+                  tr(
+                    context,
+                    'Allow local HTTP for testing',
+                    'Lokales HTTP zum Testen erlauben',
+                  ),
+                ),
+                subtitle: Text(
+                  tr(
+                    context,
+                    'Private IP only. Password and calendars travel unencrypted.',
+                    'Nur private IP. Passwort und Kalender werden unverschlüsselt übertragen.',
+                  ),
                 ),
               ),
               TextField(
