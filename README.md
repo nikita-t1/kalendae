@@ -7,7 +7,26 @@ Use a disposable calendar first. Read [verification and gaps](docs/status.md) be
 
 [Kurzanleitung auf Deutsch](docs/quickstart-de.md) · [Approved design](docs/handoff/Approved-UI.png) · [Flutter test render](docs/screenshots/flutter.png)
 
-## First launch with Docker Compose
+## Try it on your computer
+
+Use a Bash shell with Docker Compose v2, or a regular user account on Linux x86-64 with glibc, Node.js 24 and npm. In the extracted project directory, run the launcher.
+
+~~~bash
+bash start-local.sh
+~~~
+
+1. The first run downloads dependencies and builds Nuxt. The launcher prefers Docker Compose if installed. To choose a mode explicitly, use `bash start-local.sh --native` or `bash start-local.sh --docker`.
+2. Wait until Nuxt is listening, then open [http://127.0.0.1:3000](http://127.0.0.1:3000) **on that computer**. Keep the same address for login and edits. The app checks the browser origin.
+3. On the first visit paste the setup token printed by the launcher and choose a username and a password of at least 12 characters. Use synthetic data for this alpha. Create a test event with **New event**.
+4. Use Ctrl+C to stop the server. Run the same command in the same folder to restart. Each mode keeps a separate database. Use the same mode for subsequent runs.
+
+This starts the compiled Nuxt server and PostgreSQL on your computer. No SWAG, domain, TLS certificate or external PostgreSQL instance is needed. The web port binds to IPv4 loopback only. A phone cannot reach this address on another computer. Close any other app on port 3000 first.
+
+The hidden `.kalendae-local` directory contains local secrets. Keep it private and retain it between runs. Native mode also keeps the PostgreSQL data there and uses loopback port 38341. Docker mode uses its own Compose project named `kalendae-local` and stores its database in the project's `database` volume. Use a single local instance per computer. Avoid switching installations in a browser profile that has unsent offline edits.
+
+Native mode reuses the built server after the first launch. Rebuild changed web source with `(cd web && npm run build)` while the server is stopped. For live editing with your own development database see the Development section.
+
+## Homelab deployment with Docker Compose
 
 This assumes an existing SWAG installation with DNS and a trusted certificate for the calendar hostname. Only SWAG publishes HTTPS. No PostgreSQL or Kalendae host port is required.
 

@@ -1,0 +1,7 @@
+{
+  "name": "kalendae-local-postgres",
+  "private": true,
+  "dependencies": {
+    "@embedded-postgres/linux-x64": "19.0.0-beta.20"
+  }
+}

@@ -1,0 +1,40 @@
+# Standalone laptop preview. Launch via start-local.sh so secrets are generated locally.
+name: kalendae-local
+services:
+  kalendae:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      APP_URL: http://127.0.0.1:3000
+      PGHOST: postgres
+      PGDATABASE: kalendae
+      PGUSER: kalendae
+      PGPASSWORD: ${KALENDAE_LOCAL_DB_PASSWORD:?Run start-local.sh}
+      SETUP_TOKEN: ${KALENDAE_LOCAL_SETUP_TOKEN:?Run start-local.sh}
+      TZ: Europe/Berlin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [local, private]
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: kalendae
+      POSTGRES_USER: kalendae
+      POSTGRES_PASSWORD: ${KALENDAE_LOCAL_DB_PASSWORD:?Run start-local.sh}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kalendae -d kalendae"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    networks: [private]
+volumes:
+  database:
+networks:
+  local: {}
+  private:
+    internal: true

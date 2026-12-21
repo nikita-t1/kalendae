@@ -39,3 +39,10 @@ The [Flutter render](screenshots/flutter.png) comes from the widget test. The [a
 - Account and calendar administration is primarily on the web. Some messages remain English. Uploaded data, upstream subscription URLs and cached calendars require trusted devices and private storage. Review [security notes](../SECURITY.md) before testing.
 
 See [operations](operations.md) for reproduction steps and [architecture](architecture.md) for the implementation decisions. The next release gate is an isolated Compose and SWAG installation with a real Thunderbird profile, plus an Android build and offline device run.
+
+
+## Local launcher follow-up
+
+A separate local preview launcher was added after the alpha tag. On Linux x86-64 with Node 24, a fresh source copy installed dependencies, built Nuxt and started PostgreSQL on loopback. A Chromium run created an administrator and an event. After terminating both services, a second run signed in again and loaded the same event. Both shutdowns stopped PostgreSQL. The test deliberately supplied an invalid inherited DATABASE_URL to confirm that the launcher used its own database. The native preview pins the npm-distributed PostgreSQL 19.0.0-beta.20 package for local testing only.
+
+The additional standalone Compose file passed configuration validation with Docker Compose 2.39.4. No Docker daemon was available for a runtime test. Neither mode publishes to a homelab or registers a public URL.

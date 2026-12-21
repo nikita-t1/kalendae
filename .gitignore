@@ -26,3 +26,5 @@ dist/
 *.ics
 !docs/handoff/fixtures/*.ics
 /compose.override.yaml
+
+/.kalendae-local/
