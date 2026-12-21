@@ -20,7 +20,7 @@ A successful debug build produces `build/app/outputs/flutter-apk/app-debug.apk`.
 
 1. Confirm the installed server and APK include the required changes. Use a disposable account. The first login needs network access. The ordinary origin uses a trusted HTTPS certificate.
 2. For an isolated LAN test, type the full origin, for example `http://192.168.1.50:3000`, and select **Allow local HTTP for testing**. Use a literal RFC 1918 IPv4 address or loopback. Paths other than a trailing slash, queries, fragments and embedded credentials are rejected. The client disables redirects. See [server configuration](../README.md#local-android-testing).
-3. A physical phone's `127.0.0.1` reaches the phone itself. The emulator's `10.0.2.2` can reach the host loopback in a standard emulator setup. The laptop launcher only listens on loopback. Check that the existing test listener is reachable before changing server settings.
+3. A physical phone's `127.0.0.1` reaches the phone itself. The emulator's `10.0.2.2` can reach the host loopback in a standard emulator setup. For a physical phone, run `bash start-local.sh --lan` from the repository root and use the printed address. Keep the same Docker or native mode as the account setup.
 4. The saved URL and token allow subsequent sync to the same address. HTTP exposes the password, bearer token and calendar to interception. Finish pending edits and sign out before switching servers. An existing snapshot restricts reauthentication to the same server and account.
 
 ## Using the app

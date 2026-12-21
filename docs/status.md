@@ -1,8 +1,17 @@
 # kalendae · 0.1.0-alpha.5-dev
 
-**21 December 2026 · Unreleased · Source at `883af82`**. The handoff commit changes documentation and captures only. The final implementation commit was `46bd41a`. The last release tag is `v0.1.0-alpha.4`.
+**21 December 2026 · Unreleased**. The last release tag is `v0.1.0-alpha.4`.
 
-## Latest verification
+## Local LAN preview verification
+
+Fedora 44 x86-64, based on handoff `602012d` with the launcher changes. All services used separate disposable data. The existing installation was left stopped.
+
+- Passed `bash tests/local.sh` with Docker Compose 5.8.0. Checked loopback defaults, private IPv4 selection, invalid address rejection, the rendered application origin and PostgreSQL isolation.
+- Passed Docker Compose with PostgreSQL 17. On loopback, `node tests/service.mjs` and `node tests/service.mjs restart` passed. The first restart probe hit a connection reset. A fresh run with readiness retries passed. On an empty separate stack, the host reached `/health` on the selected LAN address only. The test copy used a distinct Compose project name and detached mode.
+- Passed `npm run check`, `npm test` (5/5) and `npm run build` after adding the omitted recurrence fixtures to the disposable source copy. Node 24.11.0 produced npm engine warnings for packages requesting 24.15.0 or later in the 24.x line. Native preview startup and shutdown passed in both modes. The host reached `/health` on the expected interface and PostgreSQL 19 stayed on loopback.
+- Passed Flutter analysis, ten host tests and the separately enabled live API case against the loopback Compose server. Verified offline replay and calendar export with mock secure storage. Physical phone access and native OS behavior still need a device check. No browser, SWAG or Thunderbird rerun in this pass.
+
+## Handoff verification through `883af82`
 
 Linux x86-64, Node 24.24.0, installed dependencies, local production build, fresh disposable PostgreSQL 19 on IPv4 loopback, Chromium and Flutter host tests. This run used synthetic accounts and no live household data.
 

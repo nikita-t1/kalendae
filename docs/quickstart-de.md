@@ -23,7 +23,7 @@ Im Browser steht die zweite Navigation links neben dem gewählten Bereich. Auf s
 
 Verwende im Alltag HTTPS. Für einen isolierten Test mit Wegwerfdaten kannst du bei der Anmeldung **Lokales HTTP zum Testen erlauben** aktivieren und eine private IPv4-Adresse mit Port wie `http://192.168.1.50:3000` eingeben. Passwort, Sitzungstoken und Kalender sind bei HTTP unverschlüsselt.
 
-Ist die Serveradresse selbst eine private HTTP-Adresse, setze im Anwendungsdienst `APP_URL` auf diese Adresse und `ALLOW_LAN_HTTP=true`. Der Dienst muss vom Telefon aus erreichbar sein. Die lokalen Startskripte lauschen nur auf dem jeweiligen Rechner. Auf dem Telefon zeigt `127.0.0.1` auf das Telefon selbst. [Hinweise zum Testbetrieb](../README.md#local-android-testing)
+Lege das Testkonto zuerst am Rechner mit `bash start-local.sh` an. Warte auf den Abgleich und beende den Dienst mit Strg+C. Starte ihn im gleichen Modus (Docker oder nativ) mit `bash start-local.sh --lan`. Gib die angezeigte Adresse auf dem Telefon im selben Netz ein. Bei mehreren Netzwerkkarten kannst du die private IPv4-Adresse des Rechners angeben, zum Beispiel `bash start-local.sh --lan 192.168.1.50`. Ohne `--lan` ist der Dienst wieder nur lokal erreichbar. Auf dem Telefon zeigt `127.0.0.1` auf das Telefon selbst. [Hinweise zum Testbetrieb](../README.md#local-android-testing)
 
 ## Termine und Freigaben
 

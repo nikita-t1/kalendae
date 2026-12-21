@@ -6,7 +6,7 @@ Use a fresh throwaway database. The test scripts create users, write and delete 
 
 ### Start a disposable test instance
 
-Use Node 24 and a fresh empty database. The committed [workflow](../.github/workflows/checks.yml) illustrates an isolated PostgreSQL 17 Compose job. The latest local check used PostgreSQL 19 over loopback. Keep the production app and test database separate. The native preview launcher uses its own database and credentials. Do not direct this suite at a running preview containing any data you want to keep.
+Use Node 24 and a fresh empty database. The committed [workflow](../.github/workflows/checks.yml) illustrates an isolated PostgreSQL 17 Compose job. Keep the production app and test database separate. The native preview launcher uses its own database and credentials. Do not direct this suite at a running preview containing any data you want to keep.
 
 From the repository root, set DATABASE_URL in the environment to the dedicated test database. Verify that database independently. Keep the same shell for the commands below so that the generated token stays available. Confirm that the test port is unused. Adjust it consistently if needed.
 
@@ -57,6 +57,7 @@ The response must contain `"ready":true`. Confirm the process is the one just st
 
 ### Additional release checks
 
+- Run `bash tests/local.sh` with Docker Compose and Python 3 to check launcher argument handling, route selection and port mappings without starting services. For a separate [phone test](../README.md#local-android-testing), use an isolated LAN and disposable data. Verify the printed URL from the phone and confirm that PostgreSQL has no LAN listener. Never run the automated account fixtures against a LAN listener.
 - Run [the Android build and device checks](../mobile/README.md). Check a reachable private IP and port with HTTP opted in, HTTP denial without opt-in, HTTPS login, offline changes, restart, calendar exports, notifications and OS save cancellation. A loopback host test cannot confirm Android network policy.
 - On both clients verify a known place, no matches, a provider outage, reconnect and disabling weather. Check a six-week month near New Year starting on Sunday. Test ICS with multiple calendars, a long non-ASCII name, a recurring exception and a deleted item. Compare UIDs after import into a separate test calendar.
 - On a disposable deployment verify PostgreSQL 17 and a real proxy. Confirm DAV discovery at the base URL and /.well-known/caldav, Location, authentication, PROPFIND, REPORT and conditional writes. Use a fresh Thunderbird profile. Record the client version, discovery method, permissions and event round trip. Manual /dav/ setup is a separate diagnostic.

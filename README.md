@@ -44,7 +44,15 @@ Weather is off by default. Kalendae sends only the search term and language for 
 
 If the test server already accepts HTTP on your LAN, enter its full address, for example `http://192.168.1.50:3000`, and select **Allow local HTTP for testing** at sign-in. Use disposable data on an isolated network. Anyone able to intercept traffic can read the password, session token and calendars. Use HTTPS for normal operation.
 
-If configuring a server with a private HTTP origin, set `APP_URL=http://192.168.1.50:3000` and `ALLOW_LAN_HTTP=true` on the application service, substituting your host address and port. Restart the service with that configuration. These settings do not publish ports. The laptop preview launcher stays bound to loopback. The phone needs a reachable private address. For the Android emulator, `http://10.0.2.2:3000` usually reaches the host loopback preview. Use HTTPS or localhost for the browser's offline features.
+For a laptop preview, create the test account on loopback first. Finish pending edits and stop the launcher with Ctrl+C. Restart using the same mode (Docker or native) to keep the same database.
+
+~~~sh
+bash start-local.sh --lan
+~~~
+
+On Linux this uses the first default route's private IPv4 source address. To select a specific interface or if detection fails, pass the computer's address, for example `bash start-local.sh --docker --lan 192.168.1.50`. Both modes bind the app to the selected address on port 3000 and keep PostgreSQL private. Enter the printed Android server URL on a phone on the same LAN. Check `/health` at that address from the phone if sign-in fails. Stop and restart without `--lan` to return to loopback. Use loopback or HTTPS for the browser's offline features.
+
+For a separately managed server, set `APP_URL` to the exact private HTTP origin and `ALLOW_LAN_HTTP=true` on the application service. These settings alone do not publish ports. For the Android emulator, `http://10.0.2.2:3000` usually reaches the host loopback preview.
 
 ## Other preferences
 
@@ -71,7 +79,7 @@ bash start-local.sh
 3. On the first visit paste the setup token printed by the launcher and choose a username and a password of at least 12 characters. Use synthetic data for this alpha. Create a test event with **New event**.
 4. Use Ctrl+C to stop the server. Run the same command in the same folder to restart. Each mode keeps a separate database. Use the same mode for subsequent runs.
 
-This starts the compiled Nuxt server and PostgreSQL on your computer. No SWAG, domain, TLS certificate or external PostgreSQL instance is needed. The web port binds to IPv4 loopback only. A phone cannot reach this address on another computer. Close any other app on port 3000 first.
+This starts the compiled Nuxt server and PostgreSQL on your computer. No SWAG, domain, TLS certificate or external PostgreSQL instance is needed. The web port defaults to IPv4 loopback. See [local Android testing](#local-android-testing) for LAN access. Close any other app on port 3000 first.
 
 The hidden `.kalendae-local` directory contains local secrets. Keep it private and retain it between runs. Native mode also keeps the PostgreSQL data there and uses loopback port 38341. Docker mode uses its own Compose project named `kalendae-local` and stores its database in the project's `database` volume. Use a single local instance per computer. Avoid switching installations in a browser profile that has unsent offline edits.
 
