@@ -11,6 +11,7 @@ import 'reminders.dart';
 
 const indigo = Color(0xff3f51b5);
 const orange = Color(0xffff9800);
+const appMark = AssetImage('assets/kalendae.png');
 Color calendarColor(Json c) =>
     Color(int.parse('ff${c['color'].substring(1)}', radix: 16));
 Future<void> main() async {
@@ -157,7 +158,12 @@ class _Login extends State<Login> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(LucideIcons.calendarDays, color: indigo, size: 54),
+              const Image(
+                image: appMark,
+                height: 54,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(height: 8),
               const Text(
                 'kalendae',
                 textAlign: TextAlign.center,
@@ -250,6 +256,12 @@ class _Planner extends State<Planner> {
         child: ListView(
           children: [
             const ListTile(
+              leading: Image(
+                image: appMark,
+                width: 30,
+                height: 30,
+                excludeFromSemantics: true,
+              ),
               title: Text(
                 'kalendae',
                 style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600),

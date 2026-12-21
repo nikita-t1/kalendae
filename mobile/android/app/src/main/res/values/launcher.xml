@@ -1,0 +1,4 @@
+<resources>
+    <item type="mipmap" name="ic_launcher">@drawable/kalendae</item>
+    <color name="launcher_background">#F5F6FC</color>
+</resources>

@@ -457,7 +457,7 @@ async function alerts() {
     await reg!.showNotification('kalendae', {
       body: title,
       tag,
-      icon: '/icon.svg',
+      icon: '/icon-192.png',
     });
     localStorage.setItem(key, String(Date.now()));
   }
@@ -517,7 +517,7 @@ onMounted(async () => {
         })
       "
     >
-      <h1><img src="/icon.svg" width="30" /> kalendae</h1>
+      <h1><img src="/icon.svg" alt="" width="30" height="30" /> kalendae</h1>
       <h2>
         {{
           setup
@@ -557,7 +557,7 @@ onMounted(async () => {
   <div v-else class="shell" :class="{ collapsed, drawer }">
     <div v-if="drawer" class="shade" @click="drawer = false"></div>
     <aside>
-      <h1><img src="/icon.svg" width="26" /><span>kalendae</span></h1>
+      <h1><img src="/icon.svg" alt="" width="26" height="26" /><span>kalendae</span></h1>
       <button
         class="primary new"
         @click="edit()"

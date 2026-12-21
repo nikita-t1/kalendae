@@ -1,1 +1,13 @@
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect fill="#3f51b5" width="64" height="64" rx="14"/><rect x="10" y="13" width="44" height="42" rx="8" fill="white"/><path d="M10 26V21Q10 13 18 13H46Q54 13 54 21V26" fill="#ff9800"/><path stroke="#171a2c" stroke-width="4" stroke-linecap="round" d="M21 10V18M43 10V18"/><path fill="#3f51b5" d="M21 32H27V39L35 32H43L33 41L44 50H35L27 43V50H21Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="464" height="464" viewBox="0 0 464 464">
+  <title>kalendae</title>
+  <!-- The two back pages fan out under the date. -->
+  <path fill="#7B9EFF" d="M56 344 H438 L430 426 Q427 464 388 463 L64 445 Q36 442 39 414 Z"/>
+  <path fill="#547BDB" d="M57 397 H433 L432 408 Q425 413 411 414 L95 447 L53 444 Z"/>
+  <path fill="#78EFD7" d="M19 330 H451 V362 Q451 404 411 408 L66 444 Q25 448 22 410 Z"/>
+  <!-- Indigo face with two half-round side notches. -->
+  <path fill="#3964E4" d="M90 1 H374 C418 1 454 37 454 81 V94 Q454 97 451 98 C422 107 422 151 451 160 Q454 161 454 164 V335 C454 373 424 401 387 402 L79 407 C41 407 10 378 10 339 V164 Q10 161 13 160 C42 151 42 107 13 98 Q10 97 10 94 V81 C10 37 46 1 90 1 Z"/>
+  <path fill="#FFFFFF" d="M100 61 A26 26 0 1 1 152 61 A26 26 0 1 1 100 61 Z M312 61 A26 26 0 1 1 364 61 A26 26 0 1 1 312 61 Z"/>
+  <!-- The numerals are outlines so the icon never depends on a font. -->
+  <path fill="#FFFFFF" d="M94 193 C98 155 129 132 171 132 C219 132 247 157 247 195 C247 219 236 234 217 253 L163 306 H252 Q254 306 254 308 V352 Q254 354 252 354 H100 Q98 354 98 352 V310 L181 228 C191 218 197 210 197 198 C197 184 187 174 172 174 C155 174 145 184 140 203 Q139 208 135 207 L96 197 Q93 196 94 193 Z"/>
+  <path fill="#FFFFFF" d="M267 177 L323 133 H360 Q362 133 362 135 V352 Q362 354 360 354 H316 Q314 354 314 352 V191 L267 226 Z"/>
+</svg>

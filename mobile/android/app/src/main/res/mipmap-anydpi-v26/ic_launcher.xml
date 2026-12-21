@@ -1,0 +1,7 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/launcher_background"/>
+    <foreground>
+        <!-- Keep the fanned pages inside circular and squircle launcher masks. -->
+        <inset android:drawable="@drawable/kalendae" android:inset="26%"/>
+    </foreground>
+</adaptive-icon>

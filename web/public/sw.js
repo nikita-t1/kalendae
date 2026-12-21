@@ -1,5 +1,13 @@
 // The install step caches the shell and its versioned assets. No user responses are cached.
-const cacheName = 'kalendae-shell-3';
+const cacheName = 'kalendae-shell-4';
+const publicAssets = [
+  '/app.webmanifest',
+  '/icon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable.png',
+  '/apple-touch-icon.png',
+];
 const pages = new Set(['/', '/calendar', '/agenda', '/trash', '/settings']);
 self.addEventListener('install', (e) =>
   e.waitUntil(
@@ -15,7 +23,10 @@ self.addEventListener('install', (e) =>
           ),
         ),
       ];
-      await cache.addAll(['/icon.svg', '/app.webmanifest', ...assets]);
+      await cache.addAll([
+        ...publicAssets.map((path) => new Request(path, { cache: 'reload' })),
+        ...assets,
+      ]);
       await cache.put('/', shell);
       await self.skipWaiting();
     })(),
@@ -25,7 +36,7 @@ self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
       await Promise.all(
-        ['kalendae-shell-1', 'kalendae-shell-2'].map((key) =>
+        ['kalendae-shell-1', 'kalendae-shell-2', 'kalendae-shell-3'].map((key) =>
           caches.delete(key),
         ),
       );
@@ -43,7 +54,7 @@ self.addEventListener('fetch', (e) => {
     url.origin !== location.origin ||
     e.request.method !== 'GET' ||
     (!shell &&
-      !['/icon.svg', '/app.webmanifest'].includes(url.pathname) &&
+      !publicAssets.includes(url.pathname) &&
       !url.pathname.startsWith('/_nuxt/'))
   )
     return;

@@ -9,7 +9,8 @@ export default defineNuxtConfig({
       meta: [{ name: 'theme-color', content: '#3F51B5' }],
       link: [
         { rel: 'manifest', href: '/app.webmanifest' },
-        { rel: 'icon', href: '/icon.svg' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
     },
   },

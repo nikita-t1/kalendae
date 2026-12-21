@@ -21,6 +21,7 @@ try {
   await context.clock.setFixedTime(new Date('2026-12-21T09:00:00Z'))
   await p.goto(process.env.APP_URL)
   await p.locator('input[autocomplete=username]').fill('alex')
+  await p.locator('.welcome h1 img').evaluate((image) => image.decode())
   await p.locator('input[type=password]').fill('test-password-only')
   await p.getByText('Sign in', { exact: true }).last().click()
   await p.locator('.new').waitFor()
@@ -111,6 +112,34 @@ try {
   await p.setViewportSize({ width: 390, height: 844 })
   await p.goto(process.env.APP_URL, { waitUntil: 'domcontentloaded' })
   await p.waitForSelector('.card em')
+  const icons = await p.evaluate(async () => {
+    const manifest = await (
+      await fetch(document.querySelector('link[rel=manifest]').href)
+    ).json()
+    const sources = [
+      ...manifest.icons.map((icon) => icon.src),
+      document.querySelector('link[rel=apple-touch-icon]').getAttribute('href'),
+    ]
+    return Promise.all(
+      sources.map(async (src) => {
+        const image = new Image()
+        image.src = src
+        await image.decode()
+        return [src, image.naturalWidth, image.naturalHeight]
+      }),
+    )
+  })
+  assert.deepEqual(
+    Object.fromEntries(icons.map(([src, w, h]) => [src, [w, h]])),
+    {
+      '/icon.svg': [464, 464],
+      '/icon-192.png': [192, 192],
+      '/icon-512.png': [512, 512],
+      '/icon-maskable.png': [512, 512],
+      '/apple-touch-icon.png': [180, 180],
+    },
+  )
+  console.log('Offline app icon decoding OK')
   console.log('Offline tab close and reopen OK')
   await context.setOffline(false)
   await p.waitForSelector('.card em', { state: 'detached' })

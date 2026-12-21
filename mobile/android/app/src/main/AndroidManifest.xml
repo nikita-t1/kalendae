@@ -5,7 +5,7 @@
     <application android:allowBackup="false"
         android:label="kalendae"
         android:name="${applicationName}"
-        android:icon="@drawable/kalendae">
+        android:icon="@mipmap/ic_launcher">
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>

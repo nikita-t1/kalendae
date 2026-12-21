@@ -12,6 +12,18 @@ import 'package:timezone/data/latest_all.dart' as tz;
 
 void main() {
   tz.initializeTimeZones();
+  testWidgets('sign-in has the bundled kalendae mark', (tester) async {
+    final db = Cache(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(Kalendae(CalendarStore(db)));
+    await tester.pumpAndSettle();
+    expect(find.image(appMark), findsOneWidget);
+    final bytes = await rootBundle.load(appMark.assetName);
+    expect(bytes.getUint32(16), 192);
+    expect(bytes.getUint32(20), 192);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('open the separate settings page from the drawer', (
     tester,
   ) async {
@@ -22,6 +34,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(LucideIcons.menu));
     await tester.pumpAndSettle();
+    expect(find.image(appMark), findsOneWidget);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
