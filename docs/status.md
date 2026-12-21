@@ -1,4 +1,13 @@
-# kalendae · 0.1.0-alpha.4
+# kalendae · 0.1.0-alpha.5-dev
+
+21 December 2026 · Source through 46bd41a on Linux x86-64, disposable PostgreSQL and synthetic calendars.
+
+- Web passed npm run check, npm test (five tests) and npm run build. Provider tests substituted Open-Meteo responses and checked city search, forecast parameters, rounding and caching.
+- The production server passed node tests/service.mjs. Chromium passed node tests/browser.mjs, including settings navigation, Info, named iCalendar download, week rows, compact phone view, simulated forecasts, German routes and offline edits.
+- Flutter analysis and ten local tests passed, including HTTP opt-in, ISO year boundaries, stored preferences and a 360 × 680 phone layout. The separate service test passed against the local production server using loopback HTTP, mock secure storage, authenticated calendar export and offline sync.
+- The debug APK build stopped because the Android SDK platform is missing. Verify the Kotlin document picker, actual LAN sign-in and Android rendering on a device. External weather requests were simulated. Test live provider access from the deployment. The existing container, SWAG and Thunderbird checks remain open.
+
+## kalendae · 0.1.0-alpha.4
 
 21 December 2026 · Tested source bcdc6bd on Linux x86-64 with disposable data
 

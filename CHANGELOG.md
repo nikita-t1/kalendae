@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.5-dev · Unreleased
+
+- Added settings categories, Info, optional ISO week numbers and city forecasts on web and Android. Tightened web spacing.
+- Added per-calendar iCalendar downloads in Settings and Android document saving.
+- Added explicit HTTP testing on private IPv4 addresses with redirects disabled in Android.
+
 ## 0.1.0-alpha.4 · 21 December 2026
 
 - Applied the selected 1B icon to the Android launcher, Flutter sign-in screen and drawer, browser tab, web interface, notifications and installable web app.

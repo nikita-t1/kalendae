@@ -2,7 +2,7 @@
 
 An early self-hosted household calendar. Run one Nuxt application behind SWAG and keep PostgreSQL on a private network. The browser, Flutter Android client, CalDAV and private WebCal links use one HTTPS origin.
 
-**Development preview · 0.1.0-alpha.4**
+**Development preview · 0.1.0-alpha.5-dev**
 Use a disposable calendar first. Read [verification and gaps](docs/status.md) before relying on reminders, storing personal data or importing a primary calendar. A real Thunderbird session, the Android APK and Docker runtime are still unverified.
 
 [Kurzanleitung auf Deutsch](docs/quickstart-de.md) · [Approved design](docs/handoff/Approved-UI.png) · [Flutter test render](docs/screenshots/flutter.png)
@@ -17,13 +17,30 @@ git rev-parse --show-toplevel
 git log -3 --oneline
 ~~~
 
-A clean working tree produces no file lines with git status --short. The ordinary git status command reports the branch and clean state. This delivery has no configured remote. To use the optional bundle instead, clone it into a new directory.
+A clean working tree produces no file lines with git status --short. The ordinary git status command reports the branch and clean state. This delivery has no configured remote. The earlier alpha.4 bundle is a historical snapshot. To inspect that version, clone it into a separate directory.
 
 ~~~bash
 git clone kalendae-0.1.0-alpha.4.bundle kalendae
 ~~~
 
-## What changed in this preview
+## Calendar display and export
+
+On the web and Android, open **Settings** and choose a section.
+
+- **Calendar view** lets you show ISO week numbers. The number refers to the week containing the row’s Thursday, including when Sunday appears first.
+- **Weather** lets you search for a place and choose a result. The grid shows a symbol and high in °C for up to 16 days. Select a day for its low. Dates follow the selected city's time zone. Choose **Turn off** to clear the place. Each client remembers its own choice.
+- **Export calendars** downloads a calendar as an iCalendar file. Sync your changes first. Exports contain the last server version and exclude trash. Android asks where to save the file.
+- **Info** shows the version, server, licensing and a quick guide.
+
+Weather is off by default. Kalendae sends only the search term and language for lookup and rounded city coordinates for a forecast through the server. It caches results in memory for up to one hour. Allow outbound HTTPS to geocoding-api.open-meteo.com and api.open-meteo.com if you enable this feature. Forecasts use [Open-Meteo](https://open-meteo.com/) data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), rounded to whole degrees with symbols derived from weather codes. Location search uses GeoNames via Open-Meteo. The free endpoint is for [non-commercial use](https://open-meteo.com/en/terms).
+
+## Local Android testing
+
+If the test server already accepts HTTP on your LAN, enter its full address, for example `http://192.168.1.50:3000`, and select **Allow local HTTP for testing** at sign-in. Use disposable data on an isolated network. Anyone able to intercept traffic can read the password, session token and calendars. Use HTTPS for normal operation.
+
+If configuring a server with a private HTTP origin, set `APP_URL=http://192.168.1.50:3000` and `ALLOW_LAN_HTTP=true` on the application service, substituting your host address and port. Restart the service with that configuration. These settings do not publish ports. The laptop preview launcher stays bound to loopback. The phone needs a reachable private address. For the Android emulator, `http://10.0.2.2:3000` usually reaches the host loopback preview. Use HTTPS or localhost for the browser's offline features.
+
+## Other preferences
 
 Open **Settings** from the sidebar or the Android drawer. Appearance, language, week start, clock format, calendar, start hour, duration and default reminder selections stay on this device. The web app also lets you choose a startup view, maximum visible entries per day cell, weekend shading, location visibility and display time zone. Android can hide event dots.
 
