@@ -196,7 +196,7 @@ class _SettingsPage extends State<SettingsPage> {
             const Divider(),
             Text(
               t('New events', 'Neue Termine'),
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             choice(
               t('Default calendar', 'Standardkalender'),

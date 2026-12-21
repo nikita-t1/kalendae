@@ -103,19 +103,23 @@ svg {
   flex-shrink: 0;
   stroke-width: 1.75;
 }
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.3;
+}
 h1 {
-  font:
-    700 clamp(21px, 2vw, 31px)/1.2 system-ui,
-    sans-serif;
-  letter-spacing: -0.7px;
+  font-size: 22px;
+  letter-spacing: -0.3px;
 }
 h2 {
-  font-size: clamp(18px, 1.55vw, 24px);
-  letter-spacing: -0.6px;
+  font-size: 17px;
+  letter-spacing: -0.15px;
 }
 h3 {
   margin-top: 12px;
-  font-size: 16px;
+  font-size: 15px;
 }
 input:not([type='checkbox']),
 textarea,
@@ -163,7 +167,7 @@ aside {
 aside h1 {
   padding: 0 9px;
   margin-bottom: 20px;
-  font-size: 26px;
+  font-size: 21px;
 }
 aside button {
   justify-content: flex-start;
@@ -264,7 +268,7 @@ footer svg:last-child:not(:first-child) {
   min-height: 0;
 }
 header {
-  height: clamp(76px, 10vh, 105px);
+  height: clamp(68px, 8.5vh, 84px);
   gap: 16px;
   flex-shrink: 0;
 }
@@ -401,9 +405,8 @@ header .nav,
   border-color: var(--color);
 }
 .card strong {
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.4px;
+  font-size: 16px;
+  font-weight: 600;
 }
 .card p {
   gap: 7px;
@@ -573,7 +576,7 @@ a {
     padding: 15px 7px;
   }
   aside h1 {
-    font-size: 22px;
+    font-size: 19px;
   }
   .workspace {
     padding: 0 10px 12px;
@@ -637,7 +640,7 @@ a {
     gap: 4px;
   }
   header h1 {
-    font: 600 20px system-ui;
+    font-size: 18px;
     margin-right: auto;
   }
   header svg {
@@ -723,7 +726,7 @@ a {
     background: #a9adc3;
   }
   .heading h2 {
-    font-size: 18px;
+    font-size: 16px;
   }
   .heading {
     margin: 5px 0 12px;
@@ -828,13 +831,13 @@ a {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 19px;
+  font-size: 16px;
   margin-bottom: 4px;
 }
 .preferences h2 svg {
   color: var(--focus);
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
 }
 .preferences h3 {
   margin-top: 0;

@@ -125,6 +125,13 @@ try {
   await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await p.waitForURL('**/settings')
   await p.getByRole('heading', { name: 'Settings', exact: true }).waitFor()
+  const size = (selector) =>
+    p
+      .locator(selector)
+      .first()
+      .evaluate((e) => parseFloat(getComputedStyle(e).fontSize))
+  assert.equal(await size('header h1'), 22)
+  assert.equal(await size('.preferences h2'), 16)
   const settings = p.locator('.preferences')
   await settings.getByLabel('Duration').selectOption('45')
   await settings.getByLabel('15 min before').check()
@@ -140,6 +147,7 @@ try {
   assert.equal(new URL(p.url()).pathname, '/settings')
   assert.equal(await settings.getByLabel('Dauer').inputValue(), '45')
   await p.setViewportSize({ width: 390, height: 844 })
+  assert.equal(await size('header h1'), 18)
   await p.screenshot({
     path: (process.env.OUTPUT_DIR || '.') + '/prefs-phone.png',
   })

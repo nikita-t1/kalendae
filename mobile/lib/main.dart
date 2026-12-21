@@ -64,6 +64,10 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final theme = prefs.theme, lang = prefs.lang;
+    const type = TextTheme(
+      titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+      headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+    );
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'kalendae',
@@ -72,11 +76,13 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
       locale: lang == 'system' ? null : Locale(lang),
       theme: ThemeData(
         fontFamily: "Roboto",
+        textTheme: type,
         colorSchemeSeed: indigo,
         scaffoldBackgroundColor: Colors.white,
       ),
       darkTheme: ThemeData(
         fontFamily: "Roboto",
+        textTheme: type,
         brightness: Brightness.dark,
         colorSchemeSeed: indigo,
         scaffoldBackgroundColor: theme == 'AMOLED'
@@ -155,7 +161,7 @@ class _Login extends State<Login> {
               const Text(
                 'kalendae',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 32),
               TextField(
@@ -246,7 +252,7 @@ class _Planner extends State<Planner> {
             const ListTile(
               title: Text(
                 'kalendae',
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
               ),
             ),
             if (inbox.isNotEmpty)
@@ -648,8 +654,8 @@ class _Planner extends State<Planner> {
                               ).format(selected),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 19,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
                               ),
                             ),
                           ),
