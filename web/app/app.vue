@@ -87,18 +87,10 @@ const selected = shallowRef<D>(now().startOf('day')),
   day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')));
 const router = useRouter();
 const route = useRoute();
-const routes: Record<string, [string, string]> = {
-  calendar: ['/calendar', '/kalender'],
-  agenda: ['/agenda', '/terminliste'],
-  trash: ['/trash', '/papierkorb'],
-  settings: ['/settings', '/einstellungen'],
-};
-const pathFor = (k: string) => t(...routes[k]!);
+const sections = ['calendar', 'agenda', 'trash', 'settings'] as const;
+type Section = (typeof sections)[number];
 const view = computed(
-  () =>
-    Object.keys(routes).find((k) =>
-      routes[k]!.includes(route.path.replace(/\/$/, '')),
-    ) || 'calendar',
+  () => sections.find((key) => route.path === '/' + key) ?? 'calendar',
 );
 const labels = computed(() => ({
   calendar: t('Calendar', 'Kalender'),
@@ -107,9 +99,7 @@ const labels = computed(() => ({
   settings: t('Settings', 'Einstellungen'),
 }));
 useHead(() => ({
-  title: state.value
-    ? labels.value[view.value as keyof typeof labels.value] + ' · kalendae'
-    : 'kalendae',
+  title: state.value ? labels.value[view.value] + ' · kalendae' : 'kalendae',
 }));
 const collapsed = ref(false),
   drawer = ref(false),
@@ -207,8 +197,9 @@ const close = () => {
   error.value = '';
   secret.value = '';
 };
-const goto = (s: string) => {
-  if (route.path !== pathFor(s)) void router.push(pathFor(s));
+const goto = (section: Section) => {
+  const path = '/' + section;
+  if (route.path !== path) void router.push(path);
   drawer.value = false;
   query.value = '';
 };
@@ -218,13 +209,6 @@ watch(
     drawer.value = false;
     query.value = '';
     close();
-  },
-);
-watch(
-  () => prefs.lang,
-  () => {
-    if (state.value && route.path !== '/')
-      void router.replace(pathFor(view.value));
   },
 );
 watch([view, () => state.value?.user.id], ([section, uid]) => {
@@ -415,10 +399,13 @@ watch(
         prefs,
         JSON.parse(localStorage.getItem('prefs-' + uid) || '{}'),
       );
-      if (route.path === '/')
+      if (!sections.some((key) => route.path === '/' + key)) {
+        const path = route.path.replace(/\/$/, '');
+        const home = prefs.home === 'agenda' ? '/agenda' : '/calendar';
         void router.replace(
-          pathFor(prefs.home === 'agenda' ? 'agenda' : 'calendar'),
+          sections.some((key) => path === '/' + key) ? path : home,
         );
+      }
     }
   },
 );

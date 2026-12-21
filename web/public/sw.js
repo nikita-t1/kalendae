@@ -1,16 +1,6 @@
 // The install step caches the shell and its versioned assets. No user responses are cached.
-const cacheName = 'kalendae-shell-2';
-const pages = new Set([
-  '/',
-  '/calendar',
-  '/kalender',
-  '/agenda',
-  '/terminliste',
-  '/trash',
-  '/papierkorb',
-  '/settings',
-  '/einstellungen',
-]);
+const cacheName = 'kalendae-shell-3';
+const pages = new Set(['/', '/calendar', '/agenda', '/trash', '/settings']);
 self.addEventListener('install', (e) =>
   e.waitUntil(
     (async () => {
@@ -34,7 +24,11 @@ self.addEventListener('install', (e) =>
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
-      await caches.delete('kalendae-shell-1');
+      await Promise.all(
+        ['kalendae-shell-1', 'kalendae-shell-2'].map((key) =>
+          caches.delete(key),
+        ),
+      );
       await self.clients.claim();
     })(),
   ),
