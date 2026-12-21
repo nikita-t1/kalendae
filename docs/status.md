@@ -2,6 +2,15 @@
 
 **21 December 2026 · Unreleased**. The last release tag is `v0.1.0-alpha.4`.
 
+## Android debug build
+
+21 December 2026 on Fedora 44 x86-64. The Android source is unchanged between handoff `602012d` and launcher commit `30609ec`. Flutter 3.50.3 (Dart 3.14.3), Android Studio JDK 25.0.4.1, Gradle 9.5.0, Android build tools 36.0.0, NDK 28.2.13676358 and CMake 3.22.1.
+
+- `flutter doctor -v` passed the Android toolchain check after installation of the command-line tools. Chrome and Linux desktop checks still reported missing components. The host tests used a temporary `libsqlite3.so` link to the system `libsqlite3.so.0`.
+- `flutter pub get --enforce-lockfile`, `flutter analyze --no-pub`, `flutter test --no-pub` and `flutter build apk --debug --no-pub` passed. The optional live test was run separately with `TEST_CALENDAR_URL` as described below.
+- `apksigner verify --verbose` and `zipalign -c 4` passed. `aapt dump badging` reported a debuggable `lol.soymilk.kalendae` version `0.1.0-alpha.5-dev`, code 5, minimum API 24, target API 36, for arm64-v8a, armeabi-v7a and x86_64. The local APK is ignored by Git.
+- No Android device or emulator was connected. Installation, launcher masking, LAN and HTTPS login on a phone, secure storage, native file saving, notifications and reboot behavior remain unverified. No release signing or publication.
+
 ## Local LAN preview verification
 
 Fedora 44 x86-64, based on handoff `602012d` with the launcher changes. All services used separate disposable data. The existing installation was left stopped.

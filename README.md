@@ -3,7 +3,7 @@
 An early self-hosted household calendar. Run one Nuxt application behind SWAG and keep PostgreSQL on a private network. The browser, Flutter Android client, CalDAV and private WebCal links use one HTTPS origin.
 
 **Development preview · 0.1.0-alpha.5-dev**
-Use a disposable calendar first. Read [verification and gaps](docs/status.md) before relying on reminders, storing personal data or importing a primary calendar. A real Thunderbird session, the Android APK and Docker runtime are still unverified.
+Use a disposable calendar first. Read [verification and gaps](docs/status.md) before relying on reminders, storing personal data or importing a primary calendar. The local Docker preview and Android debug build passed. A real Thunderbird session through SWAG and testing on an Android device remain open.
 
 [Kurzanleitung auf Deutsch](docs/quickstart-de.md) · [Approved design](docs/handoff/Approved-UI.png) · [Flutter test render](docs/screenshots/flutter.png)
 

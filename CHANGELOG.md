@@ -7,7 +7,8 @@
 - Added opt-in city search and daily forecasts on both clients. The server handles authenticated Open-Meteo lookups and caches responses in memory. Forecast tests use simulated data.
 - Added Settings → Export calendars for one-time downloads of readable server calendars. Web downloads use calendar names. Android uses a native document picker that still needs a device run.
 - Added explicit local HTTP testing on private IPv4 addresses with redirects disabled in Android. The server accepts a private HTTP APP_URL when ALLOW_LAN_HTTP is true. The Docker and native previews default to loopback. Use `bash start-local.sh --lan` to bind port 3000 to one private address for a phone test.
-- Added [a complete handoff](docs/handoff/START-HERE.md), current UI captures, updated English and German guidance and a [verification matrix](docs/handoff/Verification.md). No alpha.5 tag or APK was produced.
+- Added [a complete handoff](docs/handoff/START-HERE.md), current UI captures, updated English and German guidance and a [verification matrix](docs/handoff/Verification.md).
+- Built and verified the Android debug APK locally after handoff. Device checks and the alpha.5 release remain open.
 
 ## 0.1.0-alpha.4 · 21 December 2026
 

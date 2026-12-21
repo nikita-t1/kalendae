@@ -1,6 +1,6 @@
 # kalendae ausprobieren · 0.1.0-alpha.5-dev
 
-Diese Vorabversion ist für Testdaten gedacht. Der APK-Bau und der Test auf einem Android-Gerät stehen noch aus. Auch der gemeinsame Betrieb mit Docker, SWAG und Thunderbird steht als Praxistest aus.
+Diese Vorabversion ist für Testdaten gedacht. Die Debug-APK wurde erfolgreich gebaut und der lokale Docker-Betrieb geprüft. Der Test auf einem Android-Gerät und der gemeinsame Betrieb mit SWAG und Thunderbird stehen noch aus.
 
 ## Erster Start
 

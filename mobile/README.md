@@ -14,7 +14,7 @@ flutter test --no-pub
 flutter build apk --debug --no-pub
 ~~~
 
-A successful debug build produces `build/app/outputs/flutter-apk/app-debug.apk`. The previous Linux runner completed analysis and host tests but lacked a usable Android platform. The live test is skipped unless `TEST_CALENDAR_URL` is set. Use the [isolated test sequence](../docs/operations.md) before the browser changes the seed. [The widget render](../docs/screenshots/flutter.png) comes from a test.
+A successful debug build produces `build/app/outputs/flutter-apk/app-debug.apk`. The [local build and signature checks](../docs/status.md#android-debug-build) passed for alpha.5-dev. Installation and device testing remain open. The live test is skipped unless `TEST_CALENDAR_URL` is set. Use the [isolated test sequence](../docs/operations.md) before the browser changes the seed. [The widget render](../docs/screenshots/flutter.png) comes from a test.
 
 ## Connect a test device
 
