@@ -167,9 +167,14 @@ try {
   await menu('Info')
   await settings.getByText('AGPL-3.0-or-later').waitFor()
   await menu('Export calendars')
+  const expectedName = await settings
+    .locator('a[download]')
+    .first()
+    .getAttribute('download')
   const download = p.waitForEvent('download')
   await settings.locator('a[download]').first().click()
   assert.equal(await (await download).failure(), null)
+  assert.equal((await download).suggestedFilename(), expectedName)
   await menu('Calendar view')
   await settings.getByLabel('Show ISO week numbers').check()
   await p.route('**/api/v1/weather', (route) =>
@@ -199,6 +204,12 @@ try {
     '52',
     '53',
   ])
+  await p.setViewportSize({ width: 360, height: 720 })
+  await p.getByRole('button', { name: 'Toggle week' }).click()
+  assert.deepEqual(await p.locator('.week-number').allTextContents(), ['52'])
+  assert.equal(await p.locator('.weather').count(), 1)
+  await p.getByRole('button', { name: 'Toggle week' }).click()
+  await p.setViewportSize({ width: 1440, height: 940 })
   await p.getByRole('button', { name: 'Settings', exact: true }).click()
   await menu('New events')
   await settings.getByLabel('Duration').selectOption('45')

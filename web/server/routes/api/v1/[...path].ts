@@ -216,7 +216,7 @@ export default defineEventHandler(async (e) => {
         setHeader(
           e,
           'content-disposition',
-          'attachment; filename="calendar.ics"',
+          `attachment; filename="calendar.ics"; filename*=UTF-8''${encodeURIComponent(c.name.replace(/[/\\]/g, '_')).replace(/'/g, '%27')}.ics`,
         )
         return combine(
           await many(
