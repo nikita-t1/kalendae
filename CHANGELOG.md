@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.3 · 21 December 2026
+
+- Kept browser routes in English across all display languages, including after offline navigation. Update translated bookmarks to /calendar, /agenda, /trash or /settings.
+- Reduced web and Android heading sizes, including the selected date, settings, app bar and event titles.
+- Replaced the icon proposal sheet with ten date-focused options A–J. The current launcher icon remains installed.
+- Included the Git checkout in the repository ZIP.
+
 ## 0.1.0-alpha.2 · 21 December 2026
 
 - Applied lowercase branding, sans-serif headings and Lucide controls.

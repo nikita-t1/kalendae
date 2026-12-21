@@ -2,18 +2,34 @@
 
 An early self-hosted household calendar. Run one Nuxt application behind SWAG and keep PostgreSQL on a private network. The browser, Flutter Android client, CalDAV and private WebCal links use one HTTPS origin.
 
-**Development preview · 0.1.0-alpha.2**
+**Development preview · 0.1.0-alpha.3**
 Use a disposable calendar first. Read [verification and gaps](docs/status.md) before relying on reminders, storing personal data or importing a primary calendar. A real Thunderbird session, the Android APK and Docker runtime are still unverified.
 
 [Kurzanleitung auf Deutsch](docs/quickstart-de.md) · [Approved design](docs/handoff/Approved-UI.png) · [Flutter test render](docs/screenshots/flutter.png)
+
+## Working with Git
+
+The repository ZIP for this preview includes the hidden .git directory and the complete local history. Extract the whole archive into a fresh directory. Keep any earlier working folder, edits, credentials and database separate. Open a terminal in the extracted kalendae directory and check the repository.
+
+~~~bash
+git status
+git rev-parse --show-toplevel
+git log -3 --oneline
+~~~
+
+A clean working tree produces no file lines with git status --short. The ordinary git status command reports the branch and clean state. This delivery has no configured remote. To use the optional bundle instead, clone it into a new directory.
+
+~~~bash
+git clone kalendae-0.1.0-alpha.3.bundle kalendae
+~~~
 
 ## What changed in this preview
 
 Open **Settings** from the sidebar or the Android drawer. Appearance, language, week start, clock format, calendar, start hour, duration and default reminder selections stay on this device. The web app also lets you choose a startup view, maximum visible entries per day cell, weekend shading, location visibility and display time zone. Android can hide event dots.
 
-Calendar, Agenda, Trash and Settings have separate browser addresses. English uses /calendar, /agenda, /trash and /settings. German uses /kalender, /terminliste, /papierkorb and /einstellungen. Bookmark any view after the initial sign-in. New timed events use the device time zone. An existing event keeps its original zone when edited.
+Calendar, Agenda, Trash and Settings always use the English paths `/calendar`, `/agenda`, `/trash` and `/settings`. Changing the interface language leaves the address and browser history unchanged. Replace old German bookmarks with these paths. Bookmark any view after the initial sign-in. New timed events use the device time zone. An existing event keeps its original zone when edited.
 
-See the [ten launcher concepts](docs/icon-options.png). The installed launcher artwork stays unchanged pending selection.
+The revised [calendar icon concepts A–J](docs/icon-options.png) explore layered paper, glass and mechanical displays. The installed launcher artwork stays unchanged pending selection.
 
 ## Podman and Quadlet
 

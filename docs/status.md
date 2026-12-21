@@ -1,4 +1,14 @@
-# kalendae · 0.1.0-alpha.2
+# kalendae · 0.1.0-alpha.3
+
+21 December 2026 · Use test data
+
+- Browser checks passed at desktop and phone widths. Changing the display language from English to German kept both the address and history length unchanged. Navigation, Back, Forward and offline reloads used the English paths. The test switched back to English while offline.
+- The Nuxt type check, calendar tests, production build and PostgreSQL HTTP tests passed. Chromium checked the 22px desktop title, 16px settings section title and 18px phone title. Body font sizes are unchanged.
+- Flutter analysis, six local tests and the separate API synchronization test passed. The [updated render](screenshots/flutter.png) comes from a widget test. An installable Android build and device checks are still outstanding.
+- The [new icon sheet](icon-options.png) uses A–J. No final launcher artwork has been selected.
+- Earlier limitations on running Docker, Podman, SWAG, Android and Thunderbird in this environment still apply.
+
+## Earlier verification report for v0.1.0-alpha.2
 
 21 December 2026 · Use test data
 
@@ -11,7 +21,7 @@
 | Quadlet | The Podman 5.4.2 user generator produced service definitions for both network modes, including a health-gated PostgreSQL service, a persistent volume and dependencies. |
 | Open checks | No functioning container runtime, systemd user session, Android SDK platform or Thunderbird profile was available here. Test actual container startup, proxy discovery and on-device time zone handling before depending on them. |
 
-The settings and editor changes supersede the older Berlin default and raw repeat input. The original delivery record follows for context. The app launcher artwork remains unchanged until one of the [ten proposed designs](icon-options.png) is chosen.
+The settings and editor changes supersede the older Berlin default and raw repeat input. The original delivery record follows for context.
 
 ## Earlier verification report for v0.1.0-alpha.1
 
