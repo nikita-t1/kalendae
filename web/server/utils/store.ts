@@ -175,7 +175,7 @@ export async function auth(e: H3Event, dav = false) {
       setHeader(
         e,
         'www-authenticate',
-        'Basic realm="Kalendae", charset="UTF-8"',
+        'Basic realm="kalendae", charset="UTF-8"',
       )
     fail(401, 'Sign in required')
   }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReminderList from './ReminderList.vue';
 import { DateTime as D } from 'luxon';
 import {
   CalendarDays,
@@ -11,6 +12,11 @@ import {
   PanelLeft,
   Trash2,
   Settings2,
+  Settings,
+  Palette,
+  CalendarPlus,
+  ShieldCheck,
+  Users,
   Search,
   Menu,
   CloudCheck,
@@ -65,6 +71,13 @@ const prefs = reactive({
   ampm: false,
   zone: D.local().zoneName,
   minutes: 60,
+  hour: 9,
+  defaultCalendar: '',
+  defaultReminders: [] as number[],
+  home: 'calendar',
+  chipCount: 3,
+  showLocation: true,
+  weekends: false,
   hidden: [] as string[],
   alerts: false,
 });
@@ -72,8 +85,33 @@ const t = (en: string, de: string) => (prefs.lang === 'de' ? de : en);
 const now = () => D.now().setZone(prefs.zone);
 const selected = shallowRef<D>(now().startOf('day')),
   day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')));
-const view = ref('calendar'),
-  collapsed = ref(false),
+const router = useRouter();
+const route = useRoute();
+const routes: Record<string, [string, string]> = {
+  calendar: ['/calendar', '/kalender'],
+  agenda: ['/agenda', '/terminliste'],
+  trash: ['/trash', '/papierkorb'],
+  settings: ['/settings', '/einstellungen'],
+};
+const pathFor = (k: string) => t(...routes[k]!);
+const view = computed(
+  () =>
+    Object.keys(routes).find((k) =>
+      routes[k]!.includes(route.path.replace(/\/$/, '')),
+    ) || 'calendar',
+);
+const labels = computed(() => ({
+  calendar: t('Calendar', 'Kalender'),
+  agenda: t('Agenda', 'Terminliste'),
+  trash: t('Trash', 'Papierkorb'),
+  settings: t('Settings', 'Einstellungen'),
+}));
+useHead(() => ({
+  title: state.value
+    ? labels.value[view.value as keyof typeof labels.value] + ' · kalendae'
+    : 'kalendae',
+}));
+const collapsed = ref(false),
   drawer = ref(false),
   week = ref(false),
   query = ref('');
@@ -97,9 +135,25 @@ const writable = computed(() =>
 const cal = (id: string) => calendarList.value.find((c) => c.id === id)!;
 const draft = ref<any>({}),
   allDay = ref(false),
-  reminder = ref(''),
+  customRule = ref(false),
   original = ref<Entry>(),
   versions = ref<any[]>([]);
+const repeatRules = computed<Record<string, string>>(() => ({
+  '': t('Does not repeat', 'Keine Wiederholung'),
+  'FREQ=DAILY': t('Daily', 'Täglich'),
+  'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR': t('Every weekday', 'Montag bis Freitag'),
+  'FREQ=WEEKLY': t('Weekly', 'Wöchentlich'),
+  'FREQ=WEEKLY;INTERVAL=2': t('Every two weeks', 'Alle zwei Wochen'),
+  'FREQ=MONTHLY': t('Monthly', 'Monatlich'),
+  'FREQ=YEARLY': t('Yearly', 'Jährlich'),
+}));
+const repeat = computed({
+  get: () => (customRule.value ? 'custom' : draft.value.rule),
+  set: (v: string) => {
+    customRule.value = v === 'custom';
+    draft.value.rule = customRule.value ? '' : v;
+  },
+});
 const active = computed(
   () =>
     state.value?.events.filter(
@@ -154,10 +208,28 @@ const close = () => {
   secret.value = '';
 };
 const goto = (s: string) => {
-  view.value = s;
+  if (route.path !== pathFor(s)) void router.push(pathFor(s));
   drawer.value = false;
   query.value = '';
 };
+watch(
+  () => route.path,
+  () => {
+    drawer.value = false;
+    query.value = '';
+    close();
+  },
+);
+watch(
+  () => prefs.lang,
+  () => {
+    if (state.value && route.path !== '/')
+      void router.replace(pathFor(view.value));
+  },
+);
+watch([view, () => state.value?.user.id], ([section, uid]) => {
+  if (uid && section === 'settings') void run(refreshAccess);
+});
 const shift = (n: number, month = false) => {
   selected.value =
     month && !week.value
@@ -194,14 +266,19 @@ async function run(fn: () => Promise<any>) {
 function edit(entry?: Entry) {
   const x = state.value?.events.find((e) => e.id === entry?.id);
   if (!x && !writable.value.length) return manage();
-  const d = day.value.set({ hour: 9 });
+  const d = day.value
+    .setZone(D.local().zoneName, { keepLocalTime: true })
+    .set({ hour: prefs.hour });
   allDay.value = x?.start.length === 10;
   const data = x || {
     title: '',
-    calendarId: writable.value[0]!.id,
+    calendarId: (
+      writable.value.find((c) => c.id === prefs.defaultCalendar) ??
+      writable.value[0]!
+    ).id,
     start: iso(d),
     end: iso(d.plus({ minutes: prefs.minutes })),
-    zone: prefs.zone,
+    zone: D.local().zoneName,
     rule: '',
     notes: '',
     location: '',
@@ -210,20 +287,22 @@ function edit(entry?: Entry) {
   original.value = x;
   draft.value = {
     ...data,
+    reminders: [...(x?.reminders ?? prefs.defaultReminders)],
     start: data.start.slice(0, 16),
     end: data.end.slice(0, 16),
   };
-  reminder.value = x?.reminders.join(', ') || '';
+  customRule.value = !Object.hasOwn(repeatRules.value, data.rule);
   versions.value = [];
   modalOpen('event');
 }
 function toggleDay() {
   const d = draft.value;
-  d.start = d.start.slice(0, 10) + (allDay.value ? '' : 'T09:00');
+  const start = D.fromISO(d.start.slice(0, 10)).set({ hour: prefs.hour });
+  d.start = allDay.value ? start.toISODate() : iso(start);
   d.end = allDay.value
-    ? D.fromISO(d.start).plus({ days: 1 }).toISODate()
-    : d.start.slice(0, 10) + 'T10:00';
-  if (!allDay.value && !d.zone) d.zone = prefs.zone;
+    ? start.plus({ days: 1 }).toISODate()
+    : iso(start.plus({ minutes: prefs.minutes }));
+  if (!allDay.value && !d.zone) d.zone = D.local().zoneName;
 }
 function save() {
   run(async () => {
@@ -235,9 +314,6 @@ function save() {
       zone: allDay.value ? '' : d.zone,
       start: d.start + (allDay.value ? '' : ':00'),
       end: d.end + (allDay.value ? '' : ':00'),
-      reminders: reminder.value.trim()
-        ? reminder.value.split(',').map(Number)
-        : [],
     });
     editEvent(x?.uid || uid + '@kalendae', changes, x?.ics);
     const patch = Object.fromEntries(
@@ -316,6 +392,10 @@ function importEvents() {
 }
 function keypress(e: KeyboardEvent) {
   if (!state.value || modal.value) return;
+  if (view.value === 'settings') {
+    if (e.key === 'Escape') goto('calendar');
+    return;
+  }
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
     e.preventDefault();
     search.value?.focus();
@@ -330,11 +410,16 @@ function keypress(e: KeyboardEvent) {
 watch(
   () => state.value?.user.id,
   (uid) => {
-    if (uid)
+    if (uid) {
       Object.assign(
         prefs,
         JSON.parse(localStorage.getItem('prefs-' + uid) || '{}'),
       );
+      if (route.path === '/')
+        void router.replace(
+          pathFor(prefs.home === 'agenda' ? 'agenda' : 'calendar'),
+        );
+    }
   },
 );
 watch(
@@ -382,7 +467,7 @@ async function alerts() {
   async function notify(tag: string, title: string) {
     const key = 'last-alert-' + s!.user.id + '-' + tag;
     if (localStorage.getItem(key)) return;
-    await reg!.showNotification('Kalendae', {
+    await reg!.showNotification('kalendae', {
       body: title,
       tag,
       icon: '/icon.svg',
@@ -433,7 +518,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <main v-if="!ready" class="welcome">Kalendae</main>
+  <main v-if="!ready" class="welcome">kalendae</main>
   <main v-else-if="!state || expired" class="welcome">
     <form
       class="box"
@@ -445,7 +530,7 @@ onMounted(async () => {
         })
       "
     >
-      <h1><img src="/icon.svg" width="38" /> Kalendae</h1>
+      <h1><img src="/icon.svg" width="38" /> kalendae</h1>
       <h2>
         {{
           setup
@@ -485,7 +570,7 @@ onMounted(async () => {
   <div v-else class="shell" :class="{ collapsed, drawer }">
     <div v-if="drawer" class="shade" @click="drawer = false"></div>
     <aside>
-      <h1><img src="/icon.svg" width="30" /><span>Kalendae</span></h1>
+      <h1><img src="/icon.svg" width="30" /><span>kalendae</span></h1>
       <button
         class="primary new"
         @click="edit()"
@@ -501,6 +586,7 @@ onMounted(async () => {
           trash: t('Trash', 'Papierkorb'),
         }"
         :key="k"
+        :aria-current="view === k ? 'page' : undefined"
         :class="{ active: view === k }"
         @click="goto(k)"
         :title="label"
@@ -569,20 +655,223 @@ onMounted(async () => {
           <PanelLeft /><span>{{ t('Collapse', 'Einklappen') }}</span>
         </button>
         <button
-          @click="
-            modalOpen('settings');
-            run(refreshAccess);
-          "
-          aria-label="Settings"
+          @click="goto('settings')"
+          :class="{ active: view === 'settings' }"
+          :aria-label="labels.settings"
+          :title="labels.settings"
         >
           <b class="avatar">{{ state.user.name[0]?.toUpperCase() }}</b><span>{{
-            state.user.name
+            labels.settings
           }}</span
-          ><Settings2 />
+          ><Settings />
         </button>
       </footer>
     </aside>
-    <section class="workspace">
+    <section v-if="view === 'settings'" class="workspace settings-page">
+      <header>
+        <button @click="goto('calendar')" :aria-label="labels.calendar">
+          <ArrowLeft />
+        </button>
+        <h1>{{ labels.settings }}</h1>
+        <span>{{ state.user.name }}</span>
+      </header>
+      <main class="preferences">
+        <section>
+          <h2>
+            <Palette />{{ t('Appearance & region', 'Darstellung und Region') }}
+          </h2>
+          <div class="pair">
+            <label
+              >{{ t('Language', 'Sprache')
+              }}<select v-model="prefs.lang">
+                <option value="en">English</option>
+                <option value="de">Deutsch</option>
+              </select></label
+            >
+            <label
+              >{{ t('Appearance', 'Design')
+              }}<select v-model="prefs.theme">
+                <option value="system">System</option>
+                <option value="light">{{ t('Light', 'Hell') }}</option>
+                <option value="dark">{{ t('Dark', 'Dunkel') }}</option>
+                <option value="amoled">AMOLED</option>
+              </select></label
+            >
+          </div>
+          <label
+            >{{ t('Display time zone', 'Anzeigezeitzone')
+            }}<select v-model="prefs.zone">
+              <option
+                v-for="z in ['UTC', ...Intl.supportedValuesOf('timeZone')]"
+              >
+                {{ z }}
+              </option>
+            </select></label
+          >
+          <label class="line"
+            ><input type="checkbox" v-model="prefs.sun" />{{
+              t('Start week on Sunday', 'Wochenbeginn Sonntag')
+            }}</label
+          >
+          <label class="line"
+            ><input type="checkbox" v-model="prefs.ampm" />{{
+              t('12-hour clock', '12-Stunden-Format')
+            }}</label
+          >
+        </section>
+        <section>
+          <h2><CalendarDays />{{ labels.calendar }}</h2>
+          <div class="pair">
+            <label
+              >{{ t('Open on startup', 'Startansicht')
+              }}<select v-model="prefs.home">
+                <option value="calendar">{{ labels.calendar }}</option>
+                <option value="agenda">{{ labels.agenda }}</option>
+              </select></label
+            >
+            <label
+              >{{ t('Events per day cell', 'Termine pro Tag')
+              }}<select v-model="prefs.chipCount">
+                <option v-for="n in [1, 2, 3, 4, 5]" :value="n">{{ n }}</option>
+              </select></label
+            >
+          </div>
+          <label class="line"
+            ><input type="checkbox" v-model="prefs.weekends" />{{
+              t('Shade weekends', 'Wochenenden hervorheben')
+            }}</label
+          >
+          <label class="line"
+            ><input type="checkbox" v-model="prefs.showLocation" />{{
+              t(
+                'Show locations in the day view',
+                'Orte in der Tagesansicht anzeigen',
+              )
+            }}</label
+          >
+        </section>
+        <section>
+          <h2><CalendarPlus />{{ t('New events', 'Neue Termine') }}</h2>
+          <label
+            >{{ t('Default calendar', 'Standardkalender')
+            }}<select v-model="prefs.defaultCalendar">
+              <option value="">
+                {{
+                  t('First writable calendar', 'Erster bearbeitbarer Kalender')
+                }}
+              </option>
+              <option v-for="c in writable" :value="c.id">{{ c.name }}</option>
+            </select></label
+          >
+          <div class="pair">
+            <label
+              >{{ t('Start time', 'Beginn')
+              }}<select v-model="prefs.hour">
+                <option v-for="i in 24" :value="i - 1">
+                  {{ String(i - 1).padStart(2, '0') }}:00
+                </option>
+              </select></label
+            >
+            <label
+              >{{ t('Duration', 'Dauer')
+              }}<select v-model="prefs.minutes">
+                <option
+                  v-for="m in [
+                    ...new Set([15, 30, 45, 60, 90, 120, 180, prefs.minutes]),
+                  ]"
+                  :value="m"
+                >
+                  {{ m }} min
+                </option>
+              </select></label
+            >
+          </div>
+          <ReminderList :lang="prefs.lang" v-model="prefs.defaultReminders" />
+        </section>
+        <section>
+          <h2>
+            <ShieldCheck />{{
+              t('Notifications & access', 'Hinweise und Zugriff')
+            }}
+          </h2>
+          <button @click="run(toggleAlerts)">
+            <Bell />{{
+              t(
+                'Browser alerts while open',
+                'Browser-Hinweise bei geöffneter App',
+              )
+            }}
+            · {{ prefs.alerts ? t('On', 'An') : t('Off', 'Aus') }}
+          </button>
+          <h3>Thunderbird · CalDAV</h3>
+          <button
+            @click="
+              run(async () => {
+                secret = (await api('passwords', { label: 'Thunderbird' }))
+                  .token;
+                await refreshAccess();
+              })
+            "
+          >
+            {{ t('Create app password', 'App-Passwort erstellen') }}
+          </button>
+          <h3>{{ t('Other sessions & feeds', 'Sitzungen und Abos') }}</h3>
+          <div
+            class="row"
+            v-for="s in [...accessList.sessions, ...accessList.feeds]"
+          >
+            {{ s.label || cal(s.cal)?.name }} · {{ s.key.slice(0, 6)
+            }}<button
+              @click="
+                run(async () => {
+                  await api('revoke', { key: s.key });
+                  await refreshAccess();
+                })
+              "
+            >
+              {{ t('Revoke', 'Widerrufen') }}
+            </button>
+          </div>
+          <button @click="run(logout)">
+            <LogOut /> {{ t('Sign out', 'Abmelden') }}
+          </button>
+
+          <output v-if="secret && !modal">{{ secret }}</output>
+          <p v-if="error && !modal" role="alert">{{ error }}</p>
+        </section>
+        <section v-if="state.user.admin">
+          <h2><Users />{{ t('Household', 'Haushalt') }}</h2>
+          <template v-if="state.user.admin"
+            ><h3>{{ t('New account', 'Neues Konto') }}</h3>
+            <form
+              @submit.prevent="
+                run(async () => {
+                  await api('users', newUser);
+                  newUser.name = '';
+                  newUser.password = '';
+                  secret = t('Account created', 'Konto angelegt');
+                })
+              "
+            >
+              <input
+                v-model="newUser.name"
+                required
+                :placeholder="t('Username', 'Benutzername')"
+              />
+              <input
+                type="password"
+                v-model="newUser.password"
+                required
+                minlength="12"
+                :placeholder="t('Password', 'Passwort')"
+              />
+              <button class="primary">{{ t('Create', 'Erstellen') }}</button>
+            </form></template
+          >
+        </section>
+      </main>
+    </section>
+    <section v-else class="workspace">
       <header>
         <button class="phone" @click="drawer = true" aria-label="Menu">
           <Menu />
@@ -681,6 +970,7 @@ onMounted(async () => {
             v-for="d in days"
             :key="d.toISODate()!"
             :class="{
+              weekend: prefs.weekends && d.weekday >= 6,
               outside: d.month !== day.month,
               selected: d.hasSame(day, 'day'),
               current: d.hasSame(now(), 'day'),
@@ -697,7 +987,7 @@ onMounted(async () => {
             </button>
             <div class="chips">
               <button
-                v-for="o in on(d).slice(0, 3)"
+                v-for="o in on(d).slice(0, prefs.chipCount)"
                 :key="o.id + o.a"
                 :style="{ '--color': cal(o.calendarId).color }"
                 @click.stop="
@@ -710,8 +1000,8 @@ onMounted(async () => {
                   v-else-if="o.rule"
                 /><span>{{ o.title }}</span>
               </button>
-              <button class="overflow" v-if="on(d).length > 3">
-                +{{ on(d).length - 3 }}
+              <button class="overflow" v-if="on(d).length > prefs.chipCount">
+                +{{ on(d).length - prefs.chipCount }}
               </button>
             </div>
           </div>
@@ -765,7 +1055,9 @@ onMounted(async () => {
                     : time(o.a) + ' – ' + time(o.b)
                 }}<Repeat2 v-if="o.rule" />
               </p>
-              <p v-if="o.location"><MapPin />{{ o.location }}</p>
+              <p v-if="prefs.showLocation && o.location">
+                <MapPin />{{ o.location }}
+              </p>
               <small># {{ cal(o.calendarId).name }}</small
               ><em v-if="o.pending"
                 ><CloudUpload /> {{ t('Pending sync', 'Ausstehend') }}</em
@@ -825,30 +1117,35 @@ onMounted(async () => {
                 :type="allDay ? 'date' : 'datetime-local'"
             /></label>
           </div>
-          <label v-if="!allDay"
-            >{{ t('Time zone', 'Zeitzone')
-            }}<input v-model="draft.zone" list="zones"
-          /></label>
           <label
-            >{{ t('Repeat · entire series', 'Wiederholung · ganze Serie')
+            >{{ t('Repeat', 'Wiederholung') }}
+            <select v-model="repeat">
+              <option
+                v-for="(label, rule) in repeatRules"
+                :key="rule"
+                :value="rule"
+              >
+                {{ label }}
+              </option>
+              <option value="custom">
+                {{ t('Custom rule', 'Eigene Regel') }}
+              </option>
+            </select>
+          </label>
+          <label v-if="customRule"
+            >{{ t('iCalendar rule', 'iCalendar-Regel')
             }}<input
-              list="rules"
               v-model="draft.rule"
-              placeholder="FREQ=WEEKLY;INTERVAL=2"
+              required
+              placeholder="FREQ=WEEKLY;COUNT=4"
           /></label>
-          <datalist id="rules">
-            <option
-              v-for="r in [
-                'DAILY',
-                'WEEKLY',
-                'MONTHLY',
-                'YEARLY',
-                'WEEKLY;BYDAY=MO,TU,WE,TH,FR',
-                'MONTHLY;BYDAY=-1FR',
-              ]"
-              :value="'FREQ=' + r"
-            />
-          </datalist>
+          <small v-if="original?.rule">{{
+            t(
+              'Changes apply to the entire series.',
+              'Änderungen gelten für die gesamte Serie.',
+            )
+          }}</small>
+          <ReminderList :lang="prefs.lang" v-model="draft.reminders" />
           <label
             >{{ t('Location', 'Ort') }}<input v-model="draft.location"
           /></label>
@@ -857,11 +1154,6 @@ onMounted(async () => {
             }}<textarea v-model="draft.notes"></textarea>
           </label>
           <label>URL<input type="url" v-model="draft.url" /></label>
-          <label
-            >{{
-              t('Reminders · minutes before', 'Erinnerungen · Minuten vorher')
-            }}<input v-model="reminder" placeholder="15, 60"
-          /></label>
           <div class="row">
             <button class="primary" :disabled="busy">
               {{ t('Save', 'Speichern') }}
@@ -1086,117 +1378,6 @@ onMounted(async () => {
           {{ t('Mark as read', 'Als gelesen markieren') }}
         </button>
       </template>
-      <template v-if="modal === 'settings'">
-        <h2>{{ t('Settings', 'Einstellungen') }}</h2>
-        <div class="pair">
-          <label
-            >{{ t('Language', 'Sprache')
-            }}<select v-model="prefs.lang">
-              <option value="en">English</option>
-              <option value="de">Deutsch</option>
-            </select></label
-          >
-          <label
-            >{{ t('Appearance', 'Design')
-            }}<select v-model="prefs.theme">
-              <option value="system">System</option>
-              <option value="light">{{ t('Light', 'Hell') }}</option>
-              <option value="dark">{{ t('Dark', 'Dunkel') }}</option>
-              <option value="amoled">AMOLED</option>
-            </select></label
-          >
-        </div>
-        <label
-          >{{ t('Time zone', 'Zeitzone')
-          }}<select v-model="prefs.zone">
-            <option v-for="z in ['UTC', ...Intl.supportedValuesOf('timeZone')]">
-              {{ z }}
-            </option>
-          </select></label
-        >
-        <label class="line"
-          ><input type="checkbox" v-model="prefs.sun" />{{
-            t('Start week on Sunday', 'Wochenbeginn Sonntag')
-          }}</label
-        >
-        <label class="line"
-          ><input type="checkbox" v-model="prefs.ampm" />12 h</label
-        >
-        <label
-          >{{ t('Default duration (min)', 'Standarddauer (Min.)')
-          }}<input type="number" v-model="prefs.minutes" min="1"
-        /></label>
-        <button @click="run(toggleAlerts)">
-          <Bell />{{
-            t(
-              'Browser alerts while open',
-              'Browser-Hinweise bei geöffneter App',
-            )
-          }}
-          · {{ prefs.alerts ? t('On', 'An') : t('Off', 'Aus') }}
-        </button>
-        <h3>Thunderbird · CalDAV</h3>
-        <button
-          @click="
-            run(async () => {
-              secret = (await api('passwords', { label: 'Thunderbird' })).token;
-              await refreshAccess();
-            })
-          "
-        >
-          {{ t('Create app password', 'App-Passwort erstellen') }}
-        </button>
-        <template v-if="state.user.admin"
-          ><h3>{{ t('New account', 'Neues Konto') }}</h3>
-          <form
-            @submit.prevent="
-              run(async () => {
-                await api('users', newUser);
-                newUser.name = '';
-                newUser.password = '';
-                secret = t('Account created', 'Konto angelegt');
-              })
-            "
-          >
-            <input
-              v-model="newUser.name"
-              required
-              :placeholder="t('Username', 'Benutzername')"
-            />
-            <input
-              type="password"
-              v-model="newUser.password"
-              required
-              minlength="12"
-              :placeholder="t('Password', 'Passwort')"
-            />
-            <button class="primary">{{ t('Create', 'Erstellen') }}</button>
-          </form></template
-        >
-        <h3>{{ t('Other sessions & feeds', 'Sitzungen und Abos') }}</h3>
-        <div
-          class="row"
-          v-for="s in [...accessList.sessions, ...accessList.feeds]"
-        >
-          {{ s.label || cal(s.cal)?.name }} · {{ s.key.slice(0, 6)
-          }}<button
-            @click="
-              run(async () => {
-                await api('revoke', { key: s.key });
-                await refreshAccess();
-              })
-            "
-          >
-            {{ t('Revoke', 'Widerrufen') }}
-          </button>
-        </div>
-        <button @click="run(logout)">
-          <LogOut /> {{ t('Sign out', 'Abmelden') }}
-        </button>
-      </template>
-      <datalist id="zones">
-        <option v-for="z in Intl.supportedValuesOf('timeZone')" :value="z" />
-      </datalist>
       <output v-if="secret">{{ secret }}</output>
       <p v-if="error" role="alert">{{ error }}</p>
     </dialog>

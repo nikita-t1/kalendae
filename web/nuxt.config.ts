@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   telemetry: false,
   app: {
     head: {
-      title: 'Kalendae',
+      title: 'kalendae',
       meta: [{ name: 'theme-color', content: '#3F51B5' }],
       link: [
         { rel: 'manifest', href: '/app.webmanifest' },
