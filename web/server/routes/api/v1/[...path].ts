@@ -1,3 +1,4 @@
+import { weather } from '../../../utils/weather'
 import { subscribe, refreshSource, unsubscribe } from '../../../utils/sources'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
@@ -75,6 +76,8 @@ export default defineEventHandler(async (e) => {
       )
     const u = await auth(e)
     switch (route) {
+      case 'POST weather':
+        return await weather(b)
       case 'GET state':
         return db.transaction(
           async (q) => ({
