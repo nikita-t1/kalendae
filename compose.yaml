@@ -1,0 +1,43 @@
+services:
+  kalendae:
+    build: .
+    image: kalendae:local
+    restart: unless-stopped
+    init: true
+    environment:
+      APP_URL: ${APP_URL:?Set the public HTTPS origin}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      PGHOST: postgres
+      PGUSER: kalendae
+      PGDATABASE: kalendae
+      PGPASSWORD: ${DB_PASSWORD:?Set a database password}
+      TZ: ${TZ:-Europe/Berlin}
+    expose: ["3000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [proxy, private]
+    security_opt: ["no-new-privileges:true"]
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kalendae
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a database password}
+      POSTGRES_DB: kalendae
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kalendae -d kalendae"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    networks: [private]
+volumes:
+  pgdata:
+networks:
+  proxy:
+    external: true
+    name: ${SWAG_NETWORK:-proxy}
+  private:
+    internal: true

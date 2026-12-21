@@ -1,0 +1,9 @@
+*
+!web/
+!web/**
+web/node_modules/
+web/.nuxt/
+web/.output/
+web/.env*
+web/*.log
+web/.data/
