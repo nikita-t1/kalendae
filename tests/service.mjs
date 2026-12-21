@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict'
+const base = process.env.APP_URL
+assert.ok(
+  ['localhost', '127.0.0.1'].includes(new URL(base).hostname),
+  'Disposable local server only',
+)
+const creds = { name: 'alex', password: 'test-password-only' }
+async function call(path, method = 'GET', body, headers = {}, status = 200) {
+  const r = await fetch(base + path, {
+    method,
+    headers,
+    body,
+    redirect: 'manual',
+  })
+  const text = await r.text()
+  assert.equal(
+    r.status,
+    status,
+    method +
+      ' ' +
+      path.split('/')[1] +
+      ' ' +
+      r.status +
+      ' ' +
+      text.slice(0, 200),
+  )
+  return { text, headers: r.headers }
+}
+const api = async (path, data, token, status) => {
+  const { text } = await call(
+    '/api/v1/' + path,
+    data ? 'POST' : 'GET',
+    data ? JSON.stringify(data) : undefined,
+    {
+      'content-type': 'application/json',
+      origin: base,
+      ...(token ? { authorization: 'Bearer ' + token } : {}),
+    },
+    status,
+  )
+  return JSON.parse(text)
+}
+if (process.argv[2] === 'restart') {
+  const { token } = await api('login', { ...creds, mobile: true })
+  assert.equal((await api('events', null, token))[0].title, 'Climbing updated')
+  console.log('Restart persistence passed')
+  process.exit(0)
+}
+assert.equal((await api('setup')).required, true)
+await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN })
+await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN }, null, 409)
+const { token, id } = await api('login', { ...creds, mobile: true })
+const calendarId = (await api('state', null, token)).calendars[0].id
+const event = {
+  opId: crypto.randomUUID(),
+  id: crypto.randomUUID(),
+  calendarId,
+  kind: 'create',
+  changes: {
+    title: 'Climbing',
+    start: '2026-12-21T18:30:00',
+    end: '2026-12-21T20:00:00',
+    zone: 'Europe/Berlin',
+  },
+}
+const first = await api('events', event, token)
+assert.equal((await api('events', event, token)).rev, first.rev)
+console.log('Bootstrap, login and idempotent REST write passed')
+const { token: pw } = await api('passwords', { label: 'Thunderbird' }, token)
+const dav = {
+  authorization: 'Basic ' + Buffer.from('alex:' + pw).toString('base64'),
+}
+const home = '/dav/calendars/' + id + '/',
+  dir = home + calendarId + '/',
+  file = dir + event.id + '.ics'
+assert.equal(
+  (await call('/.well-known/caldav', 'GET', undefined, {}, 301)).headers.get(
+    'location',
+  ),
+  '/dav/',
+)
+for (const [path, needle] of [
+  ['/dav/', home],
+  [home, dir],
+  [dir, file],
+]) {
+  const res = await call(path, 'PROPFIND', '', { ...dav, depth: '1' }, 207)
+  assert.ok(res.text.includes(needle), res.text.slice(0, 200))
+}
+const { text, headers } = await call(file, 'GET', undefined, dav)
+const put = {
+  ...dav,
+  'If-Match': headers.get('ETag'),
+  'content-type': 'text/calendar',
+}
+await call(
+  file,
+  'PUT',
+  text.replace('SUMMARY:Climbing', 'SUMMARY:Climbing updated'),
+  put,
+  204,
+)
+await call(file, 'PUT', text, put, 412)
+const query =
+  '<c:calendar-query xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:d="DAV:"><d:prop><d:getetag/><c:calendar-data/></d:prop><c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT"><c:time-range start="20261201T000000Z" end="20270101T000000Z"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>'
+assert.match(
+  (await call(dir, 'REPORT', query, dav, 207)).text,
+  /SUMMARY:Climbing updated/,
+)
+const rows = await api('events', null, token)
+assert.equal(rows.length, 1)
+assert.equal(rows[0].title, 'Climbing updated')
+assert.notEqual(rows[0].rev, first.rev)
+console.log(
+  'DAV discovery, conditional write, stale ETag, REPORT and REST round trip passed',
+)
+const { url } = await api('feeds', { calendarId }, token)
+assert.match((await call(new URL(url).pathname)).text, /Climbing updated/)
+const key = (await api('access', null, token)).feeds[0].key
+await api('revoke', { key }, token)
+await call(new URL(url).pathname, 'GET', undefined, {}, 404)
+const other = { ...creds, name: 'sam' }
+await api('users', other, token)
+const sam = (await api('login', { ...other, mobile: true })).token
+assert.equal((await api('events', null, sam)).length, 0)
+const change = (kind) => ({ ...event, opId: crypto.randomUUID(), kind })
+await api('events', change('update'), sam, 404)
+await api('share', { calendarId, name: 'sam', role: 'viewer' }, token)
+await api('events', change('update'), sam, 403)
+await api('events', change('delete'), token)
+await api('events', change('update'), token, 410)
+await api('events', change('restore'), token)
+assert.equal((await api('events', null, sam)).length, 1)
+await api('share', { calendarId, name: 'sam', role: 'remove' }, token)
+assert.equal((await api('events', null, sam)).length, 0)
+console.log('Feed revocation, privacy, sharing, stale edit and recovery passed')

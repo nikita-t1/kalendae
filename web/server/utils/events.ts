@@ -1,0 +1,121 @@
+import { sql } from 'drizzle-orm'
+import { z } from 'zod'
+import { fields, editEvent, readEvent } from '../../shared/calendar'
+import { access, fail, id, many, one, uuid, type DB } from './store'
+
+export const asEntry = (r: any) => ({
+  ...r.data,
+  id: r.id,
+  uid: r.uid,
+  rev: r.rev,
+  calendarId: r.cal,
+  ics: r.ics,
+  deleted: r.deleted,
+})
+export const etag = (r: any) => '"' + r.id + '-' + r.rev + '"'
+function checked<T>(fn: () => T) {
+  try {
+    return fn()
+  } catch {
+    return fail(422, 'Invalid or unsupported event')
+  }
+}
+export async function save(
+  q: DB,
+  actor: string,
+  cal: string,
+  resource: string,
+  href: string,
+  old: any,
+  event: ReturnType<typeof readEvent> | null,
+) {
+  if (!old && !event) return fail(404, 'Unknown event')
+  const { rev } = await one(
+    q,
+    sql`insert into journal(cal,resource,href,removed,actor) values(${cal},${resource},${href},${!event},${actor}) returning rev`,
+  )
+  await q.execute(sql`update calendars set rev=${rev} where id=${cal}`)
+  if (old) {
+    if (!old.deleted)
+      await q.execute(
+        sql`insert into history values(${old.rev},${old.id},${old.ics},now())`,
+      )
+    if (!event)
+      return one(
+        q,
+        sql`update resources set rev=${rev},deleted=now() where id=${resource} returning *`,
+      )
+    if (old.uid !== event.uid) fail(409, 'UID mismatch')
+    return one(
+      q,
+      sql`update resources set rev=${rev},deleted=null,ics=${event.ics},data=${JSON.stringify(event.data)} where id=${resource} returning *`,
+    )
+  }
+  return one(
+    q,
+    sql`insert into resources(id,cal,href,uid,ics,data,rev) values(${resource},${cal},${href},${event!.uid},${event!.ics},${JSON.stringify(event!.data)},${rev}) returning *`,
+  )
+}
+export const parseObject = (raw: string) => checked(() => readEvent(raw))
+export async function mutate(q: DB, actor: string, b: any) {
+  const cal = id.parse(b.calendarId),
+    resource = id.parse(b.id),
+    op = id.parse(b.opId)
+  await access(q, actor, cal, 'editor')
+  const prior = await one(
+    q,
+    sql`select * from receipts where actor=${actor} and op=${op}`,
+  )
+  const old = await one(
+    q,
+    sql`select * from resources where id=${resource} and cal=${cal}`,
+  )
+  if (prior) {
+    if (prior.resource !== resource || !old) fail(409, 'Operation already used')
+    return asEntry(old)
+  }
+  const kind = z.enum(['create', 'update', 'delete', 'restore']).parse(b.kind)
+  if (kind === 'create' && old) fail(409, 'Event exists')
+  if (kind !== 'create' && !old) fail(404, 'Unknown event')
+  if (old?.deleted && kind !== 'restore') fail(410, 'Event deleted')
+  if (old && !old.ics) fail(410, 'Event expired')
+  let event = null
+  if (kind === 'restore') {
+    const row = b.version
+      ? await one(
+          q,
+          sql`select ics from history where resource=${resource} and rev=${String(b.version)}`,
+        )
+      : old
+    if (!row) fail(404, 'Unknown version')
+    event = parseObject(row.ics)
+  } else if (kind !== 'delete') {
+    if (b.ics && kind === 'create') event = parseObject(b.ics)
+    else {
+      const patch = fields.partial().parse(b.changes)
+      const data = fields.parse({ ...old?.data, ...patch })
+      event = checked(() =>
+        editEvent(old?.uid || resource + '@kalendae', data, old?.ics),
+      )
+    }
+  }
+  const row = await save(
+    q,
+    actor,
+    cal,
+    resource,
+    old?.href || resource + '.ics',
+    old,
+    event,
+  )
+  await q.execute(sql`insert into receipts values(${actor},${op},${resource})`)
+  return asEntry(row)
+}
+export async function snapshot(q: DB, actor: string) {
+  return (
+    await many(
+      q,
+      sql`select r.* from resources r join calendars c on c.id=r.cal left join members m on m.cal=r.cal and m.who=${actor} where (c.owner=${actor} or m.who is not null) and r.ics<>'' order by r.rev`,
+    )
+  ).map(asEntry)
+}

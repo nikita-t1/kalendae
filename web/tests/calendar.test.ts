@@ -1,0 +1,41 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { DateTime } from 'luxon'
+import {
+  splitCalendar,
+  combine,
+  editEvent,
+  occurrences,
+  fields,
+} from '../shared/calendar.ts'
+const fixture = (n: string) =>
+  readFileSync('../docs/handoff/fixtures/' + n, 'utf8')
+const expected = JSON.parse(fixture('expected.json'))
+const dt = (s: string) => DateTime.fromISO(s, { zone: expected.zone })
+const expand = (e: any) =>
+  occurrences({ ...e, ...e.data }, dt(expected.range[0]), dt(expected.range[1]))
+    .map((o) => o.a.toISO()?.slice(0, 16))
+    .sort()
+test('UTC, DST, EXDATE, moved instance and all-day survive export', () => {
+  const rows = splitCalendar(combine(splitCalendar(fixture('recurrence.ics'))))
+  assert.equal(rows.length, 2)
+  assert.deepEqual(expand(rows[0]), expected.weeklyStartsLocal)
+  assert.deepEqual(expand(rows[1]), ['2026-03-29T00:00'])
+})
+test('Berlin wall clock and alarms', () => {
+  const e = editEvent(
+    'abc',
+    fields.parse({
+      title: 'Ä, test',
+      start: '2026-03-23T09:00:00',
+      end: '2026-03-23T10:00:00',
+      zone: 'Europe/Berlin',
+      rule: 'FREQ=WEEKLY;COUNT=2',
+      reminders: [15],
+    }),
+  )
+  assert.equal(e.data.zone, 'Europe/Berlin')
+  assert.deepEqual(e.data.reminders, [15])
+  assert.deepEqual(expand(e), ['2026-03-23T09:00', '2026-03-30T09:00'])
+})

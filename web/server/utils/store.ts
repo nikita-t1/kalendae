@@ -1,0 +1,217 @@
+import { Pool } from 'pg'
+import { drizzle } from 'drizzle-orm/node-postgres'
+import { sql } from 'drizzle-orm'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { hash, verify } from '@node-rs/argon2'
+import type { H3Event } from 'h3'
+import { z } from 'zod'
+export const uuid = () => randomUUID() as string
+export const token = () => randomBytes(32).toString('base64url')
+export const digest = (s: string) =>
+  createHash('sha256').update(s).digest('hex')
+export const id = z.string().uuid()
+export const loginName = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9][a-z0-9_.-]{1,63}$/)
+export const color = z.string().regex(/^#[0-9a-f]{6}$/i)
+export const fail = (statusCode: number, statusMessage: string): never => {
+  throw createError({ statusCode, statusMessage })
+}
+export const origin = () =>
+  new URL(process.env.APP_URL || 'http://localhost:3000').origin
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 10,
+  connectionTimeoutMillis: 5000,
+  statement_timeout: 15000,
+})
+pool.on('error', () => console.error('Database connection lost'))
+export const db = drizzle(pool)
+export type DB = Pick<typeof db, 'execute'>
+export async function many(q: DB, query: ReturnType<typeof sql>) {
+  return (await q.execute(query)).rows as any[]
+}
+export async function one(q: DB, query: ReturnType<typeof sql>) {
+  return (await many(q, query))[0]
+}
+export function write<T>(fn: (q: DB) => Promise<T>) {
+  return db.transaction(async (q) => {
+    // Serialize household writes so journal positions follow commit order.
+    await q.execute(sql`select pg_advisory_xact_lock(892272)`)
+    return fn(q)
+  })
+}
+export async function init() {
+  if (
+    !process.env.APP_URL ||
+    (!process.env.DATABASE_URL && !process.env.PGHOST)
+  )
+    throw Error('Configure APP_URL and PostgreSQL')
+  const url = new URL(process.env.APP_URL)
+  if (
+    url.protocol !== 'https:' &&
+    !['127.0.0.1', 'localhost'].includes(url.hostname)
+  )
+    throw Error('Use HTTPS outside localhost')
+  await write(async (q) => {
+    await q.execute(
+      sql.raw(`
+ CREATE TABLE IF NOT EXISTS migrations (v int primary key);
+ CREATE TABLE IF NOT EXISTS accounts (id uuid primary key, name text unique not null, password text not null, admin boolean default false, disabled boolean default false);
+ CREATE TABLE IF NOT EXISTS sessions (key text primary key, user_id uuid references accounts not null, kind text not null, label text not null, expires timestamptz not null);
+ CREATE TABLE IF NOT EXISTS calendars (id uuid primary key, owner uuid references accounts not null, name text not null, color text not null, rev bigint default 0);
+ CREATE TABLE IF NOT EXISTS members (cal uuid references calendars, who uuid references accounts, role text check(role in ('viewer','editor')), primary key(cal,who));
+ CREATE TABLE IF NOT EXISTS feeds (key text primary key, cal uuid references calendars not null, created timestamptz default now());
+ CREATE TABLE IF NOT EXISTS resources (id uuid primary key, cal uuid references calendars not null, href text not null, uid text not null, ics text not null, data jsonb not null, rev bigint not null, deleted timestamptz, unique(cal,href),unique(cal,uid));
+ CREATE TABLE IF NOT EXISTS journal (rev bigserial primary key, cal uuid references calendars not null, resource uuid not null, href text not null, removed bool not null, actor uuid references accounts, at timestamptz default now());
+ CREATE INDEX IF NOT EXISTS journal_cal ON journal(cal,rev);
+ CREATE TABLE IF NOT EXISTS history (rev bigint primary key, resource uuid not null, ics text not null, at timestamptz default now());
+ CREATE TABLE IF NOT EXISTS receipts (actor uuid, op uuid, resource uuid not null, primary key(actor,op));
+ INSERT INTO migrations VALUES(1) ON CONFLICT DO NOTHING;
+ `),
+    )
+  })
+}
+export async function clean() {
+  await write(async (q) => {
+    await q.execute(sql`delete from sessions where expires<now()`)
+    await q.execute(sql`delete from history where at<now()-interval '30 days'`)
+    await q.execute(
+      sql`delete from history where resource in (select id from resources where deleted<now()-interval '30 days')`,
+    )
+    await q.execute(
+      sql`update resources set data='{}',ics='' where deleted<now()-interval '30 days' and ics<>''`,
+    )
+  })
+}
+export async function register(q: DB, b: any, admin = false) {
+  const name = loginName.parse(b.name),
+    password = z.string().min(12).max(256).parse(b.password)
+  const uid = uuid(),
+    pass = await hash(password, {
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1,
+    })
+  await q.execute(
+    sql`insert into accounts(id,name,password,admin) values(${uid},${name},${pass},${admin})`,
+  )
+  await q.execute(
+    sql`insert into calendars(id,owner,name,color) values(${uuid()},${uid},'Personal','#4398EE')`,
+  )
+  return { id: uid, name, admin }
+}
+const failures = new Map<string, number[]>()
+export function limit(e: H3Event) {
+  const k = getRequestIP(e) || 'local',
+    now = Date.now(),
+    times = (failures.get(k) || []).filter((t) => t > now - 60000)
+  if (times.length >= 30) fail(429, 'Try later')
+  times.push(now)
+  failures.set(k, times)
+}
+export async function login(e: H3Event, b: any) {
+  limit(e)
+  const name = loginName.parse(b.name)
+  const a = await one(
+    db,
+    sql`select * from accounts where name=${name} and not disabled`,
+  )
+  const password = z.string().max(256).parse(b.password)
+  if (!a || !(await verify(a.password, password))) fail(401, 'Invalid login')
+  return a
+}
+export async function issue(
+  e: H3Event,
+  user: any,
+  kind: 'dav' | 'mobile' | 'web',
+  label: string,
+) {
+  const key = token()
+  await db.execute(
+    sql`insert into sessions values(${digest(key)},${user.id},${kind},${label},now()+${kind === 'web' ? '30 days' : '365 days'}::interval)`,
+  )
+  if (kind === 'web')
+    setCookie(e, 'kalendae', key, {
+      httpOnly: true,
+      secure: origin().startsWith('https:'),
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 2592000,
+    })
+  return {
+    id: user.id,
+    name: user.name,
+    admin: user.admin,
+    token: kind === 'web' ? undefined : key,
+  }
+}
+export async function auth(e: H3Event, dav = false) {
+  const h = getHeader(e, 'authorization') || ''
+  const [name, pw] = Buffer.from(
+    h.startsWith('Basic ') ? h.slice(6) : '',
+    'base64',
+  )
+    .toString()
+    .split(':')
+  const bearer = h.startsWith('Bearer ')
+  const key = dav ? pw : bearer ? h.slice(7) : getCookie(e, 'kalendae')
+  const kind = dav ? 'dav' : bearer ? 'mobile' : 'web'
+  const a =
+    key &&
+    (await one(
+      db,
+      sql`select a.id,a.name,a.admin,s.key from sessions s join accounts a on a.id=s.user_id where s.key=${digest(key)} and s.kind=${kind} and s.expires>now() and not a.disabled`,
+    ))
+  if (!a || (dav && a.name !== name?.toLowerCase())) {
+    if (dav)
+      setHeader(
+        e,
+        'www-authenticate',
+        'Basic realm="Kalendae", charset="UTF-8"',
+      )
+    fail(401, 'Sign in required')
+  }
+  return a
+}
+export function calendars(q: DB, user: string) {
+  return many(
+    q,
+    sql`select c.*,case when c.owner=${user} then 'owner' else m.role end role from calendars c left join members m on m.cal=c.id and m.who=${user} where c.owner=${user} or m.who is not null order by c.name,c.id`,
+  )
+}
+export async function access(
+  q: DB,
+  user: string,
+  cal: string,
+  required = 'viewer',
+) {
+  const c = (await calendars(q, user)).find((c) => c.id === id.parse(cal))
+  if (!c) fail(404, 'Unknown calendar')
+  if (
+    (required === 'owner' && c.role !== 'owner') ||
+    (required === 'editor' && c.role === 'viewer')
+  )
+    fail(403, 'Read only')
+  return c
+}
+export async function body(e: H3Event) {
+  const chunks: Buffer[] = []
+  let size = 0
+  for await (const chunk of e.node.req) {
+    size += chunk.length
+    if (size > 2_000_000) fail(413, 'Request too large')
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks).toString('utf8')
+}
+export function safeError(err: any): never {
+  if (err instanceof z.ZodError || err instanceof SyntaxError)
+    return fail(400, 'Invalid input')
+  if (err?.statusCode) throw err
+  if ((err.cause || err).code === '23505') return fail(409, 'Already exists')
+  console.error('Internal failure', err?.name, err.cause?.code || err.code)
+  return fail(500, 'Internal failure')
+}
