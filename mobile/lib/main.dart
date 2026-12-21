@@ -614,13 +614,12 @@ class _Planner extends State<Planner> {
                 behavior: HitTestBehavior.opaque,
                 onHorizontalDragEnd: (d) =>
                     move((d.primaryVelocity ?? 0) < 0 ? 1 : -1),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: theme.scaffoldBackgroundColor,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(20),
-                    ),
+                child: Material(
+                  color: theme.scaffoldBackgroundColor,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(20),
                   ),
+                  clipBehavior: Clip.antiAlias,
                   child: Column(
                     children: [
                       GestureDetector(
@@ -714,8 +713,20 @@ class _Planner extends State<Planner> {
                                     ),
                                     title: Text(e['title']),
                                     subtitle: e['pending'] == true
-                                        ? Text(
-                                            '☁  ${txt("Pending sync", "Ausstehend")}',
+                                        ? Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.cloud_upload_outlined,
+                                                size: 16,
+                                              ),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                txt(
+                                                  'Pending sync',
+                                                  'Ausstehend',
+                                                ),
+                                              ),
+                                            ],
                                           )
                                         : null,
                                   );
@@ -732,6 +743,7 @@ class _Planner extends State<Planner> {
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: orange,
+        elevation: 1,
         foregroundColor: Colors.black,
         onPressed: () => edit(),
         child: const Icon(Icons.add),
