@@ -124,9 +124,16 @@ export function readEvent(raw: string) {
     )
   )
     throw Error('One series per object')
-  for (const e of events)
-    if (e !== m && val(e, 'status') !== 'CANCELLED') extract(e)
-  return { uid, data: extract(m), ics: c.toString() + '\r\n' }
+  // Mobile clients expand the master in civil time using these overrides.
+  const key=(value:unknown)=>String(value).replace(/Z$/,'')
+  const exceptions: Array<{original:string} & Partial<Fields>> = []
+  for(const p of m.getAllProperties('exdate')){
+    for(const d of p.getValues())exceptions.push({original:key(d)})
+  }
+  for(const e of events){
+    if(e!==m)exceptions.push({original:key(val(e,'recurrence-id')),...(val(e,'status')==='CANCELLED'?{}:extract(e))})
+  }
+  return {uid,data:{...extract(m),exceptions},ics:c.toString()+'\r\n'}
 }
 export function editEvent(uid: string, input: Fields, previous?: string) {
   const f = check(fields.parse(input))
