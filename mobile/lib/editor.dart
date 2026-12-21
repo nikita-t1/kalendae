@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rrule/rrule.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'dates.dart';
-import 'main.dart' show tr;
+import 'preferences.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'store.dart';
 import 'reminders.dart';
 
@@ -10,7 +12,8 @@ class Editor extends StatefulWidget {
   final CalendarStore store;
   final DateTime day;
   final Json? event;
-  const Editor(this.store, this.day, this.event, {super.key});
+  final Preferences prefs;
+  const Editor(this.store, this.day, this.event, this.prefs, {super.key});
   @override
   State<Editor> createState() => _Editor();
 }
@@ -19,7 +22,30 @@ class _Editor extends State<Editor> {
   final values = <String, TextEditingController>{};
   late DateTime start, end;
   late bool all, readOnly;
-  late String calendar;
+  late String calendar, rule;
+  late List<int> reminders;
+  static const channel = MethodChannel('kalendae/device');
+  Future<String> deviceZone() async {
+    final zone = await channel.invokeMethod<String>('timeZone');
+    if (zone == null || !tz.timeZoneDatabase.locations.containsKey(zone)) {
+      return '';
+    }
+    return zone;
+  }
+
+  Map<String, String> get rules => {
+    '': t('Does not repeat', 'Keine Wiederholung'),
+    'FREQ=DAILY': t('Daily', 'Täglich'),
+    'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR': t(
+      'Every weekday',
+      'Montag bis Freitag',
+    ),
+    'FREQ=WEEKLY': t('Weekly', 'Wöchentlich'),
+    'FREQ=WEEKLY;INTERVAL=2': t('Every two weeks', 'Alle zwei Wochen'),
+    'FREQ=MONTHLY': t('Monthly', 'Monatlich'),
+    'FREQ=YEARLY': t('Yearly', 'Jährlich'),
+    'custom': t('Custom rule', 'Eigene Regel'),
+  };
   String error = '';
   late bool existing;
   String t(String en, String de) => tr(context, en, de);
@@ -28,32 +54,28 @@ class _Editor extends State<Editor> {
     super.initState();
     final e = widget.event;
     existing = e != null;
-    final c = widget.store.calendars.firstWhere(
-      (x) => e != null ? x['id'] == e['calendarId'] : x['role'] != 'viewer',
-    );
+    final calendars = widget.store.calendars;
+    final c = e != null
+        ? calendars.firstWhere((x) => x['id'] == e['calendarId'])
+        : calendars.firstWhere(
+            (x) => x['role'] != 'viewer' && x['id'] == widget.prefs.calendar,
+            orElse: () => calendars.firstWhere((x) => x['role'] != 'viewer'),
+          );
     calendar = c['id'];
     readOnly = c['role'] == 'viewer';
-    for (final k in [
-      'title',
-      'location',
-      'notes',
-      'url',
-      'rule',
-      'zone',
-      'reminders',
-    ]) {
-      values[k] = TextEditingController(
-        text: k == 'reminders'
-            ? (e?[k] as List?)?.join(', ')
-            : e?[k] ?? (k == 'zone' ? 'Europe/Berlin' : ''),
-      );
+    for (final k in ['title', 'location', 'notes', 'url', 'rule']) {
+      values[k] = TextEditingController(text: e?[k] ?? '');
     }
+    rule = values['rule']!.text;
+    reminders = List<int>.from(
+      e == null ? widget.prefs.reminders : (e['reminders'] ?? []),
+    );
     final d = widget.day;
     start = e == null
-        ? DateTime(d.year, d.month, d.day, 9)
+        ? DateTime(d.year, d.month, d.day, widget.prefs.hour)
         : DateTime.parse(e['start']);
     end = e == null
-        ? start.add(const Duration(hours: 1))
+        ? start.add(Duration(minutes: widget.prefs.minutes))
         : DateTime.parse(e['end']);
     all = e?['start']?.length == 10;
   }
@@ -107,16 +129,21 @@ class _Editor extends State<Editor> {
           ? iso(start)
           : start.toIso8601String().substring(0, 19);
       fields['end'] = all ? iso(end) : end.toIso8601String().substring(0, 19);
-      if (all) fields['zone'] = '';
-      if (fields['zone'] != '') tz.getLocation(fields['zone']);
+      fields['zone'] = all
+          ? ''
+          : widget.event != null && widget.event!['start'].length != 10
+          ? widget.event!['zone']
+          : await deviceZone();
+      if (rule != 'custom' && rules.containsKey(rule)) {
+        fields['rule'] = rule;
+      } else if (fields['rule'].isEmpty) {
+        throw FormatException(
+          t('Enter a repeat rule', 'Wiederholung eingeben'),
+        );
+      }
       if (fields['rule'] != '') {
         RecurrenceRule.fromString("RRULE:${fields['rule']}");
       }
-      final reminders = (fields['reminders'] as String)
-          .split(',')
-          .where((x) => x.trim().isNotEmpty)
-          .map(int.parse)
-          .toList();
       if (reminders.any((n) => n < 0 || n > 525600) || reminders.length > 8) {
         throw const FormatException('Invalid reminder');
       }
@@ -147,6 +174,10 @@ class _Editor extends State<Editor> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      leading: IconButton(
+        icon: const Icon(LucideIcons.arrowLeft),
+        onPressed: () => Navigator.pop(context),
+      ),
       title: Text(
         existing ? t('Event', 'Termin') : t('New event', 'Neuer Termin'),
       ),
@@ -183,8 +214,13 @@ class _Editor extends State<Editor> {
                     end = date(end);
                     if (!end.isAfter(start)) end = date(start, 1);
                   } else {
-                    start = date(start).add(const Duration(hours: 9));
-                    end = start.add(const Duration(hours: 1));
+                    start = DateTime(
+                      start.year,
+                      start.month,
+                      start.day,
+                      widget.prefs.hour,
+                    );
+                    end = start.add(Duration(minutes: widget.prefs.minutes));
                   }
                 }),
         ),
@@ -202,14 +238,36 @@ class _Editor extends State<Editor> {
             ),
             onTap: readOnly ? null : () => pick(first),
           ),
-        if (!all) field('zone', t('Time zone', 'Zeitzone')),
-        field(
-          'rule',
-          t('Repeat series · FREQ=WEEKLY', 'Ganze Serie · FREQ=WEEKLY'),
+        DropdownButtonFormField<String>(
+          decoration: InputDecoration(labelText: t('Repeat', 'Wiederholung')),
+          initialValue: rules.containsKey(rule) ? rule : 'custom',
+          isExpanded: true,
+          items: [
+            for (final entry in rules.entries)
+              DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+          ],
+          onChanged: readOnly
+              ? null
+              : (v) => setState(() {
+                  if (v == 'custom' && rules.containsKey(rule)) {
+                    values['rule']!.clear();
+                  }
+                  rule = v!;
+                }),
         ),
-        field(
-          'reminders',
-          t('Minutes before · 15, 60', 'Minuten vorher · 15, 60'),
+        if (rule == 'custom' || !rules.containsKey(rule))
+          field('rule', t('iCalendar rule', 'iCalendar-Regel')),
+        if ((widget.event?['rule'] ?? '') != '')
+          Text(
+            t(
+              'Changes apply to the entire series.',
+              'Änderungen gelten für die gesamte Serie.',
+            ),
+          ),
+        const SizedBox(height: 16),
+        ReminderList(
+          reminders,
+          readOnly ? null : (v) => setState(() => reminders = v),
         ),
         field('location', t('Location', 'Ort')),
         field('notes', t('Notes', 'Notizen')),

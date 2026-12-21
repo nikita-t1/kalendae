@@ -5,6 +5,7 @@ version: 0.1.0+1
 environment:
   sdk: '>=3.8.0 <4.0.0'
 dependencies:
+  lucide_icons_flutter: ^4.0.5
   material_ui: ^1.1.0
   flutter:
     sdk: flutter

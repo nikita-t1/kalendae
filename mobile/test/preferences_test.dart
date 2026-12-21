@@ -1,0 +1,89 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kalendae/main.dart';
+import 'package:kalendae/editor.dart';
+import 'package:kalendae/preferences.dart';
+import 'package:kalendae/store.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+
+void main() {
+  tz.initializeTimeZones();
+  testWidgets('open the separate settings page from the drawer', (
+    tester,
+  ) async {
+    final db = Cache(NativeDatabase.memory());
+    addTearDown(db.close);
+    final s = CalendarStore(db)..data = {'calendars': [], 'events': []};
+    await tester.pumpWidget(Kalendae(s));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(LucideIcons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(find.text('Start week on Sunday'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+    'local zone and selected recurrence and alarms survive an offline save',
+    (tester) async {
+      AndroidFlutterLocalNotificationsPlugin.registerWith();
+      const channel = MethodChannel('kalendae/device');
+      const alerts = MethodChannel('dexterous.com/flutter/local_notifications');
+      final bus = tester.binding.defaultBinaryMessenger;
+      bus.setMockMethodCallHandler(channel, (call) async => 'Asia/Tokyo');
+      bus.setMockMethodCallHandler(alerts, (call) async => true);
+      addTearDown(() {
+        bus.setMockMethodCallHandler(channel, null);
+        bus.setMockMethodCallHandler(alerts, null);
+      });
+      final db = Cache(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.put({
+        'events': [],
+        'calendars': [
+          {'id': 'one', 'name': 'Home', 'role': 'owner'},
+        ],
+      });
+      final s = CalendarStore(db);
+      await s.refresh();
+      final prefs = Preferences()
+        ..hour = 8
+        ..minutes = 45
+        ..reminders = [15];
+      tester.view.physicalSize = const Size(410, 890);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(home: Editor(s, DateTime(2026, 12, 21), null, prefs)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Time zone'), findsNothing);
+      await tester.enterText(find.byType(TextField).first, 'Appointment');
+      await tester.tap(find.text('Does not repeat').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Weekly').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('1 hour before'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('1 hour before'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(s.pending, 1);
+      final e = s.events.single;
+      expect(e['rule'], 'FREQ=WEEKLY');
+      expect(e['zone'], 'Asia/Tokyo');
+      expect(e['reminders'], [15, 60]);
+      expect(e['end'], '2026-12-21T08:45:00');
+      expect(prefs.reminders, [15]);
+    },
+  );
+}

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tz;
 import 'store.dart';
 import 'dates.dart';
 import 'editor.dart';
@@ -11,8 +13,6 @@ const indigo = Color(0xff3f51b5);
 const orange = Color(0xffff9800);
 Color calendarColor(Json c) =>
     Color(int.parse('ff${c['color'].substring(1)}', radix: 16));
-String tr(BuildContext context, String en, String de) =>
-    Localizations.localeOf(context).languageCode == 'de' ? de : en;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tz.initializeTimeZones();
@@ -33,7 +33,7 @@ class Kalendae extends StatefulWidget {
 
 class _App extends State<Kalendae> with WidgetsBindingObserver {
   Timer? timer;
-  String theme = 'system', lang = 'system';
+  final prefs = Preferences();
   CalendarStore get s => widget.store;
   @override
   void initState() {
@@ -45,14 +45,8 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
   }
 
   Future<void> loadPrefs() async {
-    final t = await s.storage.read(key: 'theme'),
-        l = await s.storage.read(key: 'lang');
-    if (mounted) {
-      setState(() {
-        theme = t ?? theme;
-        lang = l ?? lang;
-      });
-    }
+    await prefs.read(s);
+    if (mounted) setState(() {});
   }
 
   @override
@@ -69,17 +63,20 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final theme = prefs.theme, lang = prefs.lang;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Kalendae',
+      title: 'kalendae',
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('en'), Locale('de')],
       locale: lang == 'system' ? null : Locale(lang),
       theme: ThemeData(
+        fontFamily: "Roboto",
         colorSchemeSeed: indigo,
         scaffoldBackgroundColor: Colors.white,
       ),
       darkTheme: ThemeData(
+        fontFamily: "Roboto",
         brightness: Brightness.dark,
         colorSchemeSeed: indigo,
         scaffoldBackgroundColor: theme == 'AMOLED'
@@ -95,13 +92,8 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
         listenable: s,
         builder: (_, _) => s.data == null || s.status == 'Sign in again'
             ? Login(s)
-            : Planner(s, theme, lang, (t, l) {
-                setState(() {
-                  theme = t;
-                  lang = l;
-                });
-                s.storage.write(key: 'theme', value: t);
-                s.storage.write(key: 'lang', value: l);
+            : Planner(s, prefs, () {
+                if (mounted) setState(() {});
               }),
       ),
     );
@@ -159,9 +151,9 @@ class _Login extends State<Login> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.calendar_today, color: indigo, size: 54),
+              const Icon(LucideIcons.calendarDays, color: indigo, size: 54),
               const Text(
-                'Kalendae',
+                'kalendae',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
               ),
@@ -203,9 +195,9 @@ class _Login extends State<Login> {
 
 class Planner extends StatefulWidget {
   final CalendarStore s;
-  final String theme, lang;
-  final void Function(String, String) settings;
-  const Planner(this.s, this.theme, this.lang, this.settings, {super.key});
+  final Preferences prefs;
+  final VoidCallback update;
+  const Planner(this.s, this.prefs, this.update, {super.key});
   @override
   State<Planner> createState() => _Planner();
 }
@@ -239,7 +231,9 @@ class _Planner extends State<Planner> {
     if (event == null && !s.calendars.any((c) => c['role'] != 'viewer')) return;
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => Editor(s, d ?? selected, event)),
+      MaterialPageRoute(
+        builder: (_) => Editor(s, d ?? selected, event, widget.prefs),
+      ),
     );
   }
 
@@ -251,13 +245,13 @@ class _Planner extends State<Planner> {
           children: [
             const ListTile(
               title: Text(
-                'Kalendae',
+                'kalendae',
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
               ),
             ),
             if (inbox.isNotEmpty)
               ListTile(
-                leading: const Icon(Icons.notifications_outlined),
+                leading: const Icon(LucideIcons.bell),
                 title: Text(
                   "${txt('Shared changes', 'Änderungen')} · ${inbox.length}",
                 ),
@@ -309,7 +303,7 @@ class _Planner extends State<Planner> {
                 },
               ),
             ListTile(
-              leading: const Icon(Icons.sync),
+              leading: const Icon(LucideIcons.refreshCw),
               title: Text(
                 s.status.isNotEmpty
                     ? s.status
@@ -320,7 +314,7 @@ class _Planner extends State<Planner> {
               onTap: () => s.sync(),
             ),
             ListTile(
-              leading: const Icon(Icons.search),
+              leading: const Icon(LucideIcons.search),
               title: Text(txt('Search', 'Suche')),
               onTap: () {
                 Navigator.pop(context);
@@ -328,7 +322,7 @@ class _Planner extends State<Planner> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline),
+              leading: const Icon(LucideIcons.trash2),
               title: Text(txt('Trash', 'Papierkorb')),
               onTap: () {
                 Navigator.pop(context);
@@ -351,31 +345,23 @@ class _Planner extends State<Planner> {
               ),
             const Divider(),
             ListTile(
-              title: Text(txt('Theme', 'Design')),
-              trailing: DropdownButton<String>(
-                value: widget.theme,
-                items: [
-                  for (final v in ['system', 'light', 'dark', 'AMOLED'])
-                    DropdownMenuItem(value: v, child: Text(v)),
-                ],
-                onChanged: (v) => widget.settings(v!, widget.lang),
-              ),
-            ),
-            ListTile(
-              title: Text(txt('Language', 'Sprache')),
-              trailing: DropdownButton<String>(
-                value: widget.lang,
-                items: [
-                  for (final v in ['system', 'en', 'de'])
-                    DropdownMenuItem(value: v, child: Text(v)),
-                ],
-                onChanged: (v) => widget.settings(widget.theme, v!),
-              ),
+              leading: const Icon(LucideIcons.settings),
+              title: Text(txt('Settings', 'Einstellungen')),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        SettingsPage(s, widget.prefs, widget.update),
+                  ),
+                );
+              },
             ),
             ListTile(
               title: Text(txt('Sign out', 'Abmelden')),
               enabled: s.pending == 0 && !s.syncing,
-              leading: const Icon(Icons.logout),
+              leading: const Icon(LucideIcons.logOut),
               onTap: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 try {
@@ -425,7 +411,7 @@ class _Planner extends State<Planner> {
                       ListTile(
                         title: Text(e['title']),
                         subtitle: Text(e['start']),
-                        trailing: trash ? const Icon(Icons.restore) : null,
+                        trailing: trash ? const Icon(LucideIcons.undo2) : null,
                         enabled: !trash || calendar(e)['role'] != 'viewer',
                         onTap: () {
                           Navigator.pop(ctx);
@@ -450,11 +436,12 @@ class _Planner extends State<Planner> {
   Widget build(BuildContext context) {
     final first = DateTime(selected.year, selected.month);
     final base = compact ? selected : first;
-    final start = date(base, 1 - base.weekday);
+    int offset(DateTime d) =>
+        widget.prefs.sunday ? d.weekday % 7 : d.weekday - 1;
+    final start = date(base, -offset(base));
     final weeks = compact
         ? 1
-        : ((first.weekday - 1 + DateTime(first.year, first.month + 1, 0).day) /
-                  7)
+        : ((offset(first) + DateTime(first.year, first.month + 1, 0).day) / 7)
               .ceil();
     final appointments = <Appointment>[];
     for (final e in s.events.where((e) => !hidden.contains(e['calendarId']))) {
@@ -476,25 +463,32 @@ class _Planner extends State<Planner> {
       backgroundColor: indigo,
       drawer: drawer(),
       appBar: AppBar(
+        leading: Builder(
+          builder: (ctx) => IconButton(
+            icon: const Icon(LucideIcons.menu),
+            tooltip: MaterialLocalizations.of(ctx).openAppDrawerTooltip,
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+          ),
+        ),
         backgroundColor: indigo,
         foregroundColor: Colors.white,
         title: Text(fmt('MMMM yyyy').format(selected)),
         actions: [
           if (s.pending > 0 || s.status.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.cloud_upload_outlined),
+              icon: const Icon(LucideIcons.cloudUpload),
               onPressed: s.sync,
               tooltip: s.status.isEmpty
                   ? txt('Pending sync', 'Ausstehend')
                   : s.status,
             ),
           IconButton(
-            icon: const Icon(Icons.today_outlined),
+            icon: const Icon(LucideIcons.calendarCheck),
             onPressed: () => setState(() => selected = date(DateTime.now())),
             tooltip: txt('Today', 'Heute'),
           ),
           IconButton(
-            icon: const Icon(Icons.search),
+            icon: const Icon(LucideIcons.search),
             onPressed: () => list(false),
           ),
         ],
@@ -576,24 +570,25 @@ class _Planner extends State<Planner> {
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           children: [
-                                            for (final a
-                                                in appointments
-                                                    .where((x) => x.on(d))
-                                                    .take(3))
-                                              Container(
-                                                width: 5,
-                                                height: 5,
-                                                margin:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 1,
+                                            if (widget.prefs.dots)
+                                              for (final a
+                                                  in appointments
+                                                      .where((x) => x.on(d))
+                                                      .take(3))
+                                                Container(
+                                                  width: 5,
+                                                  height: 5,
+                                                  margin:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 1,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color: calendarColor(
+                                                      calendar(a.event),
                                                     ),
-                                                decoration: BoxDecoration(
-                                                  color: calendarColor(
-                                                    calendar(a.event),
+                                                    shape: BoxShape.circle,
                                                   ),
-                                                  shape: BoxShape.circle,
                                                 ),
-                                              ),
                                           ],
                                         ),
                                       ),
@@ -644,7 +639,7 @@ class _Planner extends State<Planner> {
                         children: [
                           IconButton(
                             onPressed: () => move(-1),
-                            icon: const Icon(Icons.chevron_left),
+                            icon: const Icon(LucideIcons.chevronLeft),
                           ),
                           Expanded(
                             child: Text(
@@ -660,7 +655,7 @@ class _Planner extends State<Planner> {
                           ),
                           IconButton(
                             onPressed: () => move(1),
-                            icon: const Icon(Icons.chevron_right),
+                            icon: const Icon(LucideIcons.chevronRight),
                           ),
                         ],
                       ),
@@ -691,7 +686,7 @@ class _Planner extends State<Planner> {
                                       vertical: 6,
                                     ),
                                     leading: SizedBox(
-                                      width: 72,
+                                      width: widget.prefs.ampm ? 93 : 72,
                                       child: Row(
                                         children: [
                                           Expanded(
@@ -699,7 +694,9 @@ class _Planner extends State<Planner> {
                                               a.allDay
                                                   ? txt('All day', 'Ganztägig')
                                                   : fmt(
-                                                      'HH:mm',
+                                                      widget.prefs.ampm
+                                                          ? 'h:mm a'
+                                                          : 'HH:mm',
                                                     ).format(a.start),
                                             ),
                                           ),
@@ -716,7 +713,7 @@ class _Planner extends State<Planner> {
                                         ? Row(
                                             children: [
                                               const Icon(
-                                                Icons.cloud_upload_outlined,
+                                                LucideIcons.cloudUpload,
                                                 size: 16,
                                               ),
                                               const SizedBox(width: 5),
@@ -746,7 +743,7 @@ class _Planner extends State<Planner> {
         elevation: 1,
         foregroundColor: Colors.black,
         onPressed: () => edit(),
-        child: const Icon(Icons.add),
+        child: const Icon(LucideIcons.plus),
       ),
     );
   }

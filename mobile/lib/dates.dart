@@ -25,7 +25,7 @@ DateTime localize(DateTime wall, String zone) {
       wall.second,
     );
   }
-  return tz.TZDateTime(
+  final zoned = tz.TZDateTime(
     tz.getLocation(zone),
     wall.year,
     wall.month,
@@ -33,7 +33,8 @@ DateTime localize(DateTime wall, String zone) {
     wall.hour,
     wall.minute,
     wall.second,
-  ).toLocal();
+  );
+  return DateTime.fromMillisecondsSinceEpoch(zoned.millisecondsSinceEpoch);
 }
 
 Iterable<Appointment> expand(Json event, DateTime from, DateTime until) sync* {
