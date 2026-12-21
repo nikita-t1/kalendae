@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DateTime as D } from 'luxon'
+import { DateTime as D } from 'luxon';
 import {
   CalendarDays,
   CalendarPlus,
@@ -25,7 +25,7 @@ import {
   ArrowLeft,
   Copy,
   LogOut,
-} from 'lucide-vue-next'
+} from 'lucide-vue-next';
 import {
   api,
   login,
@@ -39,7 +39,7 @@ import {
   enqueue,
   logout,
   type Op,
-} from './repository'
+} from './repository';
 import {
   fields,
   editEvent,
@@ -47,9 +47,17 @@ import {
   splitCalendar,
   type Entry,
   type Calendar,
-} from '../shared/calendar'
-import './style.css'
+} from '../shared/calendar';
+import './style.css';
 
+const confirm = window.confirm.bind(window);
+const subscription = reactive({
+  type: 'holidays',
+  country: 'DE',
+  region: '',
+  url: '',
+  name: '',
+});
 const prefs = reactive({
   lang: navigator.language.startsWith('de') ? 'de' : 'en',
   theme: 'system',
@@ -59,135 +67,135 @@ const prefs = reactive({
   minutes: 60,
   hidden: [] as string[],
   alerts: false,
-})
-const t = (en: string, de: string) => (prefs.lang === 'de' ? de : en)
-const now = () => D.now().setZone(prefs.zone)
+});
+const t = (en: string, de: string) => (prefs.lang === 'de' ? de : en);
+const now = () => D.now().setZone(prefs.zone);
 const selected = shallowRef<D>(now().startOf('day')),
-  day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')))
+  day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')));
 const view = ref('calendar'),
   collapsed = ref(false),
   drawer = ref(false),
   week = ref(false),
-  query = ref('')
+  query = ref('');
 const dialog = ref<HTMLDialogElement>(),
   modal = ref(''),
   error = ref(''),
   busy = ref(false),
   ready = ref(false),
   setup = ref(false),
-  search = ref<HTMLInputElement>()
-const credentials = reactive({ name: '', password: '', setupToken: '' })
+  search = ref<HTMLInputElement>();
+const credentials = reactive({ name: '', password: '', setupToken: '' });
 const accessList = ref<any>({ members: [], feeds: [], sessions: [] }),
   secret = ref(''),
-  newUser = reactive({ name: '', password: '' })
+  newUser = reactive({ name: '', password: '' });
 const sharing = reactive({ name: '', role: 'viewer' }),
-  calForm = reactive({ id: '', color: '#4398EE', name: '' })
-const calendarList = computed(() => state.value?.calendars || [])
+  calForm = reactive({ id: '', color: '#4398EE', name: '' });
+const calendarList = computed(() => state.value?.calendars || []);
 const writable = computed(() =>
   calendarList.value.filter((c) => c.role !== 'viewer'),
-)
-const cal = (id: string) => calendarList.value.find((c) => c.id === id)!
+);
+const cal = (id: string) => calendarList.value.find((c) => c.id === id)!;
 const draft = ref<any>({}),
   allDay = ref(false),
   reminder = ref(''),
   original = ref<Entry>(),
-  versions = ref<any[]>([])
+  versions = ref<any[]>([]);
 const active = computed(
   () =>
     state.value?.events.filter(
       (x) => !x.deleted && !prefs.hidden.includes(x.calendarId),
     ) || [],
-)
+);
 const matches = (x: Entry) =>
   [x.title, x.location, x.notes]
     .join(' ')
     .toLowerCase()
-    .includes(query.value.toLowerCase())
-const filtered = computed(() => active.value.filter(matches))
+    .includes(query.value.toLowerCase());
+const filtered = computed(() => active.value.filter(matches));
 const deleted = computed(
   () => state.value?.events.filter((x) => x.deleted && matches(x)) || [],
-)
+);
 const first = (d: D) =>
-  d.minus({ days: prefs.sun ? d.weekday % 7 : d.weekday - 1 })
+  d.minus({ days: prefs.sun ? d.weekday % 7 : d.weekday - 1 });
 const days = computed(() => {
-  const f = first(week.value ? day.value : day.value.startOf('month'))
+  const f = first(week.value ? day.value : day.value.startOf('month'));
   const end = week.value
     ? f.plus({ days: 7 })
-    : first(day.value.endOf('month').startOf('day')).plus({ days: 7 })
+    : first(day.value.endOf('month').startOf('day')).plus({ days: 7 });
   return Array.from({ length: Math.round(end.diff(f, 'days').days) }, (_, i) =>
     f.plus({ days: i }),
-  )
-})
-const agenda = computed(() => view.value === 'agenda' || !!query.value)
+  );
+});
+const agenda = computed(() => view.value === 'agenda' || !!query.value);
 const instances = computed(() => {
   const a = agenda.value ? day.value : days.value[0]!,
     b = agenda.value
       ? a.plus({ years: 1 })
-      : days.value.at(-1)!.plus({ days: 1 })
+      : days.value.at(-1)!.plus({ days: 1 });
   return filtered.value
     .flatMap((x) => occurrences(x, a, b))
-    .sort((x, y) => +x.a - +y.a)
-})
+    .sort((x, y) => +x.a - +y.a);
+});
 const on = (d: D) =>
-  instances.value.filter((o) => o.a < d.plus({ days: 1 }) && o.b > d)
-const time = (d: D) => d.toFormat(prefs.ampm ? 'h:mm a' : 'HH:mm')
-const iso = (d: D) => d.toFormat("yyyy-MM-dd'T'HH:mm")
+  instances.value.filter((o) => o.a < d.plus({ days: 1 }) && o.b > d);
+const time = (d: D) => d.toFormat(prefs.ampm ? 'h:mm a' : 'HH:mm');
+const iso = (d: D) => d.toFormat("yyyy-MM-dd'T'HH:mm");
 const modalOpen = (s: string) => {
-  error.value = ''
-  secret.value = ''
-  modal.value = s
-  drawer.value = false
-  nextTick(() => dialog.value?.showModal())
-}
+  error.value = '';
+  secret.value = '';
+  modal.value = s;
+  drawer.value = false;
+  nextTick(() => dialog.value?.showModal());
+};
 const close = () => {
-  dialog.value?.close()
-  modal.value = ''
-  error.value = ''
-  secret.value = ''
-}
+  dialog.value?.close();
+  modal.value = '';
+  error.value = '';
+  secret.value = '';
+};
 const goto = (s: string) => {
-  view.value = s
-  drawer.value = false
-  query.value = ''
-}
+  view.value = s;
+  drawer.value = false;
+  query.value = '';
+};
 const shift = (n: number, month = false) => {
   selected.value =
     month && !week.value
       ? day.value.plus({ months: n })
-      : day.value.plus({ days: n * (month ? 7 : 1) })
-}
-let touch = [0, 0]
+      : day.value.plus({ days: n * (month ? 7 : 1) });
+};
+let touch = [0, 0];
 function swipe(e: TouchEvent, area: string) {
   const p = e.changedTouches[0]!,
     dx = touch[0]! - p.clientX,
-    dy = touch[1]! - p.clientY
+    dy = touch[1]! - p.clientY;
   if (area === 'split') {
-    if (Math.abs(dy) > 18) week.value = dy > 0
-    return
+    if (Math.abs(dy) > 18) week.value = dy > 0;
+    return;
   }
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
-    shift(dx > 0 ? 1 : -1, area === 'month')
+    shift(dx > 0 ? 1 : -1, area === 'month');
 }
 const begin = (e: TouchEvent) => {
-  touch = [e.touches[0]!.clientX, e.touches[0]!.clientY]
-}
+  touch = [e.touches[0]!.clientX, e.touches[0]!.clientY];
+};
 async function run(fn: () => Promise<any>) {
-  if (busy.value) return
-  busy.value = true
-  error.value = ''
+  if (busy.value) return;
+  busy.value = true;
+  error.value = '';
   try {
-    await fn()
+    await fn();
   } catch (err: any) {
-    error.value = err.message || 'Error'
+    error.value = err.message || 'Error';
   } finally {
-    busy.value = false
+    busy.value = false;
   }
 }
 function edit(entry?: Entry) {
-  const x = state.value?.events.find((e) => e.id === entry?.id)
-  if (!x && !writable.value.length) return manage()
-  const d = day.value.set({ hour: 9 })
-  allDay.value = x?.start.length === 10
+  const x = state.value?.events.find((e) => e.id === entry?.id);
+  if (!x && !writable.value.length) return manage();
+  const d = day.value.set({ hour: 9 });
+  allDay.value = x?.start.length === 10;
   const data = x || {
     title: '',
     calendarId: writable.value[0]!.id,
@@ -198,30 +206,30 @@ function edit(entry?: Entry) {
     notes: '',
     location: '',
     url: '',
-  }
-  original.value = x
+  };
+  original.value = x;
   draft.value = {
     ...data,
     start: data.start.slice(0, 16),
     end: data.end.slice(0, 16),
-  }
-  reminder.value = x?.reminders.join(', ') || ''
-  versions.value = []
-  modalOpen('event')
+  };
+  reminder.value = x?.reminders.join(', ') || '';
+  versions.value = [];
+  modalOpen('event');
 }
 function toggleDay() {
-  const d = draft.value
-  d.start = d.start.slice(0, 10) + (allDay.value ? '' : 'T09:00')
+  const d = draft.value;
+  d.start = d.start.slice(0, 10) + (allDay.value ? '' : 'T09:00');
   d.end = allDay.value
     ? D.fromISO(d.start).plus({ days: 1 }).toISODate()
-    : d.start.slice(0, 10) + 'T10:00'
-  if (!allDay.value && !d.zone) d.zone = prefs.zone
+    : d.start.slice(0, 10) + 'T10:00';
+  if (!allDay.value && !d.zone) d.zone = prefs.zone;
 }
 function save() {
   run(async () => {
     const x = original.value,
       d = draft.value,
-      uid = x?.id || crypto.randomUUID()
+      uid = x?.id || crypto.randomUUID();
     const changes = fields.parse({
       ...d,
       zone: allDay.value ? '' : d.zone,
@@ -230,14 +238,14 @@ function save() {
       reminders: reminder.value.trim()
         ? reminder.value.split(',').map(Number)
         : [],
-    })
-    editEvent(x?.uid || uid + '@kalendae', changes, x?.ics)
+    });
+    editEvent(x?.uid || uid + '@kalendae', changes, x?.ics);
     const patch = Object.fromEntries(
       Object.entries(changes).filter(
         ([k, v]) =>
           !x || JSON.stringify(x[k as keyof Entry]) !== JSON.stringify(v),
       ),
-    )
+    );
     await enqueue([
       {
         id: uid,
@@ -246,9 +254,9 @@ function save() {
         kind: x ? 'update' : 'create',
         changes: patch,
       },
-    ])
-    close()
-  })
+    ]);
+    close();
+  });
 }
 function change(row: Entry, kind: string, version?: string) {
   run(async () => {
@@ -260,36 +268,36 @@ function change(row: Entry, kind: string, version?: string) {
         kind,
         version,
       },
-    ])
-    close()
-  })
+    ]);
+    close();
+  });
 }
 async function refreshAccess() {
-  accessList.value = await api('access')
+  accessList.value = await api('access');
 }
 function manage(c?: Calendar) {
-  imported.value = []
+  imported.value = [];
   Object.assign(
     calForm,
     c
       ? { id: c.id, name: c.name, color: c.color }
       : { id: '', name: '', color: '#4398EE' },
-  )
-  modalOpen('calendar')
-  if (c) run(refreshAccess)
+  );
+  modalOpen('calendar');
+  if (c) run(refreshAccess);
 }
-const imported = ref<ReturnType<typeof splitCalendar>>([])
+const imported = ref<ReturnType<typeof splitCalendar>>([]);
 function importFile(e: Event) {
   run(async () => {
-    const f = (e.target as HTMLInputElement).files?.[0]
-    if (!f) return
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
     imported.value = splitCalendar(await f.text()).filter(
       (item) =>
         !state.value?.events.some(
           (r) => r.calendarId === calForm.id && r.uid === item.uid,
         ),
-    )
-  })
+    );
+  });
 }
 function importEvents() {
   run(async () => {
@@ -301,23 +309,23 @@ function importEvents() {
         kind: 'create',
         ics: item.ics,
       })),
-    )
-    imported.value = []
-    close()
-  })
+    );
+    imported.value = [];
+    close();
+  });
 }
 function keypress(e: KeyboardEvent) {
-  if (!state.value || modal.value) return
+  if (!state.value || modal.value) return;
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-    e.preventDefault()
-    search.value?.focus()
-    return
+    e.preventDefault();
+    search.value?.focus();
+    return;
   }
-  if ((e.target as HTMLElement)?.matches('input,textarea,select')) return
-  if (e.key === 'n') edit()
-  if (e.key === 'ArrowLeft') shift(-1)
-  if (e.key === 'ArrowRight') shift(1)
-  if (e.key === 'Escape') drawer.value = false
+  if ((e.target as HTMLElement)?.matches('input,textarea,select')) return;
+  if (e.key === 'n') edit();
+  if (e.key === 'ArrowLeft') shift(-1);
+  if (e.key === 'ArrowRight') shift(1);
+  if (e.key === 'Escape') drawer.value = false;
 }
 watch(
   () => state.value?.user.id,
@@ -326,9 +334,9 @@ watch(
       Object.assign(
         prefs,
         JSON.parse(localStorage.getItem('prefs-' + uid) || '{}'),
-      )
+      );
   },
-)
+);
 watch(
   prefs,
   () => {
@@ -336,24 +344,26 @@ watch(
       localStorage.setItem(
         'prefs-' + state.value.user.id,
         JSON.stringify(prefs),
-      )
-    document.documentElement.dataset.theme = prefs.theme
-    document.documentElement.lang = prefs.lang
-    selected.value = selected.value.setZone(prefs.zone, { keepLocalTime: true })
+      );
+    document.documentElement.dataset.theme = prefs.theme;
+    document.documentElement.lang = prefs.lang;
+    selected.value = selected.value.setZone(prefs.zone, {
+      keepLocalTime: true,
+    });
   },
   { immediate: true },
-)
+);
 onMounted(async () => {
-  window.addEventListener('keydown', keypress)
-  await start()
+  window.addEventListener('keydown', keypress);
+  await start();
   if (!state.value)
     try {
-      setup.value = (await api('setup')).required
+      setup.value = (await api('setup')).required;
     } catch {
-      error.value = 'Server unavailable'
+      error.value = 'Server unavailable';
     }
-  ready.value = true
-})
+  ready.value = true;
+});
 </script>
 <template>
   <main v-if="!ready" class="welcome">Kalendae</main>
@@ -362,9 +372,9 @@ onMounted(async () => {
       class="box"
       @submit.prevent="
         run(async () => {
-          await login(setup ? 'setup' : 'login', credentials)
-          credentials.password = ''
-          setup = false
+          await login(setup ? 'setup' : 'login', credentials);
+          credentials.password = '';
+          setup = false;
         })
       "
     >
@@ -439,8 +449,7 @@ onMounted(async () => {
         /><span>{{ label }}</span>
       </button>
       <button class="group" @click="manage()" aria-label="Add calendar">
-        <span>{{ t('My calendars', 'Meine Kalender') }}</span
-        ><Plus />
+        <span>{{ t('My calendars', 'Meine Kalender') }}</span><Plus />
       </button>
       <div v-for="c in calendarList" :key="c.id" class="row">
         <button
@@ -489,13 +498,14 @@ onMounted(async () => {
         </button>
         <button
           @click="
-            modalOpen('settings')
-            run(refreshAccess)
+            modalOpen('settings');
+            run(refreshAccess);
           "
           aria-label="Settings"
         >
-          <b class="avatar">{{ state.user.name[0]?.toUpperCase() }}</b
-          ><span>{{ state.user.name }}</span
+          <b class="avatar">{{ state.user.name[0]?.toUpperCase() }}</b><span>{{
+            state.user.name
+          }}</span
           ><Settings2 />
         </button>
       </footer>
@@ -519,13 +529,12 @@ onMounted(async () => {
         <button
           class="today"
           @click="
-            selected = now().startOf('day')
-            goto('calendar')
+            selected = now().startOf('day');
+            goto('calendar');
           "
           aria-label="Today"
         >
-          <span>{{ t('Today', 'Heute') }}</span
-          ><CalendarCheck class="phone" />
+          <span>{{ t('Today', 'Heute') }}</span><CalendarCheck class="phone" />
         </button>
         <div class="search">
           <Search /><input
@@ -620,8 +629,8 @@ onMounted(async () => {
                 :key="o.id + o.a"
                 :style="{ '--color': cal(o.calendarId).color }"
                 @click.stop="
-                  selected = d
-                  edit(o)
+                  selected = d;
+                  edit(o);
                 "
                 :title="o.title"
               >
@@ -825,9 +834,9 @@ onMounted(async () => {
           v-if="!calForm.id || cal(calForm.id)?.role === 'owner'"
           @submit.prevent="
             run(async () => {
-              await api('calendars', calForm)
-              await sync()
-              close()
+              await api('calendars', calForm);
+              await sync();
+              close();
             })
           "
         >
@@ -838,7 +847,92 @@ onMounted(async () => {
           /></label>
           <button class="primary">{{ t('Save', 'Speichern') }}</button>
         </form>
+        <details v-if="!calForm.id">
+          <summary>
+            {{ t('Public holidays & subscriptions', 'Feiertage und Abos') }}
+          </summary>
+          <form
+            @submit.prevent="
+              run(async () => {
+                await api('subscribe', { ...subscription, lang: prefs.lang });
+                subscription.url = '';
+                await sync();
+                close();
+              })
+            "
+          >
+            <select v-model="subscription.type">
+              <option value="holidays">
+                {{ t('Public holidays', 'Feiertage') }}
+              </option>
+              <option value="ics">WebCal / ICS</option>
+            </select>
+            <input v-model="subscription.name" placeholder="Name" required />
+            <template v-if="subscription.type === 'holidays'">
+              <label
+                >{{ t('Country code', 'Ländercode')
+                }}<input v-model="subscription.country" required maxlength="2"
+              /></label>
+              <label
+                >{{ t('Region code (optional)', 'Region (optional)')
+                }}<input
+                  v-model="subscription.region"
+                  placeholder="BE, BY, NW…"
+                  list="regions"
+              /></label>
+              <datalist id="regions">
+                <option
+                  v-for="r in 'BB BE BW BY HB HE HH MV NI NW RP SH SL SN ST TH'.split(
+                    ' ',
+                  )"
+                  :value="r"
+                />
+              </datalist>
+              <small>date-holidays · CC BY-SA 4.0</small>
+            </template>
+            <input
+              v-else
+              v-model="subscription.url"
+              type="url"
+              required
+              placeholder="https://…/calendar.ics"
+            />
+            <button class="primary">{{ t('Subscribe', 'Abonnieren') }}</button>
+          </form>
+        </details>
         <template v-if="calForm.id">
+          <template v-if="cal(calForm.id)?.source">
+            <p>
+              {{
+                cal(calForm.id)?.failed
+                  ? t('Refresh failed', 'Aktualisieren fehlgeschlagen')
+                  : t('Read only', 'Schreibgeschützt')
+              }}
+            </p>
+            <button
+              @click="
+                run(async () => {
+                  await api('refresh', { id: calForm.id });
+                  await sync();
+                })
+              "
+            >
+              {{ t('Refresh', 'Aktualisieren') }}
+            </button>
+            <button
+              @click="
+                run(async () => {
+                  if (confirm(t('Remove subscription?', 'Abo entfernen?'))) {
+                    await api('unsubscribe', { id: calForm.id });
+                    await sync();
+                    close();
+                  }
+                })
+              "
+            >
+              {{ t('Unsubscribe', 'Abo entfernen') }}
+            </button></template
+          >
           <a :href="'/api/v1/export?id=' + calForm.id">Export .ics</a>
           <label v-if="cal(calForm.id)?.role !== 'viewer'"
             >Import .ics<input type="file" accept=".ics" @change="importFile"
@@ -851,8 +945,8 @@ onMounted(async () => {
             <form
               @submit.prevent="
                 run(async () => {
-                  await api('share', { ...sharing, calendarId: calForm.id })
-                  await refreshAccess()
+                  await api('share', { ...sharing, calendarId: calForm.id });
+                  await refreshAccess();
                 })
               "
             >
@@ -939,8 +1033,8 @@ onMounted(async () => {
         <button
           @click="
             run(async () => {
-              secret = (await api('passwords', { label: 'Thunderbird' })).token
-              await refreshAccess()
+              secret = (await api('passwords', { label: 'Thunderbird' })).token;
+              await refreshAccess();
             })
           "
         >
@@ -951,10 +1045,10 @@ onMounted(async () => {
           <form
             @submit.prevent="
               run(async () => {
-                await api('users', newUser)
-                newUser.name = ''
-                newUser.password = ''
-                secret = t('Account created', 'Konto angelegt')
+                await api('users', newUser);
+                newUser.name = '';
+                newUser.password = '';
+                secret = t('Account created', 'Konto angelegt');
               })
             "
           >
@@ -982,8 +1076,8 @@ onMounted(async () => {
           }}<button
             @click="
               run(async () => {
-                await api('revoke', { key: s.key })
-                await refreshAccess()
+                await api('revoke', { key: s.key });
+                await refreshAccess();
               })
             "
           >

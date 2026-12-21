@@ -134,3 +134,28 @@ assert.equal((await api('events', null, sam)).length, 1)
 await api('share', { calendarId, name: 'sam', role: 'remove' }, token)
 assert.equal((await api('events', null, sam)).length, 0)
 console.log('Feed revocation, privacy, sharing, stale edit and recovery passed')
+if (!process.argv[2]) {
+  const sub = await api(
+    'subscribe',
+    {
+      type: 'holidays',
+      country: 'DE',
+      region: 'BE',
+      lang: 'de',
+      name: 'Feiertage',
+    },
+    token,
+  )
+  assert.ok(sub.count > 20)
+  await api(
+    'events',
+    { ...change('create'), id: crypto.randomUUID(), calendarId: sub.id },
+    token,
+    403,
+  )
+  await api('refresh', { id: sub.id }, token)
+  await api('unsubscribe', { id: sub.id }, token)
+  console.log(
+    'Holiday subscription, read-only permissions, refresh and removal passed',
+  )
+}

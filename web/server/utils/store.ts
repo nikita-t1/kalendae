@@ -69,7 +69,8 @@ export async function init() {
  CREATE INDEX IF NOT EXISTS journal_cal ON journal(cal,rev);
  CREATE TABLE IF NOT EXISTS history (rev bigint primary key, resource uuid not null, ics text not null, at timestamptz default now());
  CREATE TABLE IF NOT EXISTS receipts (actor uuid, op uuid, resource uuid not null, primary key(actor,op));
- INSERT INTO migrations VALUES(1) ON CONFLICT DO NOTHING;
+ CREATE TABLE IF NOT EXISTS sources(cal uuid primary key references calendars, config jsonb not null, checked timestamptz default now(), failed boolean default false);
+ INSERT INTO migrations VALUES(1),(2) ON CONFLICT DO NOTHING;
  `),
     )
   })
@@ -179,7 +180,7 @@ export async function auth(e: H3Event, dav = false) {
 export function calendars(q: DB, user: string) {
   return many(
     q,
-    sql`select c.*,case when c.owner=${user} then 'owner' else m.role end role from calendars c left join members m on m.cal=c.id and m.who=${user} where c.owner=${user} or m.who is not null order by c.name,c.id`,
+    sql`select c.*,s.checked,s.failed,s.config->>'type' as source,case when s.cal is not null then 'viewer' when c.owner=${user} then 'owner' else m.role end role from calendars c left join sources s on s.cal=c.id left join members m on m.cal=c.id and m.who=${user} where c.owner=${user} or m.who is not null order by c.name,c.id`,
   )
 }
 export async function access(

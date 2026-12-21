@@ -26,7 +26,15 @@ export type Entry = Fields & {
   deleted?: string
   pending?: boolean
 }
-export type Calendar = { id: string; name: string; color: string; role: string }
+export type Calendar = {
+  source?: string
+  failed?: boolean
+  checked?: string
+  id: string
+  name: string
+  color: string
+  role: string
+}
 const stamp = (t: DateTime) => t.toFormat("yyyy-MM-dd'T'HH:mm:ss")
 function check(f: Fields) {
   const day = f.start.length === 10
@@ -125,15 +133,23 @@ export function readEvent(raw: string) {
   )
     throw Error('One series per object')
   // Mobile clients expand the master in civil time using these overrides.
-  const key=(value:unknown)=>String(value).replace(/Z$/,'')
-  const exceptions: Array<{original:string} & Partial<Fields>> = []
-  for(const p of m.getAllProperties('exdate')){
-    for(const d of p.getValues())exceptions.push({original:key(d)})
+  const key = (value: unknown) => String(value).replace(/Z$/, '')
+  const exceptions: Array<{ original: string } & Partial<Fields>> = []
+  for (const p of m.getAllProperties('exdate')) {
+    for (const d of p.getValues()) exceptions.push({ original: key(d) })
   }
-  for(const e of events){
-    if(e!==m)exceptions.push({original:key(val(e,'recurrence-id')),...(val(e,'status')==='CANCELLED'?{}:extract(e))})
+  for (const e of events) {
+    if (e !== m)
+      exceptions.push({
+        original: key(val(e, 'recurrence-id')),
+        ...(val(e, 'status') === 'CANCELLED' ? {} : extract(e)),
+      })
   }
-  return {uid,data:{...extract(m),exceptions},ics:c.toString()+'\r\n'}
+  return {
+    uid,
+    data: { ...extract(m), exceptions },
+    ics: c.toString() + '\r\n',
+  }
 }
 export function editEvent(uid: string, input: Fields, previous?: string) {
   const f = check(fields.parse(input))

@@ -1,3 +1,4 @@
+import { subscribe, refreshSource, unsubscribe } from '../../../utils/sources'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { combine } from '../../../../shared/calendar'
@@ -106,6 +107,12 @@ export default defineEventHandler(async (e) => {
       case 'POST users':
         if (!u.admin) fail(403, 'Admin only')
         return await write((q) => register(q, b))
+      case 'POST subscribe':
+        return await subscribe(u.id, b)
+      case 'POST refresh':
+        return await refreshSource(u.id, b.id)
+      case 'POST unsubscribe':
+        return await unsubscribe(u.id, b.id)
       case 'POST calendars':
         return await write(async (q) => {
           const name = z.string().trim().min(1).max(100).parse(b.name),
