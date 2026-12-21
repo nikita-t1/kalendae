@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
@@ -49,9 +50,15 @@ void main() {
     final colors = ['#4398EE', '#5DA65A', '#F49A65'];
     final titles = ['Team call', 'Lunch with Sam', 'Climbing'];
     s.data = {
+      'user': {'name': 'alex'},
       'calendars': [
         for (var i = 0; i < 3; i++)
-          {'name': titles[i], 'color': colors[i], 'role': 'owner', 'id': '$i'},
+          {
+            'name': ['Work', 'Personal', 'Together'][i],
+            'color': colors[i],
+            'role': 'owner',
+            'id': '$i',
+          },
       ],
       'events': [
         for (var i = 0; i < 3; i++)
@@ -89,14 +96,27 @@ void main() {
       expect(find.text(title), findsOneWidget);
     }
     if (output != null) {
-      final boundary =
-          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      await tester.runAsync(() async {
-        final image = await boundary.toImage(pixelRatio: 1.5);
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        File(output).writeAsBytesSync(bytes!.buffer.asUint8List());
-        image.dispose();
-      });
+      Future<void> capture(String path) async {
+        final boundary =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 1.5);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          File(path).writeAsBytesSync(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+
+      await capture(output);
+      await tester.runAsync(() => precacheImage(appMark, key.currentContext!));
+      await tester.tap(find.byIcon(LucideIcons.menu));
+      await tester.pumpAndSettle();
+      await capture('$output.drawer.png');
+      await tester.tap(find.text('Calendar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await capture('$output.editor.png');
     }
     await tester.pumpWidget(const SizedBox());
     await db.close();

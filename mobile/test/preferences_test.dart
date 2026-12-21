@@ -100,6 +100,7 @@ void main() {
         ..minutes = 45
         ..reminders = [15];
       tester.view.physicalSize = const Size(410, 890);
+      tester.view.padding = const FakeViewPadding(bottom: 48);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
@@ -116,6 +117,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('1 hour before'));
       await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(find.byType(TextField).last).dy,
+        lessThanOrEqualTo(842),
+      );
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(s.pending, 1);

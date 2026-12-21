@@ -4,6 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'store.dart';
 
+Color calendarColor(Json calendar) {
+  final hex = calendar['color'] as String?;
+  return Color(
+    int.tryParse('ff${hex?.replaceFirst('#', '')}', radix: 16) ?? 0xff3f51b5,
+  );
+}
+
 String tr(BuildContext context, String en, String de) =>
     Localizations.localeOf(context).languageCode == 'de' ? de : en;
 
@@ -95,32 +102,36 @@ class ReminderList extends StatelessWidget {
           t('Reminders', 'Erinnerungen'),
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        for (final m in choices)
-          CheckboxListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            title: Text(switch (m) {
-              0 => t('At start', 'Bei Beginn'),
-              60 => t('1 hour before', '1 Stunde vorher'),
-              120 => t('2 hours before', '2 Stunden vorher'),
-              1440 => t('1 day before', '1 Tag vorher'),
-              _ => '$m ${t("min before", "Min. vorher")}',
-            }),
-            value: value.contains(m),
-            onChanged:
-                onChanged == null || (value.length >= 8 && !value.contains(m))
-                ? null
-                : (checked) {
-                    final next = List<int>.of(value);
-                    if (checked == true) {
-                      next.add(m);
-                    } else {
-                      next.remove(m);
-                    }
-                    onChanged!(next);
-                  },
-          ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final m in choices)
+              FilterChip(
+                label: Text(switch (m) {
+                  0 => t('At start', 'Bei Beginn'),
+                  60 => t('1 hour before', '1 Stunde vorher'),
+                  120 => t('2 hours before', '2 Stunden vorher'),
+                  1440 => t('1 day before', '1 Tag vorher'),
+                  _ => '$m ${t("min before", "Min. vorher")}',
+                }),
+                selected: value.contains(m),
+                onSelected:
+                    onChanged == null ||
+                        (value.length >= 8 && !value.contains(m))
+                    ? null
+                    : (checked) {
+                        final next = List<int>.of(value);
+                        if (checked == true) {
+                          next.add(m);
+                        } else {
+                          next.remove(m);
+                        }
+                        onChanged!(next);
+                      },
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -368,7 +379,15 @@ class _SettingsPage extends State<SettingsPage> {
               for (final entry in menu.entries)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(entry.value.$1),
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.secondaryContainer,
+                    foregroundColor: Theme.of(
+                      context,
+                    ).colorScheme.onSecondaryContainer,
+                    child: Icon(entry.value.$1, size: 20),
+                  ),
                   title: Text(entry.value.$2),
                   trailing: const Icon(LucideIcons.chevronRight),
                   onTap: () => Navigator.push(

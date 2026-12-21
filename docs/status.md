@@ -138,3 +138,7 @@ The additional standalone Compose file passed configuration validation with Dock
 ## LAN browser login after alpha.5 handoff
 
 Based on 2c99aba. Web type check and five unit tests passed. A disposable Docker production build on loopback passed the HTTP service tests and tests/lan-browser.mjs in Chromium. The latter disabled Web Locks and randomUUID to simulate LAN HTTP, verified sign-in and reload, then simulated a reset database with a stale snapshot. The localhost navigation redirect also passed. Actual Firefox LAN and simultaneous tab tests remain open.
+
+## Android navigation and motion
+
+Based on 923d87f. Flutter 3.50.3 analysis and ten host tests passed, including a partial month drag, day paging, drawer navigation and event editing with 48 logical pixels of simulated bottom padding. A missing calendar color in the offline test prompted a shared color fallback. The optional live Flutter case was skipped. Debug APK build and apksigner verification passed. Reviewed synthetic [drawer](screenshots/android-drawer.png) and [editor](screenshots/android-editor.png) renders. Physical device frame pacing, keyboard and Android gesture or three-button navigation remain unverified.

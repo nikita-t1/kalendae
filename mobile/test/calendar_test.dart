@@ -51,6 +51,18 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.widget<Text>(heading.first).data, isNot(before));
+    final month = find.byType(PageView).first;
+    final start = tester.getCenter(month);
+    final gesture = await tester.startGesture(start);
+    await gesture.moveBy(const Offset(-35, 0));
+    await gesture.moveBy(const Offset(-100, 0));
+    await tester.pump();
+    final controller = tester.widget<PageView>(month).controller!;
+    expect(controller.page! % 1, greaterThan(0));
+    await gesture.moveBy(const Offset(-150, 0));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(controller.page, controller.initialPage + 1);
     await tester.pumpWidget(const SizedBox());
     await db.close();
   });

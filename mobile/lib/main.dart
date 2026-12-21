@@ -12,8 +12,6 @@ import 'reminders.dart';
 const indigo = Color(0xff3f51b5);
 const orange = Color(0xffff9800);
 const appMark = AssetImage('assets/kalendae.png');
-Color calendarColor(Json c) =>
-    Color(int.parse('ff${c['color'].substring(1)}', radix: 16));
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tz.initializeTimeZones();
@@ -257,24 +255,41 @@ class _Planner extends State<Planner> {
   DateTime selected = date(DateTime.now());
   final hidden = <String>{};
   bool compact = false;
+  double dividerDrag = 0;
   String txt(String en, String de) => tr(context, en, de);
   DateFormat fmt(String pattern) =>
       DateFormat(pattern, Localizations.localeOf(context).languageCode);
   Json calendar(Json event) =>
       s.calendars.firstWhere((c) => c['id'] == event['calendarId']);
-  void move(int n, {bool month = false}) {
-    setState(() {
-      if (!month || compact) {
-        selected = date(selected, n * (month ? 7 : 1));
-        return;
-      }
-      final last = DateTime(selected.year, selected.month + n + 1, 0);
-      selected = DateTime(
-        last.year,
-        last.month,
-        selected.day.clamp(1, last.day),
-      );
-    });
+  static const centerPage = 100000;
+  final months = PageController(initialPage: centerPage, keepPage: false);
+  final days = PageController(initialPage: centerPage, keepPage: false);
+  int monthPage = centerPage, dayPage = centerPage;
+
+  @override
+  void dispose() {
+    months.dispose();
+    days.dispose();
+    super.dispose();
+  }
+
+  DateTime period(int n) {
+    if (compact) return date(selected, 7 * n);
+    final last = DateTime(selected.year, selected.month + n + 1, 0);
+    return DateTime(last.year, last.month, selected.day.clamp(1, last.day));
+  }
+
+  Duration get motion => MediaQuery.disableAnimationsOf(context)
+      ? Duration.zero
+      : const Duration(milliseconds: 260);
+
+  void move(int delta) {
+    final target = dayPage + delta;
+    if (motion == Duration.zero) {
+      days.jumpToPage(target);
+    } else {
+      days.animateToPage(target, duration: motion, curve: Curves.easeOutCubic);
+    }
   }
 
   void edit([Json? event, DateTime? d]) {
@@ -289,148 +304,193 @@ class _Planner extends State<Planner> {
 
   Widget drawer() {
     final inbox = (s.data?['inbox'] as List? ?? []).cast<Json>();
-    return Drawer(
-      child: SafeArea(
-        child: ListView(
+    final theme = Theme.of(context);
+    return NavigationDrawer(
+      onDestinationSelected: (index) {
+        Navigator.pop(context);
+        if (index == 1 || index == 2) list(index == 2);
+        if (index == 3) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => SettingsPage(s, widget.prefs, widget.update),
+            ),
+          );
+        }
+      },
+      footer: SafeArea(
+        top: false,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 28),
+          leading: Icon(
+            s.pending > 0 || s.status.isNotEmpty
+                ? LucideIcons.cloudUpload
+                : LucideIcons.cloudCheck,
+          ),
+          title: Text(
+            s.status.isNotEmpty
+                ? s.status
+                : s.pending > 0
+                ? "${s.pending} ${txt('pending', 'ausstehend')}"
+                : txt('All synced', 'Synchronisiert'),
+          ),
+          onTap: s.syncing ? null : s.sync,
+        ),
+      ),
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(26, 24, 16, 20),
+        child: Row(
           children: [
-            const ListTile(
-              leading: Image(
-                image: appMark,
-                width: 30,
-                height: 30,
-                excludeFromSemantics: true,
-              ),
-              title: Text(
-                'kalendae',
-                style: TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
-              ),
+            const Image(
+              image: appMark,
+              width: 38,
+              height: 38,
+              excludeFromSemantics: true,
             ),
-            if (inbox.isNotEmpty)
-              ListTile(
-                leading: const Icon(LucideIcons.bell),
-                title: Text(
-                  "${txt('Shared changes', 'Änderungen')} · ${inbox.length}",
-                ),
-                onTap: () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: Text(txt('Shared changes', 'Änderungen')),
-                      content: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final n in inbox)
-                              ListTile(
-                                title: Text(
-                                  s.calendars.firstWhere(
-                                    (c) => c['id'] == n['cal'],
-                                  )['name'],
-                                ),
-                                subtitle: Text(
-                                  "${n['removed'] ? txt('Deleted', 'Gelöscht') : txt('Updated', 'Aktualisiert')} · ${n['at'].substring(0, 10)}",
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: Text(
-                            txt('Mark as read', 'Als gelesen markieren'),
-                          ),
-                        ),
-                      ],
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('kalendae', style: theme.textTheme.titleLarge),
+                  if (s.data?['user']?['name'] != null)
+                    Text(
+                      s.data!['user']['name'],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium,
                     ),
-                  );
-                  if (ok == true && mounted) {
-                    try {
-                      await s.call('dismiss', {'rev': inbox.first['rev']});
-                      await s.sync();
-                    } catch (_) {
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Offline')),
-                        );
-                      }
-                    }
-                  }
-                },
+                ],
               ),
-            ListTile(
-              leading: const Icon(LucideIcons.refreshCw),
-              title: Text(
-                s.status.isNotEmpty
-                    ? s.status
-                    : s.pending > 0
-                    ? '${s.pending} ${txt('pending', 'ausstehend')}'
-                    : txt('All synced', 'Synchronisiert'),
+            ),
+            IconButton(
+              tooltip: txt('Sync now', 'Jetzt synchronisieren'),
+              onPressed: s.syncing ? null : s.sync,
+              icon: AnimatedSwitcher(
+                duration: motion,
+                child: s.syncing
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(LucideIcons.refreshCw, size: 20),
               ),
-              onTap: () => s.sync(),
-            ),
-            ListTile(
-              leading: const Icon(LucideIcons.search),
-              title: Text(txt('Search', 'Suche')),
-              onTap: () {
-                Navigator.pop(context);
-                list(false);
-              },
-            ),
-            ListTile(
-              leading: const Icon(LucideIcons.trash2),
-              title: Text(txt('Trash', 'Papierkorb')),
-              onTap: () {
-                Navigator.pop(context);
-                list(true);
-              },
-            ),
-            const Divider(),
-            for (final c in s.calendars)
-              CheckboxListTile(
-                value: !hidden.contains(c['id']),
-                activeColor: calendarColor(c),
-                onChanged: (v) => setState(() {
-                  if (v == true) {
-                    hidden.remove(c['id']);
-                  } else {
-                    hidden.add(c['id']);
-                  }
-                }),
-                title: Text(c['name']),
-              ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(LucideIcons.settings),
-              title: Text(txt('Settings', 'Einstellungen')),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        SettingsPage(s, widget.prefs, widget.update),
-                  ),
-                );
-              },
-            ),
-            ListTile(
-              title: Text(txt('Sign out', 'Abmelden')),
-              enabled: s.pending == 0 && !s.syncing,
-              leading: const Icon(LucideIcons.logOut),
-              onTap: () async {
-                final messenger = ScaffoldMessenger.of(context);
-                try {
-                  await s.logout();
-                  widget.prefs.setPlace(null);
-                } catch (e) {
-                  messenger.showSnackBar(SnackBar(content: Text(e.toString())));
-                }
-              },
             ),
           ],
         ),
       ),
+      children: [
+        NavigationDrawerDestination(
+          icon: const Icon(LucideIcons.calendarDays),
+          label: Text(txt('Calendar', 'Kalender')),
+        ),
+        NavigationDrawerDestination(
+          icon: const Icon(LucideIcons.search),
+          label: Text(txt('Search', 'Suche')),
+        ),
+        NavigationDrawerDestination(
+          icon: const Icon(LucideIcons.trash2),
+          label: Text(txt('Trash', 'Papierkorb')),
+        ),
+        if (inbox.isNotEmpty)
+          ListTile(
+            leading: const Icon(LucideIcons.bell),
+            title: Text(
+              "${txt('Shared changes', 'Änderungen')} · ${inbox.length}",
+            ),
+            onTap: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text(txt('Shared changes', 'Änderungen')),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final n in inbox)
+                          ListTile(
+                            title: Text(
+                              s.calendars.firstWhere(
+                                (c) => c['id'] == n['cal'],
+                              )['name'],
+                            ),
+                            subtitle: Text(
+                              "${n['removed'] ? txt('Deleted', 'Gelöscht') : txt('Updated', 'Aktualisiert')} · ${n['at'].substring(0, 10)}",
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(txt('Mark as read', 'Als gelesen markieren')),
+                    ),
+                  ],
+                ),
+              );
+              if (ok == true && mounted) {
+                try {
+                  await s.call('dismiss', {'rev': inbox.first['rev']});
+                  await s.sync();
+                } catch (_) {
+                  if (mounted) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(const SnackBar(content: Text('Offline')));
+                  }
+                }
+              }
+            },
+          ),
+        const Divider(indent: 24, endIndent: 24),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 12, 16, 6),
+          child: Text(
+            txt('My calendars', 'Meine Kalender'),
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+        for (final c in s.calendars)
+          CheckboxListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 22),
+            controlAffinity: ListTileControlAffinity.leading,
+            checkboxShape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(5),
+            ),
+            value: !hidden.contains(c['id']),
+            activeColor: calendarColor(c),
+            onChanged: (v) => setState(() {
+              if (v == true) {
+                hidden.remove(c['id']);
+              } else {
+                hidden.add(c['id']);
+              }
+            }),
+            title: Text(c['name']),
+          ),
+        const Divider(indent: 24, endIndent: 24),
+        NavigationDrawerDestination(
+          icon: const Icon(LucideIcons.settings),
+          label: Text(txt('Settings', 'Einstellungen')),
+        ),
+        ListTile(
+          title: Text(txt('Sign out', 'Abmelden')),
+          enabled: s.pending == 0 && !s.syncing,
+          leading: const Icon(LucideIcons.logOut),
+          onTap: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            try {
+              await s.logout();
+              widget.prefs.setPlace(null);
+            } catch (e) {
+              messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+            }
+          },
+        ),
+      ],
     );
   }
 
@@ -439,14 +499,30 @@ class _Planner extends State<Planner> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      showDragHandle: true,
       useSafeArea: true,
       builder: (ctx) => StatefulBuilder(
         builder: (cx, update) => Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            MediaQuery.viewInsetsOf(cx).bottom +
+                MediaQuery.paddingOf(cx).bottom,
+          ),
           child: Column(
             children: [
               TextField(
+                autofocus: !trash,
                 decoration: InputDecoration(
+                  filled: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(28),
+                    borderSide: BorderSide.none,
+                  ),
+                  prefixIcon: Icon(
+                    trash ? LucideIcons.trash2 : LucideIcons.search,
+                  ),
                   labelText: trash
                       ? txt('Trash', 'Papierkorb')
                       : txt('Search', 'Suche'),
@@ -491,28 +567,32 @@ class _Planner extends State<Planner> {
 
   @override
   Widget build(BuildContext context) {
-    final first = DateTime(selected.year, selected.month);
-    final base = compact ? selected : first;
-    int offset(DateTime d) =>
-        widget.prefs.sunday ? d.weekday % 7 : d.weekday - 1;
-    final start = date(base, -offset(base));
-    final weeks = compact
-        ? 1
-        : ((offset(first) + DateTime(first.year, first.month + 1, 0).day) / 7)
-              .ceil();
-    final appointments = <Appointment>[];
-    for (final e in s.events.where((e) => !hidden.contains(e['calendarId']))) {
-      try {
-        appointments.addAll(expand(e, start, date(start, weeks * 7)));
-      } on FormatException {
-        continue;
-      }
-    }
-    appointments.sort((a, b) => a.start.compareTo(b.start));
-    final today = appointments.where((e) => e.on(selected)).toList();
     final theme = Theme.of(context);
     final weather = widget.prefs.days;
-    final selectedWeather = weather[iso(selected)];
+    List<Appointment> inRange(DateTime start, int count) {
+      final appointments = <Appointment>[];
+      for (final e in s.events.where(
+        (e) => !hidden.contains(e['calendarId']),
+      )) {
+        try {
+          appointments.addAll(expand(e, start, date(start, count)));
+        } on FormatException {
+          continue;
+        }
+      }
+      appointments.sort((a, b) => a.start.compareTo(b.start));
+      return appointments;
+    }
+
+    int offset(DateTime d) =>
+        widget.prefs.sunday ? d.weekday % 7 : d.weekday - 1;
+    int rows(DateTime d) => compact
+        ? 1
+        : ((offset(DateTime(d.year, d.month)) +
+                      DateTime(d.year, d.month + 1, 0).day) /
+                  7)
+              .ceil();
+    final weeks = rows(selected);
     Widget weekLabel(String text) => SizedBox(
       width: 24,
       child: Center(
@@ -526,6 +606,244 @@ class _Planner extends State<Planner> {
       weather.isEmpty ? 35.0 : 46.0,
       56.0,
     );
+    Widget monthGrid(DateTime focus) {
+      final base = compact ? focus : DateTime(focus.year, focus.month);
+      final start = date(base, -offset(base));
+      final weeks = rows(focus);
+      final appointments = inRange(start, weeks * 7);
+      return OverflowBox(
+        alignment: Alignment.topCenter,
+        minHeight: 0,
+        maxHeight: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  if (widget.prefs.weekNumbers) weekLabel(txt('Wk', 'KW')),
+                  for (var i = 0; i < 7; i++)
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          fmt('E').format(date(start, i)).toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              for (var w = 0; w < weeks; w++)
+                Row(
+                  children: [
+                    if (widget.prefs.weekNumbers)
+                      weekLabel(weekOfRow(date(start, w * 7)).toString()),
+                    ...List.generate(7, (i) {
+                      final d = date(start, w * 7 + i), chosen = d == focus;
+                      final reading = weather[iso(d)];
+                      return Expanded(
+                        child: Semantics(
+                          selected: chosen,
+                          label: iso(d),
+                          button: true,
+                          child: InkWell(
+                            onTap: () => setState(() => selected = d),
+                            onLongPress: () => edit(null, d),
+                            child: SizedBox(
+                              height: rowHeight,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  AnimatedContainer(
+                                    duration: motion,
+                                    width: 29,
+                                    height: 29,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: chosen
+                                          ? Colors.white
+                                          : Colors.transparent,
+                                      border:
+                                          d == date(DateTime.now()) && !chosen
+                                          ? Border.all(color: orange)
+                                          : null,
+                                    ),
+                                    child: Text(
+                                      '${d.day}',
+                                      style: TextStyle(
+                                        color: chosen
+                                            ? indigo
+                                            : d.month == focus.month
+                                            ? Colors.white
+                                            : Colors.white54,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  if (weather.isNotEmpty)
+                                    SizedBox(
+                                      height: 11,
+                                      child: reading == null
+                                          ? null
+                                          : FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                "${reading['icon']} ${reading['high']}°",
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 10,
+                                                  height: 1,
+                                                ),
+                                              ),
+                                            ),
+                                    ),
+                                  SizedBox(
+                                    height: 6,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        if (widget.prefs.dots)
+                                          for (final a
+                                              in appointments
+                                                  .where((x) => x.on(d))
+                                                  .take(3))
+                                            Container(
+                                              width: 5,
+                                              height: 5,
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 1,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: calendarColor(
+                                                  calendar(a.event),
+                                                ),
+                                                shape: BoxShape.circle,
+                                              ),
+                                            ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget agenda(DateTime focus) {
+      final today = inRange(focus, 1);
+      final selectedWeather = weather[iso(focus)];
+      return Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                onPressed: () => move(-1),
+                icon: const Icon(LucideIcons.chevronLeft),
+              ),
+              Expanded(
+                child: Text(
+                  fmt(txt('EEEE, d MMMM', 'EEEE, d. MMMM')).format(focus),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () => move(1),
+                icon: const Icon(LucideIcons.chevronRight),
+              ),
+            ],
+          ),
+          if (selectedWeather != null)
+            Text(
+              "${widget.prefs.place?['name']} · ${selectedWeather['icon']} ${selectedWeather['high']}° / ${selectedWeather['low']}°C · Open-Meteo",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          Expanded(
+            child: today.isEmpty
+                ? Center(
+                    child: Text(
+                      txt(
+                        'No events for this day',
+                        'Keine Termine an diesem Tag',
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    itemCount: today.length,
+                    separatorBuilder: (_, _) =>
+                        const Divider(height: 1, indent: 16, endIndent: 16),
+                    itemBuilder: (_, i) {
+                      final a = today[i], e = a.event;
+                      return ListTile(
+                        onTap: () => edit(e),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 6,
+                        ),
+                        leading: SizedBox(
+                          width: widget.prefs.ampm ? 93 : 72,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  a.allDay
+                                      ? txt('All day', 'Ganztägig')
+                                      : fmt(
+                                          widget.prefs.ampm
+                                              ? 'h:mm a'
+                                              : 'HH:mm',
+                                        ).format(a.start),
+                                ),
+                              ),
+                              Container(
+                                color: calendarColor(calendar(e)),
+                                width: 4,
+                                height: 32,
+                              ),
+                            ],
+                          ),
+                        ),
+                        title: Text(e['title']),
+                        subtitle: e['pending'] == true
+                            ? Row(
+                                children: [
+                                  const Icon(LucideIcons.cloudUpload, size: 16),
+                                  const SizedBox(width: 5),
+                                  Text(txt('Pending sync', 'Ausstehend')),
+                                ],
+                              )
+                            : null,
+                      );
+                    },
+                  ),
+          ),
+        ],
+      );
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: indigo,
@@ -540,7 +858,13 @@ class _Planner extends State<Planner> {
         ),
         backgroundColor: indigo,
         foregroundColor: Colors.white,
-        title: Text(fmt('MMMM yyyy').format(selected)),
+        title: AnimatedSwitcher(
+          duration: motion,
+          child: Text(
+            fmt('MMMM yyyy').format(selected),
+            key: ValueKey((selected.year, selected.month)),
+          ),
+        ),
         actions: [
           if (s.pending > 0 || s.status.isNotEmpty)
             IconButton(
@@ -565,273 +889,76 @@ class _Planner extends State<Planner> {
         top: false,
         child: Column(
           children: [
-            GestureDetector(
-              onHorizontalDragEnd: (d) =>
-                  move((d.primaryVelocity ?? 0) < 0 ? 1 : -1, month: true),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 6, 10, 14),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        if (widget.prefs.weekNumbers)
-                          weekLabel(txt('Wk', 'KW')),
-                        for (var i = 0; i < 7; i++)
-                          Expanded(
-                            child: Center(
-                              child: Text(
-                                fmt('E').format(date(start, i)).toUpperCase(),
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    for (var w = 0; w < weeks; w++)
-                      Row(
-                        children: [
-                          if (widget.prefs.weekNumbers)
-                            weekLabel(weekOfRow(date(start, w * 7)).toString()),
-                          ...List.generate(7, (i) {
-                            final d = date(start, w * 7 + i),
-                                chosen = d == selected;
-                            final reading = weather[iso(d)];
-                            return Expanded(
-                              child: Semantics(
-                                selected: chosen,
-                                label: iso(d),
-                                button: true,
-                                child: InkWell(
-                                  onTap: () => setState(() => selected = d),
-                                  onLongPress: () => edit(null, d),
-                                  child: SizedBox(
-                                    height: rowHeight,
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          width: 29,
-                                          height: 29,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: chosen ? Colors.white : null,
-                                            border:
-                                                d == date(DateTime.now()) &&
-                                                    !chosen
-                                                ? Border.all(color: orange)
-                                                : null,
-                                          ),
-                                          child: Text(
-                                            '${d.day}',
-                                            style: TextStyle(
-                                              color: chosen
-                                                  ? indigo
-                                                  : d.month == selected.month
-                                                  ? Colors.white
-                                                  : Colors.white54,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                        if (weather.isNotEmpty)
-                                          SizedBox(
-                                            height: 11,
-                                            child: reading == null
-                                                ? null
-                                                : FittedBox(
-                                                    fit: BoxFit.scaleDown,
-                                                    child: Text(
-                                                      "${reading['icon']} ${reading['high']}°",
-                                                      style: const TextStyle(
-                                                        color: Colors.white,
-                                                        fontSize: 10,
-                                                        height: 1,
-                                                      ),
-                                                    ),
-                                                  ),
-                                          ),
-                                        SizedBox(
-                                          height: 6,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              if (widget.prefs.dots)
-                                                for (final a
-                                                    in appointments
-                                                        .where((x) => x.on(d))
-                                                        .take(3))
-                                                  Container(
-                                                    width: 5,
-                                                    height: 5,
-                                                    margin:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 1,
-                                                        ),
-                                                    decoration: BoxDecoration(
-                                                      color: calendarColor(
-                                                        calendar(a.event),
-                                                      ),
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                  ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                  ],
-                ),
+            AnimatedContainer(
+              duration: motion,
+              curve: Curves.easeOutCubic,
+              height:
+                  rowHeight * weeks +
+                  28 +
+                  MediaQuery.textScalerOf(context).scale(12) * 1.5,
+              child: PageView.builder(
+                controller: months,
+                onPageChanged: (page) => setState(() {
+                  selected = period(page - monthPage);
+                  monthPage = page;
+                }),
+                itemBuilder: (_, page) => monthGrid(period(page - monthPage)),
               ),
             ),
             Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragEnd: (d) =>
-                    move((d.primaryVelocity ?? 0) < 0 ? 1 : -1),
-                child: Material(
-                  color: theme.scaffoldBackgroundColor,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(20),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onVerticalDragEnd: (d) => setState(
-                          () => compact = (d.primaryVelocity ?? 0) < 0,
+              child: Material(
+                color: theme.scaffoldBackgroundColor,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(20),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onVerticalDragStart: (_) => dividerDrag = 0,
+                      onVerticalDragUpdate: (d) => dividerDrag += d.delta.dy,
+                      onVerticalDragEnd: (d) {
+                        final velocity = d.primaryVelocity ?? 0;
+                        if (velocity.abs() > 200 || dividerDrag.abs() > 8) {
+                          setState(
+                            () => compact =
+                                (velocity.abs() > 200
+                                    ? velocity
+                                    : dividerDrag) <
+                                0,
+                          );
+                        }
+                      },
+                      onTap: () => setState(() => compact = !compact),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 50,
                         ),
-                        onTap: () => setState(() => compact = !compact),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                            horizontal: 50,
-                          ),
-                          child: Container(
-                            height: 4,
-                            width: 44,
-                            color: Colors.grey.shade400,
+                        child: AnimatedContainer(
+                          duration: motion,
+                          height: 4,
+                          width: compact ? 56 : 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: theme.colorScheme.outlineVariant,
                           ),
                         ),
                       ),
-                      Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => move(-1),
-                            icon: const Icon(LucideIcons.chevronLeft),
-                          ),
-                          Expanded(
-                            child: Text(
-                              fmt(
-                                txt('EEEE, d MMMM', 'EEEE, d. MMMM'),
-                              ).format(selected),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => move(1),
-                            icon: const Icon(LucideIcons.chevronRight),
-                          ),
-                        ],
+                    ),
+                    Expanded(
+                      child: PageView.builder(
+                        controller: days,
+                        onPageChanged: (page) => setState(() {
+                          selected = date(selected, page - dayPage);
+                          dayPage = page;
+                        }),
+                        itemBuilder: (_, page) =>
+                            agenda(date(selected, page - dayPage)),
                       ),
-                      if (selectedWeather != null)
-                        Text(
-                          "${widget.prefs.place?['name']} · ${selectedWeather['icon']} ${selectedWeather['high']}° / ${selectedWeather['low']}°C · Open-Meteo",
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      Expanded(
-                        child: today.isEmpty
-                            ? Center(
-                                child: Text(
-                                  txt(
-                                    'No events for this day',
-                                    'Keine Termine an diesem Tag',
-                                  ),
-                                ),
-                              )
-                            : ListView.separated(
-                                padding: const EdgeInsets.only(bottom: 88),
-                                itemCount: today.length,
-                                separatorBuilder: (_, _) => const Divider(
-                                  height: 1,
-                                  indent: 16,
-                                  endIndent: 16,
-                                ),
-                                itemBuilder: (_, i) {
-                                  final a = today[i], e = a.event;
-                                  return ListTile(
-                                    onTap: () => edit(e),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20,
-                                      vertical: 6,
-                                    ),
-                                    leading: SizedBox(
-                                      width: widget.prefs.ampm ? 93 : 72,
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              a.allDay
-                                                  ? txt('All day', 'Ganztägig')
-                                                  : fmt(
-                                                      widget.prefs.ampm
-                                                          ? 'h:mm a'
-                                                          : 'HH:mm',
-                                                    ).format(a.start),
-                                            ),
-                                          ),
-                                          Container(
-                                            color: calendarColor(calendar(e)),
-                                            width: 4,
-                                            height: 32,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    title: Text(e['title']),
-                                    subtitle: e['pending'] == true
-                                        ? Row(
-                                            children: [
-                                              const Icon(
-                                                LucideIcons.cloudUpload,
-                                                size: 16,
-                                              ),
-                                              const SizedBox(width: 5),
-                                              Text(
-                                                txt(
-                                                  'Pending sync',
-                                                  'Ausstehend',
-                                                ),
-                                              ),
-                                            ],
-                                          )
-                                        : null,
-                                  );
-                                },
-                              ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -839,6 +966,7 @@ class _Planner extends State<Planner> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: txt('New event', 'Neuer Termin'),
         backgroundColor: orange,
         elevation: 1,
         foregroundColor: Colors.black,

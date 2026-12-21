@@ -169,7 +169,17 @@ class _Editor extends State<Editor> {
     controller: values[k],
     readOnly: readOnly,
     maxLines: k == 'notes' ? 3 : 1,
-    decoration: InputDecoration(labelText: label),
+    style: k == 'title' ? Theme.of(context).textTheme.titleLarge : null,
+    decoration: InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(switch (k) {
+        'location' => LucideIcons.mapPin,
+        'notes' => LucideIcons.alignLeft,
+        'url' => LucideIcons.link,
+        'rule' => LucideIcons.repeat2,
+        _ => LucideIcons.type,
+      }),
+    ),
   );
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -183,113 +193,150 @@ class _Editor extends State<Editor> {
       ),
       actions: [
         if (!readOnly)
-          TextButton(onPressed: save, child: Text(t('Save', 'Speichern'))),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton(
+              onPressed: save,
+              child: Text(t('Save', 'Speichern')),
+            ),
+          ),
       ],
     ),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        if (error.isNotEmpty)
-          Text(error, style: const TextStyle(color: Colors.red)),
-        field('title', t('Title', 'Titel')),
-        DropdownButton<String>(
-          value: calendar,
-          isExpanded: true,
-          items: [
-            for (final c in widget.store.calendars)
-              if (c['role'] != 'viewer' || c['id'] == calendar)
-                DropdownMenuItem(value: c['id'], child: Text(c['name'])),
-          ],
-          onChanged: existing ? null : (v) => setState(() => calendar = v!),
-        ),
-        SwitchListTile(
-          title: Text(t('All day', 'Ganztägig')),
-          value: all,
-          onChanged: readOnly
-              ? null
-              : (v) => setState(() {
-                  all = v;
-                  if (v) {
-                    start = date(start);
-                    end = date(end);
-                    if (!end.isAfter(start)) end = date(start, 1);
-                  } else {
-                    start = DateTime(
-                      start.year,
-                      start.month,
-                      start.day,
-                      widget.prefs.hour,
-                    );
-                    end = start.add(Duration(minutes: widget.prefs.minutes));
-                  }
-                }),
-        ),
-        for (final first in [true, false])
-          ListTile(
-            title: Text(
-              first
-                  ? t('Start', 'Beginn')
-                  : all
-                  ? t('End (exclusive)', 'Ende (exklusiv)')
-                  : t('End', 'Ende'),
-            ),
-            subtitle: Text(
-              (first ? start : end).toString().substring(0, all ? 10 : 16),
-            ),
-            onTap: readOnly ? null : () => pick(first),
-          ),
-        DropdownButtonFormField<String>(
-          decoration: InputDecoration(labelText: t('Repeat', 'Wiederholung')),
-          initialValue: rules.containsKey(rule) ? rule : 'custom',
-          isExpanded: true,
-          items: [
-            for (final entry in rules.entries)
-              DropdownMenuItem(value: entry.key, child: Text(entry.value)),
-          ],
-          onChanged: readOnly
-              ? null
-              : (v) => setState(() {
-                  if (v == 'custom' && rules.containsKey(rule)) {
-                    values['rule']!.clear();
-                  }
-                  rule = v!;
-                }),
-        ),
-        if (rule == 'custom' || !rules.containsKey(rule))
-          field('rule', t('iCalendar rule', 'iCalendar-Regel')),
-        if ((widget.event?['rule'] ?? '') != '')
-          Text(
-            t(
-              'Changes apply to the entire series.',
-              'Änderungen gelten für die gesamte Serie.',
-            ),
-          ),
-        const SizedBox(height: 16),
-        ReminderList(
-          reminders,
-          readOnly ? null : (v) => setState(() => reminders = v),
-        ),
-        field('location', t('Location', 'Ort')),
-        field('notes', t('Notes', 'Notizen')),
-        field('url', 'URL'),
-        if (existing && !readOnly)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              TextButton(
-                onPressed: () => setState(() => existing = false),
-                child: Text(t('Duplicate', 'Duplizieren')),
-              ),
-              TextButton(
-                onPressed: () async {
-                  await widget.store.change('delete', widget.event!);
-                  if (context.mounted) Navigator.pop(context);
-                },
-                child: Text(t('Move to trash', 'In den Papierkorb')),
-              ),
+    body: SafeArea(
+      top: false,
+      child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.all(20),
+        children: [
+          if (error.isNotEmpty)
+            Text(error, style: const TextStyle(color: Colors.red)),
+          field('title', t('Title', 'Titel')),
+          const SizedBox(height: 8),
+          DropdownButton<String>(
+            value: calendar,
+            isExpanded: true,
+            items: [
+              for (final c in widget.store.calendars)
+                if (c['role'] != 'viewer' || c['id'] == calendar)
+                  DropdownMenuItem(
+                    value: c['id'],
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 6,
+                          backgroundColor: calendarColor(c),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            c['name'],
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
             ],
+            onChanged: existing ? null : (v) => setState(() => calendar = v!),
           ),
-      ],
+          SwitchListTile(
+            title: Text(t('All day', 'Ganztägig')),
+            value: all,
+            onChanged: readOnly
+                ? null
+                : (v) => setState(() {
+                    all = v;
+                    if (v) {
+                      start = date(start);
+                      end = date(end);
+                      if (!end.isAfter(start)) end = date(start, 1);
+                    } else {
+                      start = DateTime(
+                        start.year,
+                        start.month,
+                        start.day,
+                        widget.prefs.hour,
+                      );
+                      end = start.add(Duration(minutes: widget.prefs.minutes));
+                    }
+                  }),
+          ),
+          for (final first in [true, false])
+            ListTile(
+              leading: Icon(
+                first ? LucideIcons.clock : LucideIcons.calendarCheck,
+              ),
+              title: Text(
+                first
+                    ? t('Start', 'Beginn')
+                    : all
+                    ? t('End (exclusive)', 'Ende (exklusiv)')
+                    : t('End', 'Ende'),
+              ),
+              subtitle: Text(
+                (first ? start : end).toString().substring(0, all ? 10 : 16),
+              ),
+              onTap: readOnly ? null : () => pick(first),
+            ),
+          DropdownButtonFormField<String>(
+            decoration: InputDecoration(labelText: t('Repeat', 'Wiederholung')),
+            initialValue: rules.containsKey(rule) ? rule : 'custom',
+            isExpanded: true,
+            items: [
+              for (final entry in rules.entries)
+                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            ],
+            onChanged: readOnly
+                ? null
+                : (v) => setState(() {
+                    if (v == 'custom' && rules.containsKey(rule)) {
+                      values['rule']!.clear();
+                    }
+                    rule = v!;
+                  }),
+          ),
+          AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 220),
+            child: rule == 'custom' || !rules.containsKey(rule)
+                ? field('rule', t('iCalendar rule', 'iCalendar-Regel'))
+                : const SizedBox.shrink(),
+          ),
+          if ((widget.event?['rule'] ?? '') != '')
+            Text(
+              t(
+                'Changes apply to the entire series.',
+                'Änderungen gelten für die gesamte Serie.',
+              ),
+            ),
+          const SizedBox(height: 16),
+          ReminderList(
+            reminders,
+            readOnly ? null : (v) => setState(() => reminders = v),
+          ),
+          field('location', t('Location', 'Ort')),
+          field('notes', t('Notes', 'Notizen')),
+          field('url', 'URL'),
+          if (existing && !readOnly)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                TextButton(
+                  onPressed: () => setState(() => existing = false),
+                  child: Text(t('Duplicate', 'Duplizieren')),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    await widget.store.change('delete', widget.event!);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                  child: Text(t('Move to trash', 'In den Papierkorb')),
+                ),
+              ],
+            ),
+        ],
+      ),
     ),
   );
 }
