@@ -1,0 +1,9 @@
+{
+  "brand": {"primary":"#3F51B5","secondary":"#FF9800","onPrimary":"#FFFFFF","onSecondary":"#171A2C"},
+  "light": {"canvas":"#F5F6FC","rail":"#EEF0FB","surface":"#FFFFFF","text":"#171A2C","muted":"#51576D","line":"#DCE0EF","focus":"#3F51B5"},
+  "dark": {"canvas":"#13141A","rail":"#191B25","surface":"#202331","text":"#F5F6FF","muted":"#BCC1D6","line":"#43485E","focus":"#B8C2FF"},
+  "amoled": {"canvas":"#000000","rail":"#000000","surface":"#000000","text":"#FFFFFF","muted":"#C2C5D5","line":"#393D50","focus":"#B8C2FF"},
+  "exampleCalendarColors":{"work":"#4398EE","personal":"#5DA65A","together":"#F49A65","holidays":"#9262CE"},
+  "spacing":[4,8,12,16,20,24,32],
+  "radius":{"control":10,"card":18,"month":20}
+}

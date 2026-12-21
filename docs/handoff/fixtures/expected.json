@@ -1,0 +1,13 @@
+{
+  "range":["2026-03-20","2026-04-16"],
+  "zone":"Europe/Berlin",
+  "weeklyStartsUTC":["2026-03-23T08:00:00Z","2026-03-30T08:00:00Z","2026-04-14T10:00:00Z"],
+  "weeklyStartsLocal":["2026-03-23T09:00","2026-03-30T10:00","2026-04-14T12:00"],
+  "absentOriginalDates":["2026-04-06","2026-04-13"],
+  "allDayVisibleDates":["2026-03-29"],
+  "separateWallClockCase":{
+    "startLocal":"2026-03-23T09:00",
+    "rrule":"FREQ=WEEKLY;COUNT=2",
+    "startsUTC":["2026-03-23T08:00:00Z","2026-03-30T07:00:00Z"]
+  }
+}
