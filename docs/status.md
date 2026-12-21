@@ -1,0 +1,41 @@
+# Verification report for v0.1.0-alpha.1
+
+21 December 2026 · Local development preview · Use disposable data
+
+The web app ran against PostgreSQL. Flutter widgets and client synchronization ran in a Linux test process. The Android package and the proxy deployment still need independent validation. No real calendar, production server, store or external Git host was used.
+
+## What passed locally
+
+| Area | Evidence from this build |
+| --- | --- |
+| Source integrity | All eight input files passed the handoff SHA-256 manifest. The web build, Flutter tests and server round trip also ran from a fresh checkout of 359de32. Additional widget and sync tests ran in the working tree after that checkout. |
+| Web | On Linux x86-64 with Node 24.24.0, npm ci --ignore-scripts, npm run check, npm test and npm run build passed. Two fixture tests cover Berlin wall time, a daylight-saving transition, an excluded and a moved occurrence, an all-day event, export and alarms. The production server ran from a separate copy of the build output. |
+| Data and privacy | tests/service.mjs against real, disposable PostgreSQL 19 on loopback. Setup once, login, a retried write, two accounts, private and shared visibility, viewer write denial, editor updates, membership removal, notifications, stale update rejection, Trash restoration and a Node restart passed. |
+| Overlapping edits | Two users changed the title. Replaying the first edit twice left the second revision in place, sent no extra notification and preserved a recoverable earlier title. Restoring it retained the event UID. |
+| Interoperability | HTTP discovery redirect, PROPFIND, GET, PUT, ETag rejection with 412, calendar-query, calendar-multiget, incremental sync-collection, deletion report and password revocation passed. A change via DAV was visible through REST and the secret ICS link. Revoking the link denied subsequent access. |
+| Holidays | Berlin holidays were generated, write protection was enforced, and refresh and unsubscribe passed. Other subdivisions and external internet feeds need separate tests. |
+| Browser | Chromium with Playwright, 1440 × 900 and 390 × 844. Selected-day agenda and empty date checked. Created an event offline, closed the tab, reopened the app offline, saw the pending entry, reconnected and verified the event through the API. The expected network error during disconnection was visible in the console. |
+| Flutter | Flutter 3.50.3 analysis passed. Four local tests cover DST, SQLite queue persistence, swiping an empty day, and a populated agenda with a pending marker. A separate fifth test ran against the local production server, replayed an offline edit in a new store and verified the saved change. The default suite skips this live test without TEST_CALENDAR_URL. |
+| Packaging | Compose 2.39.4 accepted docker compose config --quiet with disposable environment values. This checks configuration only. |
+
+The [Flutter render](screenshots/flutter.png) comes from the widget test. The [approved artwork](handoff/Approved-UI.png) is the design target. To regenerate the widget image, set RENDER_PREVIEW to a writable PNG path and FLUTTER_ROOT to the SDK root, then run flutter test test/render_test.dart inside mobile. The test uses the local date.
+
+## Blocked or unrun
+
+| Check | Result and next action |
+| --- | --- |
+| APK | Blocked. Android command-line tools were present but the SDK platform was unavailable. The Android bundle build could not complete. Automatic approval review rejected an SDK setup check over a cloud metadata endpoint. Build the debug APK on a provisioned Android runner before device tests. |
+| Android behavior | No emulator or physical device run. Verify foreground and background sync, process death, offline launch, secure storage, alarm permissions, snooze, reboot, timezone changes and notification delivery. Confirm the application ID before signing. |
+| Container and proxy | No Docker daemon or SWAG instance here. Build the image, start Compose with PostgreSQL 17, and test the single hostname and TLS discovery through the proxy. The CI definition is included and has not run on a hosted runner. |
+| Thunderbird | Direct protocol requests passed. No Thunderbird profile was available. Confirm base-origin discovery, permissions and edits on real clients, including recurring events. |
+| Operations and quality | Upgrade and restore drills, security and license audits, accessibility at 200% zoom, language and theme coverage, installed PWA behavior outside Chromium and long offline sessions remain open. No signed release or F-Droid submission. |
+
+## Known limits before everyday use
+
+- REST clients fetch full authorized snapshots. Large archives, automatic detection of database rollback and paged recovery are outstanding. Keep unsent changes on the originating device. A browser can evict local storage. A rejected edit to a deleted or inaccessible event can be discarded with a warning.
+- The editor changes the entire recurring series. Existing exceptions are handled in selected cases. Editing a single occurrence or all future occurrences, moving events between calendars and full parity for unusual recurrence rules remain open. Always test imports on a copy.
+- DAV covers a subset of VEVENT behavior. Create and rename calendars on the web. Combined, expiring and busy-only public feeds, full import conflict review and full DAV compliance remain open.
+- Android defaults new timed events to Europe/Berlin. Browser notifications require an open app and permission. Web Push and guaranteed background delivery are absent. Shared changes appear after synchronization.
+- Account and calendar administration is primarily on the web. Some messages remain English. Uploaded data, upstream subscription URLs and cached calendars require trusted devices and private storage. Review [security notes](../SECURITY.md) before testing.
+
+See [operations](operations.md) for reproduction steps and [architecture](architecture.md) for the implementation decisions. The next release gate is an isolated Compose and SWAG installation with a real Thunderbird profile, plus an Android build and offline device run.
