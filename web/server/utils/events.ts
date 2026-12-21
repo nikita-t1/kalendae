@@ -35,6 +35,9 @@ export async function save(
     sql`insert into journal(cal,resource,href,removed,actor) values(${cal},${resource},${href},${!event},${actor}) returning rev`,
   )
   await q.execute(sql`update calendars set rev=${rev} where id=${cal}`)
+  await q.execute(sql`insert into inbox(recipient, rev) select who, ${rev} from
+    (select owner as who from calendars where id=${cal} union select who from members where cal=${cal}) recipients
+    where who<>${actor}`)
   if (old) {
     if (!old.deleted)
       await q.execute(

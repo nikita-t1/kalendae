@@ -11,6 +11,7 @@ type State = {
   user: { id: string; name: string; admin: boolean }
   calendars: Calendar[]
   events: Entry[]
+  inbox: { rev: string; cal: string; removed: boolean; at: string }[]
 }
 export type Op = {
   id: string

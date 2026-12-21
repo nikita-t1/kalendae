@@ -244,6 +244,7 @@ class _Planner extends State<Planner> {
   }
 
   Widget drawer() {
+    final inbox = (s.data?['inbox'] as List? ?? []).cast<Json>();
     return Drawer(
       child: SafeArea(
         child: ListView(
@@ -254,6 +255,59 @@ class _Planner extends State<Planner> {
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
               ),
             ),
+            if (inbox.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.notifications_outlined),
+                title: Text(
+                  "${txt('Shared changes', 'Änderungen')} · ${inbox.length}",
+                ),
+                onTap: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(txt('Shared changes', 'Änderungen')),
+                      content: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final n in inbox)
+                              ListTile(
+                                title: Text(
+                                  s.calendars.firstWhere(
+                                    (c) => c['id'] == n['cal'],
+                                  )['name'],
+                                ),
+                                subtitle: Text(
+                                  "${n['removed'] ? txt('Deleted', 'Gelöscht') : txt('Updated', 'Aktualisiert')} · ${n['at'].substring(0, 10)}",
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: Text(
+                            txt('Mark as read', 'Als gelesen markieren'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok == true && mounted) {
+                    try {
+                      await s.call('dismiss', {'rev': inbox.first['rev']});
+                      await s.sync();
+                    } catch (_) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Offline')),
+                        );
+                      }
+                    }
+                  }
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.sync),
               title: Text(

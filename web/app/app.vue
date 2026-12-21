@@ -2,7 +2,7 @@
 import { DateTime as D } from 'luxon';
 import {
   CalendarDays,
-  CalendarPlus,
+  Bell,
   Plus,
   ChevronLeft,
   ChevronRight,
@@ -353,7 +353,74 @@ watch(
   },
   { immediate: true },
 );
+async function toggleAlerts() {
+  if (prefs.alerts) {
+    prefs.alerts = false;
+    return;
+  }
+  if (!('Notification' in window) || !('serviceWorker' in navigator))
+    throw Error(
+      t('Notifications unavailable', 'Benachrichtigungen nicht verfügbar'),
+    );
+  prefs.alerts = (await Notification.requestPermission()) === 'granted';
+  if (!prefs.alerts)
+    throw Error(t('Notifications blocked', 'Benachrichtigungen blockiert'));
+}
+async function alerts() {
+  const s = state.value;
+  if (
+    !s ||
+    expired.value ||
+    !prefs.alerts ||
+    !('Notification' in window) ||
+    Notification.permission !== 'granted'
+  )
+    return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!reg?.active) return;
+  const instant = now();
+  async function notify(tag: string, title: string) {
+    const key = 'last-alert-' + s!.user.id + '-' + tag;
+    if (localStorage.getItem(key)) return;
+    await reg!.showNotification('Kalendae', {
+      body: title,
+      tag,
+      icon: '/icon.svg',
+    });
+    localStorage.setItem(key, String(Date.now()));
+  }
+  if (s.inbox[0])
+    await notify(
+      'shared-' + s.inbox[0].rev,
+      t('A shared calendar changed', 'Ein geteilter Kalender wurde geändert'),
+    );
+  for (const e of active.value) {
+    if (!e.reminders.length) continue;
+    const max = Math.max(...e.reminders);
+    const events = occurrences(
+      e,
+      instant.minus({ minutes: 1 }),
+      instant.plus({ minutes: max + 1 }),
+    );
+    for (const o of events)
+      for (const m of o.reminders) {
+        const delta = instant.diff(
+          o.a.minus({ minutes: m }),
+          'seconds',
+        ).seconds;
+        if (delta >= 0 && delta < 60)
+          await notify([e.id, +o.a, m].join('-'), o.title);
+      }
+  }
+}
 onMounted(async () => {
+  setInterval(
+    () =>
+      alerts().catch(() => {
+        prefs.alerts = false;
+      }),
+    30000,
+  );
   window.addEventListener('keydown', keypress);
   await start();
   if (!state.value)
@@ -477,6 +544,11 @@ onMounted(async () => {
         </button>
       </div>
       <footer>
+        <button v-if="state.inbox?.length" @click="modalOpen('inbox')">
+          <Bell /><span
+            >{{ t('Changes', 'Änderungen') }} · {{ state.inbox.length }}</span
+          >
+        </button>
         <button @click="sync()" :title="problem || t('Sync', 'Abgleichen')">
           <component
             :is="problem ? CloudOff : pending ? CloudUpload : CloudCheck"
@@ -989,6 +1061,31 @@ onMounted(async () => {
           </template></template
         >
       </template>
+      <template v-if="modal === 'inbox'">
+        <h2>{{ t('Shared calendars', 'Geteilte Kalender') }}</h2>
+        <p v-for="note in state.inbox" :key="note.rev">
+          {{ cal(note.cal)?.name }} ·
+          {{
+            note.removed
+              ? t('Deleted', 'Gelöscht')
+              : t('Updated', 'Aktualisiert')
+          }}
+          · {{ new Date(note.at).toLocaleString() }}
+        </p>
+        <button
+          class="primary"
+          @click="
+            run(async () => {
+              if (state?.inbox[0])
+                await api('dismiss', { rev: state.inbox[0].rev });
+              await sync();
+              close();
+            })
+          "
+        >
+          {{ t('Mark as read', 'Als gelesen markieren') }}
+        </button>
+      </template>
       <template v-if="modal === 'settings'">
         <h2>{{ t('Settings', 'Einstellungen') }}</h2>
         <div class="pair">
@@ -1029,6 +1126,15 @@ onMounted(async () => {
           >{{ t('Default duration (min)', 'Standarddauer (Min.)')
           }}<input type="number" v-model="prefs.minutes" min="1"
         /></label>
+        <button @click="run(toggleAlerts)">
+          <Bell />{{
+            t(
+              'Browser alerts while open',
+              'Browser-Hinweise bei geöffneter App',
+            )
+          }}
+          · {{ prefs.alerts ? t('On', 'An') : t('Off', 'Aus') }}
+        </button>
         <h3>Thunderbird · CalDAV</h3>
         <button
           @click="

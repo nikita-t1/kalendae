@@ -70,7 +70,8 @@ export async function init() {
  CREATE TABLE IF NOT EXISTS history (rev bigint primary key, resource uuid not null, ics text not null, at timestamptz default now());
  CREATE TABLE IF NOT EXISTS receipts (actor uuid, op uuid, resource uuid not null, primary key(actor,op));
  CREATE TABLE IF NOT EXISTS sources(cal uuid primary key references calendars, config jsonb not null, checked timestamptz default now(), failed boolean default false);
- INSERT INTO migrations VALUES(1),(2) ON CONFLICT DO NOTHING;
+ CREATE TABLE IF NOT EXISTS inbox (recipient uuid references accounts, rev bigint references journal on delete cascade, primary key(recipient,rev));
+ INSERT INTO migrations VALUES(1),(2),(3) ON CONFLICT DO NOTHING;
  `),
     )
   })
@@ -78,6 +79,9 @@ export async function init() {
 export async function clean() {
   await write(async (q) => {
     await q.execute(sql`delete from sessions where expires<now()`)
+    await q.execute(
+      sql`delete from inbox where rev in (select rev from journal where at<now()-interval '30 days')`,
+    )
     await q.execute(sql`delete from history where at<now()-interval '30 days'`)
     await q.execute(
       sql`delete from history where resource in (select id from resources where deleted<now()-interval '30 days')`,

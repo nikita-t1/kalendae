@@ -81,9 +81,23 @@ export default defineEventHandler(async (e) => {
             user: { id: u.id, name: u.name, admin: u.admin },
             calendars: await calendars(q, u.id),
             events: await snapshot(q, u.id),
+            inbox: await many(
+              q,
+              sql`select i.rev,j.cal,j.removed,j.at from inbox i join journal j on j.rev=i.rev
+              join calendars c on c.id=j.cal left join members m on m.cal=c.id and m.who=i.recipient
+              where i.recipient=${u.id} and (c.owner=${u.id} or m.who is not null) order by i.rev desc limit 50`,
+            ),
           }),
           { isolationLevel: 'repeatable read', accessMode: 'read only' },
         )
+      case 'POST dismiss':
+        await db.execute(
+          sql`delete from inbox where recipient=${u.id} and rev<=${z
+            .string()
+            .regex(/^\d{1,18}$/)
+            .parse(b.rev)}`,
+        )
+        return { ok: true }
       case 'GET events':
         return (await snapshot(db, u.id)).filter((x) => !x.deleted)
       case 'POST events':
@@ -138,6 +152,10 @@ export default defineEventHandler(async (e) => {
             sql`select id from accounts where name=${loginName.parse(b.name)} and id<>${u.id} and not disabled`,
           )
           if (!who) fail(404, 'User unavailable')
+          if (b.role === 'remove')
+            await q.execute(
+              sql`delete from inbox where recipient=${who.id} and rev in (select rev from journal where cal=${cal})`,
+            )
           if (b.role === 'remove')
             await q.execute(
               sql`delete from members where cal=${cal} and who=${who.id}`,

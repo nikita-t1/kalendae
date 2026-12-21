@@ -35,7 +35,7 @@ class Reminders {
   Future<void> init() async {
     await plugin.initialize(
       const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('notice'),
       ),
       onDidReceiveNotificationResponse: (r) async {
         if (r.actionId == 'snooze') {
