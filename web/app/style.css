@@ -153,31 +153,31 @@ kbd {
 }
 .shell {
   display: grid;
-  grid-template-columns: clamp(220px, 17.8vw, 292px) minmax(0, 1fr);
+  grid-template-columns: clamp(202px, 15.5vw, 252px) minmax(0, 1fr);
   height: 100dvh;
 }
 aside {
   display: flex;
   flex-direction: column;
   background: var(--rail);
-  padding: 20px 16px;
+  padding: 14px 10px;
   gap: 3px;
   overflow: auto;
 }
 aside h1 {
   padding: 0 9px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   font-size: 21px;
 }
 aside button {
   justify-content: flex-start;
-  padding: 11px 12px;
+  padding: 7px 9px;
   color: var(--muted);
-  gap: 14px;
-  min-height: 44px;
+  gap: 10px;
+  min-height: 36px;
 }
 aside .new {
-  margin-bottom: 13px;
+  margin-bottom: 7px;
 }
 aside .active {
   color: var(--ink);
@@ -264,12 +264,12 @@ footer svg:last-child:not(:first-child) {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 22px 24px;
+  padding: 0 14px 14px;
   min-height: 0;
 }
 header {
-  height: clamp(68px, 8.5vh, 84px);
-  gap: 16px;
+  height: clamp(56px, 7vh, 66px);
+  gap: 10px;
   flex-shrink: 0;
 }
 header .nav,
@@ -303,15 +303,15 @@ header .nav,
   grid-template-columns: minmax(0, 1fr) clamp(270px, 22vw, 380px);
   flex: 1;
   min-height: 0;
-  gap: 20px;
+  gap: 12px;
 }
 .month {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 9px;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: 52px repeat(var(--weeks), minmax(116px, 1fr));
+  grid-template-rows: 37px repeat(var(--weeks), minmax(96px, 1fr));
   overflow: auto;
 }
 .weekday {
@@ -325,11 +325,11 @@ header .nav,
 .cell {
   border-block-start: 1px solid var(--line);
   border-inline-start: 1px solid var(--line);
-  padding: 6px;
+  padding: 4px;
   cursor: pointer;
   overflow: auto;
 }
-.cell:nth-child(7n + 1) {
+.month:not(.numbered) .cell:nth-child(7n + 1) {
   border-inline-start: none;
 }
 .cell:hover {
@@ -384,7 +384,7 @@ header .nav,
 .heading {
   justify-content: space-between;
   gap: 0;
-  margin-bottom: 18px;
+  margin-bottom: 9px;
 }
 .heading button {
   padding: 4px;
@@ -393,9 +393,9 @@ header .nav,
 .card {
   display: block;
   width: 100%;
-  padding: 20px 18px;
-  margin-bottom: 18px;
-  border-radius: 18px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--color) var(--mix), var(--surface));
   border: 1px solid color-mix(in srgb, var(--color) 50%, var(--surface));
   box-shadow: 0 3px 6px #25295205;
@@ -410,7 +410,7 @@ header .nav,
 }
 .card p {
   gap: 7px;
-  margin: 12px 0;
+  margin: 6px 0;
 }
 .card svg {
   width: 16px;
@@ -740,7 +740,7 @@ a {
     border-bottom: 1px solid var(--line);
     border-radius: 0;
     justify-content: flex-start;
-    padding: 15px 2px;
+    padding: 10px 2px;
     box-shadow: none;
   }
   .card div {
@@ -810,22 +810,111 @@ a {
 }
 .preferences {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
-  padding-bottom: 24px;
+  gap: 12px 24px;
+  padding-bottom: 16px;
 }
 .preferences > section {
-  border-radius: 18px;
   background: var(--surface);
+  padding: 18px;
   border: 1px solid var(--line);
-  padding: clamp(16px, 2vw, 26px);
+  border-radius: 9px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
+}
+.preferences nav {
+  display: grid;
+  gap: 2px;
+}
+.preferences nav button {
+  border: none;
+  justify-content: flex-start;
+  font-weight: 450;
+  color: var(--muted);
+  border-radius: 6px;
+}
+.preferences nav button[aria-current] {
+  background: color-mix(in srgb, var(--focus) 11%, transparent);
+  color: var(--focus);
+}
+.preferences .panel-picker {
+  display: none;
+}
+.settings-feedback {
+  grid-column: -2/-1;
+  overflow-wrap: anywhere;
+}
+.data-row {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+.data-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.about {
+  text-align: center;
+}
+.about img {
+  align-self: center;
+}
+.about details {
+  text-align: left;
+}
+.about summary {
+  cursor: pointer;
+  color: var(--focus);
+}
+.city-search {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+.city-search input {
+  flex: 1;
+}
+.month.numbered {
+  grid-template-columns: 30px repeat(7, minmax(0, 1fr));
+}
+.week-number {
+  font-size: 12px;
+  text-align: center;
+  padding-top: 10px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.weather {
+  font-size: 12px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.day-weather {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 10px;
+}
+@media (min-width: 861px) {
+  .cell .number {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  .weather {
+    float: right;
+    margin-top: 6px;
+  }
+  .forecasting .chips {
+    clear: both;
+  }
 }
 .preferences h2 {
   display: flex;
@@ -843,7 +932,7 @@ a {
   margin-top: 0;
   font-size: 15px;
 }
-.preferences button:not(.primary) {
+.preferences section button:not(.primary) {
   border: 1px solid var(--line);
   color: var(--focus);
   font-weight: 550;
@@ -888,8 +977,21 @@ a {
 }
 @media (max-width: 1060px) {
   .preferences {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     max-width: 680px;
+  }
+  .preferences nav {
+    display: none;
+  }
+  .preferences .panel-picker {
+    display: block;
+    width: 100%;
+  }
+  .preferences > section {
+    padding: 14px;
+  }
+  .preferences .data-row {
+    gap: 6px;
   }
 }
 @media (max-width: 860px) {
@@ -897,8 +999,24 @@ a {
     background: var(--brand);
     padding-inline: 14px;
   }
+  .week-number {
+    color: #dae0ff;
+    background: none;
+    border: 0;
+    padding-top: 7px;
+  }
+  .month.numbered {
+    grid-template-columns: 23px repeat(7, minmax(0, 1fr));
+  }
+  .month.forecasting {
+    grid-template-rows: 24px repeat(var(--weeks), 50px);
+    padding-bottom: 6px;
+  }
+  .weather {
+    font-size: 10px;
+  }
   .preferences {
-    padding: 14px;
+    padding: 10px;
   }
   .settings-page header span {
     font-size: 14px;

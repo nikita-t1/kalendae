@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { useWeather, type Place } from './weather';
 import ReminderList from './ReminderList.vue';
 import { DateTime as D } from 'luxon';
 import {
+  Download,
+  Info,
+  CloudSun,
   CalendarDays,
   Bell,
   Plus,
@@ -77,11 +81,54 @@ const prefs = reactive({
   home: 'calendar',
   chipCount: 3,
   showLocation: true,
+  weekNumbers: false,
+  place: null as Place | null,
   weekends: false,
   hidden: [] as string[],
   alerts: false,
 });
 const t = (en: string, de: string) => (prefs.lang === 'de' ? de : en);
+const {
+  city,
+  places,
+  days: forecast,
+  searching,
+  searchStatus,
+  unavailable,
+  searchCity,
+  choosePlace,
+} = useWeather(prefs);
+const panel = ref('appearance');
+const panels = computed(() => [
+  {
+    id: 'appearance',
+    icon: Palette,
+    label: t('Appearance & region', 'Darstellung und Region'),
+  },
+  {
+    id: 'calendar',
+    icon: CalendarDays,
+    label: t('Calendar view', 'Kalenderansicht'),
+  },
+  { id: 'events', icon: CalendarPlus, label: t('New events', 'Neue Termine') },
+  { id: 'weather', icon: CloudSun, label: t('Weather', 'Wetter') },
+  {
+    id: 'export',
+    icon: Download,
+    label: t('Export calendars', 'Kalender exportieren'),
+  },
+  {
+    id: 'access',
+    icon: ShieldCheck,
+    label: t('Notifications & access', 'Hinweise und Zugriff'),
+  },
+  ...(state.value?.user.admin
+    ? [{ id: 'household', icon: Users, label: t('Household', 'Haushalt') }]
+    : []),
+  { id: 'info', icon: Info, label: 'Info' },
+]);
+const server = location.origin;
+const buildDate = useRuntimeConfig().public.builtAt;
 const now = () => D.now().setZone(prefs.zone);
 const selected = shallowRef<D>(now().startOf('day')),
   day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')));
@@ -116,6 +163,10 @@ const credentials = reactive({ name: '', password: '', setupToken: '' });
 const accessList = ref<any>({ members: [], feeds: [], sessions: [] }),
   secret = ref(''),
   newUser = reactive({ name: '', password: '' });
+watch(panel, () => {
+  secret.value = '';
+  error.value = '';
+});
 const sharing = reactive({ name: '', role: 'viewer' }),
   calForm = reactive({ id: '', color: '#4398EE', name: '' });
 const calendarList = computed(() => state.value?.calendars || []);
@@ -394,6 +445,9 @@ function keypress(e: KeyboardEvent) {
 watch(
   () => state.value?.user.id,
   (uid) => {
+    panel.value = 'appearance';
+    choosePlace(null);
+    prefs.weekNumbers = false;
     if (uid) {
       Object.assign(
         prefs,
@@ -557,7 +611,11 @@ onMounted(async () => {
   <div v-else class="shell" :class="{ collapsed, drawer }">
     <div v-if="drawer" class="shade" @click="drawer = false"></div>
     <aside>
-      <h1><img src="/icon.svg" alt="" width="26" height="26" /><span>kalendae</span></h1>
+      <h1>
+        <img src="/icon.svg" alt="" width="26" height="26" /><span
+          >kalendae</span
+        >
+      </h1>
       <button
         class="primary new"
         @click="edit()"
@@ -663,7 +721,26 @@ onMounted(async () => {
         <span>{{ state.user.name }}</span>
       </header>
       <main class="preferences">
-        <section>
+        <nav :aria-label="labels.settings">
+          <button
+            v-for="item in panels"
+            :key="item.id"
+            :aria-current="panel === item.id ? 'page' : undefined"
+            @click="panel = item.id"
+          >
+            <component :is="item.icon" />{{ item.label }}
+          </button>
+        </nav>
+        <select
+          class="panel-picker"
+          :aria-label="labels.settings"
+          v-model="panel"
+        >
+          <option v-for="item in panels" :value="item.id">
+            {{ item.label }}
+          </option>
+        </select>
+        <section v-if="panel === 'appearance'">
           <h2>
             <Palette />{{ t('Appearance & region', 'Darstellung und Region') }}
           </h2>
@@ -709,7 +786,7 @@ onMounted(async () => {
             }}</label
           >
         </section>
-        <section>
+        <section v-if="panel === 'calendar'">
           <h2><CalendarDays />{{ labels.calendar }}</h2>
           <div class="pair">
             <label
@@ -727,6 +804,11 @@ onMounted(async () => {
             >
           </div>
           <label class="line"
+            ><input type="checkbox" v-model="prefs.weekNumbers" />{{
+              t('Show ISO week numbers', 'Kalenderwochen anzeigen (ISO)')
+            }}</label
+          >
+          <label class="line"
             ><input type="checkbox" v-model="prefs.weekends" />{{
               t('Shade weekends', 'Wochenenden hervorheben')
             }}</label
@@ -740,7 +822,7 @@ onMounted(async () => {
             }}</label
           >
         </section>
-        <section>
+        <section v-if="panel === 'events'">
           <h2><CalendarPlus />{{ t('New events', 'Neue Termine') }}</h2>
           <label
             >{{ t('Default calendar', 'Standardkalender')
@@ -778,7 +860,7 @@ onMounted(async () => {
           </div>
           <ReminderList :lang="prefs.lang" v-model="prefs.defaultReminders" />
         </section>
-        <section>
+        <section v-if="panel === 'access'">
           <h2>
             <ShieldCheck />{{
               t('Notifications & access', 'Hinweise und Zugriff')
@@ -825,11 +907,8 @@ onMounted(async () => {
           <button @click="run(logout)">
             <LogOut /> {{ t('Sign out', 'Abmelden') }}
           </button>
-
-          <output v-if="secret && !modal">{{ secret }}</output>
-          <p v-if="error && !modal" role="alert">{{ error }}</p>
         </section>
-        <section v-if="state.user.admin">
+        <section v-if="panel === 'household' && state.user.admin">
           <h2><Users />{{ t('Household', 'Haushalt') }}</h2>
           <template v-if="state.user.admin"
             ><h3>{{ t('New account', 'Neues Konto') }}</h3>
@@ -859,6 +938,118 @@ onMounted(async () => {
             </form></template
           >
         </section>
+        <section v-if="panel === 'export'">
+          <h2>
+            <Download />{{ t('Export calendars', 'Kalender exportieren') }}
+          </h2>
+          <p>
+            {{
+              t(
+                'Download the last synced version as an iCalendar file.',
+                'Letzten synchronisierten Stand als iCalendar-Datei herunterladen.',
+              )
+            }}
+          </p>
+          <div class="row data-row" v-for="c in calendarList" :key="c.id">
+            <span>{{ c.name }}</span>
+            <a :href="'/api/v1/export?id=' + c.id" :download="c.name + '.ics'"
+              ><Download /> .ics</a
+            >
+          </div>
+        </section>
+        <section v-if="panel === 'weather'">
+          <h2><CloudSun />{{ t('Weather', 'Wetter') }}</h2>
+          <p>
+            {{
+              t(
+                'Choose a city for a 16-day forecast in °C. Your server sends the search and city coordinates to',
+                'Wähle einen Ort für die 16-Tage-Vorhersage in °C. Dein Server sendet Suchbegriff und Ortskoordinaten an',
+              )
+            }}
+            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"
+              >Open-Meteo</a
+            >.
+          </p>
+          <div v-if="prefs.place" class="row data-row">
+            {{ prefs.place.name
+            }}<button @click="choosePlace(null)">
+              {{ t('Turn off', 'Ausschalten') }}
+            </button>
+          </div>
+          <p role="status" v-if="unavailable || searchStatus === 'failed'">
+            {{ t('Weather unavailable', 'Wetter nicht verfügbar') }}
+          </p>
+          <form class="city-search" @submit.prevent="searchCity">
+            <input
+              v-model="city"
+              :placeholder="t('City or postal code', 'Ort oder Postleitzahl')"
+              required
+              maxlength="80"
+            />
+            <button
+              class="primary"
+              :disabled="searching || city.trim().length < 2"
+            >
+              <Search />{{ t('Search', 'Suchen') }}
+            </button>
+          </form>
+          <p v-if="searchStatus === 'empty'">
+            {{ t('No places found', 'Keine Orte gefunden') }}
+          </p>
+          <button v-for="place in places" @click="choosePlace(place)">
+            <MapPin />{{ place.name }}
+          </button>
+        </section>
+        <section v-if="panel === 'info'" class="about">
+          <h2><Info />Info</h2>
+          <img src="/icon.svg" width="72" height="72" alt="" />
+          <h3>kalendae</h3>
+          <p>
+            {{
+              t(
+                'A self-hosted calendar for your household.',
+                'Ein selbst gehosteter Kalender für deinen Haushalt.',
+              )
+            }}
+          </p>
+          <div class="row data-row">Version <code>0.1.0-alpha.5-dev</code></div>
+          <div class="row data-row">
+            {{ t('Built', 'Erstellt am') }}
+            <span>{{ new Date(buildDate).toLocaleString(prefs.lang) }}</span>
+          </div>
+          <div class="row data-row">
+            Server <span>{{ server }}</span>
+          </div>
+          <div class="row data-row">
+            {{ t('License', 'Lizenz') }}
+            <a
+              href="https://www.gnu.org/licenses/agpl-3.0.html"
+              rel="noreferrer"
+              target="_blank"
+              >AGPL-3.0-or-later</a
+            >
+          </div>
+          <details>
+            <summary>{{ t('Quick guide', 'Kurzanleitung') }}</summary>
+            <p>
+              {{
+                t(
+                  'Select a day and press N to add an event. Use Ctrl or ⌘ + K to search. On a phone, swipe the calendar to change months or tap the divider for a week.',
+                  'Tag auswählen und N für einen neuen Termin drücken. Mit Strg oder ⌘ + K suchen. Auf dem Handy im Kalender wischen, um den Monat zu wechseln, oder für die Woche auf den Trenner tippen.',
+                )
+              }}
+            </p>
+          </details>
+        </section>
+        <div
+          class="settings-feedback"
+          v-if="
+            (panel === 'access' || panel === 'household') && (secret || error)
+          "
+        >
+          <output v-if="secret && !modal">{{ secret }}</output>
+          <p v-if="error && !modal" role="alert">{{ error }}</p>
+        </div>
       </main>
     </section>
     <section v-else class="workspace">
@@ -948,53 +1139,64 @@ onMounted(async () => {
       <div v-else class="content">
         <section
           class="month"
+          :class="{ numbered: prefs.weekNumbers, forecasting: prefs.place }"
           @touchstart.passive="begin"
           @touchend="swipe($event, 'month')"
           :style="{ '--weeks': days.length / 7 }"
         >
+          <div v-if="prefs.weekNumbers" class="weekday">
+            {{ t('Wk', 'KW') }}
+          </div>
           <div class="weekday" v-for="d in days.slice(0, 7)" :key="d.weekday">
             {{ d.toFormat('ccc') }}
           </div>
-          <div
-            class="cell"
-            v-for="d in days"
-            :key="d.toISODate()!"
-            :class="{
-              weekend: prefs.weekends && d.weekday >= 6,
-              outside: d.month !== day.month,
-              selected: d.hasSame(day, 'day'),
-              current: d.hasSame(now(), 'day'),
-            }"
-            @click="selected = d"
-            @dblclick="edit()"
-          >
-            <button
-              class="number"
-              :aria-label="d.toISODate()!"
-              :aria-pressed="d.hasSame(day, 'day')"
-            >
-              {{ d.day }}
-            </button>
-            <div class="chips">
-              <button
-                v-for="o in on(d).slice(0, prefs.chipCount)"
-                :key="o.id + o.a"
-                :style="{ '--color': cal(o.calendarId).color }"
-                @click.stop="
-                  selected = d;
-                  edit(o);
-                "
-                :title="o.title"
-              >
-                <CloudUpload v-if="o.pending" /><Repeat2
-                  v-else-if="o.rule"
-                /><span>{{ o.title }}</span>
-              </button>
-              <button class="overflow" v-if="on(d).length > prefs.chipCount">
-                +{{ on(d).length - prefs.chipCount }}
-              </button>
+          <template v-for="(d, i) in days" :key="d.toISODate()!">
+            <div v-if="prefs.weekNumbers && i % 7 === 0" class="week-number">
+              {{ days[i + 3]!.weekNumber }}
             </div>
-          </div>
+            <div
+              class="cell"
+              :class="{
+                weekend: prefs.weekends && d.weekday >= 6,
+                outside: d.month !== day.month,
+                selected: d.hasSame(day, 'day'),
+                current: d.hasSame(now(), 'day'),
+              }"
+              @click="selected = d"
+              @dblclick="edit()"
+            >
+              <button
+                class="number"
+                :aria-label="d.toISODate()!"
+                :aria-pressed="d.hasSame(day, 'day')"
+              >
+                {{ d.day }}
+              </button>
+              <span class="weather" v-if="forecast[d.toISODate()!]"
+                >{{ forecast[d.toISODate()!]!.icon }}
+                {{ forecast[d.toISODate()!]!.high }}°</span
+              >
+              <div class="chips">
+                <button
+                  v-for="o in on(d).slice(0, prefs.chipCount)"
+                  :key="o.id + o.a"
+                  :style="{ '--color': cal(o.calendarId).color }"
+                  @click.stop="
+                    selected = d;
+                    edit(o);
+                  "
+                  :title="o.title"
+                >
+                  <CloudUpload v-if="o.pending" /><Repeat2
+                    v-else-if="o.rule"
+                  /><span>{{ o.title }}</span>
+                </button>
+                <button class="overflow" v-if="on(d).length > prefs.chipCount">
+                  +{{ on(d).length - prefs.chipCount }}
+                </button>
+              </div>
+            </div></template
+          >
         </section>
         <section
           class="agenda"
@@ -1016,6 +1218,14 @@ onMounted(async () => {
             <button @click="shift(1)" aria-label="Next day">
               <ChevronRight />
             </button>
+          </div>
+          <div class="day-weather" v-if="forecast[day.toISODate()!]">
+            {{ prefs.place?.name }} · {{ forecast[day.toISODate()!]!.icon }}
+            {{ forecast[day.toISODate()!]!.high }}° /
+            {{ forecast[day.toISODate()!]!.low }}°C ·
+            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"
+              >Open-Meteo</a
+            >
           </div>
           <div v-if="!on(day).length" class="empty">
             <CalendarDays />

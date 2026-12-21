@@ -162,8 +162,48 @@ try {
   assert.equal(await size('header h1'), 22)
   assert.equal(await size('.preferences h2'), 16)
   const settings = p.locator('.preferences')
+  const menu = (name) =>
+    settings.locator('nav').getByRole('button', { name, exact: true }).click()
+  await menu('Info')
+  await settings.getByText('AGPL-3.0-or-later').waitFor()
+  await menu('Export calendars')
+  const download = p.waitForEvent('download')
+  await settings.locator('a[download]').first().click()
+  assert.equal(await (await download).failure(), null)
+  await menu('Calendar view')
+  await settings.getByLabel('Show ISO week numbers').check()
+  await p.route('**/api/v1/weather', (route) =>
+    route.fulfill({
+      json: route.request().postDataJSON().city
+        ? {
+            places: [
+              { name: 'Berlin, Germany', latitude: 52.52, longitude: 13.41 },
+            ],
+          }
+        : { days: { '2026-12-21': { icon: '☀️', high: 5, low: -2 } } },
+    }),
+  )
+  await menu('Weather')
+  await settings.getByPlaceholder('City or postal code').fill('Berlin')
+  await settings.locator('.city-search button').click()
+  await settings.getByText('Berlin, Germany').click()
+  await p.locator('header button').first().click()
+  await p
+    .locator('.day-weather')
+    .getByText(/5° \/ -2°C/)
+    .waitFor()
+  assert.deepEqual(await p.locator('.week-number').allTextContents(), [
+    '49',
+    '50',
+    '51',
+    '52',
+    '53',
+  ])
+  await p.getByRole('button', { name: 'Settings', exact: true }).click()
+  await menu('New events')
   await settings.getByLabel('Duration').selectOption('45')
   await settings.getByLabel('15 min before').check()
+  await menu('Appearance & region')
   const urlBefore = p.url()
   const before = await p.evaluate(() => history.length)
   await settings.getByLabel('Language').selectOption('de')
@@ -174,6 +214,7 @@ try {
   await p.reload()
   await p.getByRole('heading', { name: 'Einstellungen', exact: true }).waitFor()
   assert.equal(new URL(p.url()).pathname, '/settings')
+  await menu('Neue Termine')
   assert.equal(await settings.getByLabel('Dauer').inputValue(), '45')
   await p.setViewportSize({ width: 390, height: 844 })
   assert.equal(await size('header h1'), 18)
@@ -239,7 +280,9 @@ try {
   await p.reload({ waitUntil: 'domcontentloaded' })
   await p.getByRole('heading', { name: 'Einstellungen', exact: true }).waitFor()
   assert.equal(new URL(p.url()).pathname, '/settings')
+  await settings.locator('.panel-picker').selectOption('events')
   assert.equal(await settings.getByLabel('Dauer').inputValue(), '45')
+  await settings.locator('.panel-picker').selectOption('appearance')
   await settings.getByLabel('Sprache').selectOption('en')
   await p.getByRole('heading', { name: 'Settings', exact: true }).waitFor()
   assert.equal(new URL(p.url()).pathname, '/settings')
