@@ -40,19 +40,30 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    timer = Timer.periodic(const Duration(minutes: 2), (_) => s.sync());
+    timer = Timer.periodic(const Duration(minutes: 2), (_) => refreshAll());
     unawaited(s.sync());
     if (s.token.isNotEmpty) loadPrefs();
   }
 
+  void refreshAll() {
+    unawaited(s.sync());
+    if (prefs.place != null) unawaited(refreshWeather());
+  }
+
+  Future<void> refreshWeather() async {
+    await prefs.forecast(s);
+    if (mounted) setState(() {});
+  }
+
   Future<void> loadPrefs() async {
     await prefs.read(s);
+    unawaited(refreshWeather());
     if (mounted) setState(() {});
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(s.sync());
+    if (state == AppLifecycleState.resumed) refreshAll();
   }
 
   @override
@@ -100,6 +111,7 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
         builder: (_, _) => s.data == null || s.status == 'Sign in again'
             ? Login(s)
             : Planner(s, prefs, () {
+                unawaited(refreshWeather());
                 if (mounted) setState(() {});
               }),
       ),
@@ -410,6 +422,7 @@ class _Planner extends State<Planner> {
                 final messenger = ScaffoldMessenger.of(context);
                 try {
                   await s.logout();
+                  widget.prefs.setPlace(null);
                 } catch (e) {
                   messenger.showSnackBar(SnackBar(content: Text(e.toString())));
                 }
@@ -498,8 +511,19 @@ class _Planner extends State<Planner> {
     appointments.sort((a, b) => a.start.compareTo(b.start));
     final today = appointments.where((e) => e.on(selected)).toList();
     final theme = Theme.of(context);
+    final weather = widget.prefs.days;
+    final selectedWeather = weather[iso(selected)];
+    Widget weekLabel(String text) => SizedBox(
+      width: 24,
+      child: Center(
+        child: Text(
+          text,
+          style: const TextStyle(color: Colors.white70, fontSize: 11),
+        ),
+      ),
+    );
     final rowHeight = ((MediaQuery.sizeOf(context).height - 350) / weeks).clamp(
-      35.0,
+      weather.isEmpty ? 35.0 : 46.0,
       56.0,
     );
     return Scaffold(
@@ -550,6 +574,8 @@ class _Planner extends State<Planner> {
                   children: [
                     Row(
                       children: [
+                        if (widget.prefs.weekNumbers)
+                          weekLabel(txt('Wk', 'KW')),
                         for (var i = 0; i < 7; i++)
                           Expanded(
                             child: Center(
@@ -567,82 +593,105 @@ class _Planner extends State<Planner> {
                     const SizedBox(height: 8),
                     for (var w = 0; w < weeks; w++)
                       Row(
-                        children: List.generate(7, (i) {
-                          final d = date(start, w * 7 + i),
-                              chosen = d == selected;
-                          return Expanded(
-                            child: Semantics(
-                              selected: chosen,
-                              label: iso(d),
-                              button: true,
-                              child: InkWell(
-                                onTap: () => setState(() => selected = d),
-                                onLongPress: () => edit(null, d),
-                                child: SizedBox(
-                                  height: rowHeight,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Container(
-                                        width: 29,
-                                        height: 29,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: chosen ? Colors.white : null,
-                                          border:
-                                              d == date(DateTime.now()) &&
-                                                  !chosen
-                                              ? Border.all(color: orange)
-                                              : null,
-                                        ),
-                                        child: Text(
-                                          '${d.day}',
-                                          style: TextStyle(
-                                            color: chosen
-                                                ? indigo
-                                                : d.month == selected.month
-                                                ? Colors.white
-                                                : Colors.white54,
-                                            fontWeight: FontWeight.w500,
+                        children: [
+                          if (widget.prefs.weekNumbers)
+                            weekLabel(weekOfRow(date(start, w * 7)).toString()),
+                          ...List.generate(7, (i) {
+                            final d = date(start, w * 7 + i),
+                                chosen = d == selected;
+                            final reading = weather[iso(d)];
+                            return Expanded(
+                              child: Semantics(
+                                selected: chosen,
+                                label: iso(d),
+                                button: true,
+                                child: InkWell(
+                                  onTap: () => setState(() => selected = d),
+                                  onLongPress: () => edit(null, d),
+                                  child: SizedBox(
+                                    height: rowHeight,
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          width: 29,
+                                          height: 29,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: chosen ? Colors.white : null,
+                                            border:
+                                                d == date(DateTime.now()) &&
+                                                    !chosen
+                                                ? Border.all(color: orange)
+                                                : null,
+                                          ),
+                                          child: Text(
+                                            '${d.day}',
+                                            style: TextStyle(
+                                              color: chosen
+                                                  ? indigo
+                                                  : d.month == selected.month
+                                                  ? Colors.white
+                                                  : Colors.white54,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        height: 6,
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            if (widget.prefs.dots)
-                                              for (final a
-                                                  in appointments
-                                                      .where((x) => x.on(d))
-                                                      .take(3))
-                                                Container(
-                                                  width: 5,
-                                                  height: 5,
-                                                  margin:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 1,
+                                        if (weather.isNotEmpty)
+                                          SizedBox(
+                                            height: 11,
+                                            child: reading == null
+                                                ? null
+                                                : FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(
+                                                      "${reading['icon']} ${reading['high']}°",
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 10,
+                                                        height: 1,
                                                       ),
-                                                  decoration: BoxDecoration(
-                                                    color: calendarColor(
-                                                      calendar(a.event),
                                                     ),
-                                                    shape: BoxShape.circle,
                                                   ),
-                                                ),
-                                          ],
+                                          ),
+                                        SizedBox(
+                                          height: 6,
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              if (widget.prefs.dots)
+                                                for (final a
+                                                    in appointments
+                                                        .where((x) => x.on(d))
+                                                        .take(3))
+                                                  Container(
+                                                    width: 5,
+                                                    height: 5,
+                                                    margin:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 1,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: calendarColor(
+                                                        calendar(a.event),
+                                                      ),
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        }),
+                            );
+                          }),
+                        ],
                       ),
                   ],
                 ),
@@ -703,6 +752,13 @@ class _Planner extends State<Planner> {
                           ),
                         ],
                       ),
+                      if (selectedWeather != null)
+                        Text(
+                          "${widget.prefs.place?['name']} · ${selectedWeather['icon']} ${selectedWeather['high']}° / ${selectedWeather['low']}°C · Open-Meteo",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
                       Expanded(
                         child: today.isEmpty
                             ? Center(

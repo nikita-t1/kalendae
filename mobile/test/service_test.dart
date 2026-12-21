@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kalendae/store.dart';
@@ -12,18 +13,18 @@ void main() {
       expect(uri.host, '127.0.0.1');
       final db = Cache(NativeDatabase.memory());
       addTearDown(db.close);
-      final store = CalendarStore(db)..url = origin;
-      final auth = await store.call('login', {
-        'name': 'alex',
-        'password': 'test-password-only',
-        'mobile': true,
-      });
-      store.token = auth['token'];
-      await store.sync();
+      FlutterSecureStorage.setMockInitialValues({});
+      final store = CalendarStore(db);
+      await store.login(origin, 'alex', 'test-password-only', allowLan: true);
+      final token = store.token;
       expect(store.status, isEmpty);
       final event = store.events.firstWhere(
         (e) => e['title'] == 'Climbing updated',
       );
+      final export = await store.request('export?id=${event['calendarId']}');
+      expect(export.headers['content-type'], startsWith('text/calendar'));
+      expect(export.body, contains('BEGIN:VCALENDAR'));
+      expect(export.body, contains('Climbing updated'));
       store.token = '';
       await store.change('update', event, {'location': 'Boulder hall'});
       expect(store.pending, 1);
@@ -33,7 +34,7 @@ void main() {
       );
       final second = CalendarStore(db)
         ..url = origin
-        ..token = auth['token'];
+        ..token = token;
       await second.refresh();
       await second.sync();
       expect(second.status, isEmpty);

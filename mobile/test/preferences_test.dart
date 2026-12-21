@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kalendae/main.dart';
+import 'package:kalendae/dates.dart';
 import 'package:kalendae/editor.dart';
 import 'package:kalendae/preferences.dart';
 import 'package:kalendae/store.dart';
@@ -12,6 +13,11 @@ import 'package:timezone/data/latest_all.dart' as tz;
 
 void main() {
   tz.initializeTimeZones();
+  test('ISO week transitions on Sunday and Monday grids', () {
+    expect(weekOfRow(DateTime(2020, 12, 28)), 53);
+    expect(weekOfRow(DateTime(2021, 1, 3)), 1);
+    expect(weekOfRow(DateTime(2024, 12, 30)), 1);
+  });
   testWidgets('sign-in has the bundled kalendae mark', (tester) async {
     final db = Cache(NativeDatabase.memory());
     addTearDown(db.close);
@@ -38,7 +44,17 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
+    await tester.tap(find.text('Calendar view'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show ISO week numbers'), findsOneWidget);
     expect(find.text('Start week on Sunday'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Info'));
+    await tester.pumpAndSettle();
+    expect(find.text('AGPL-3.0-or-later'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsNothing);

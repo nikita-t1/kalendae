@@ -78,3 +78,13 @@ Iterable<Appointment> expand(Json event, DateTime from, DateTime until) sync* {
     }
   }
 }
+
+// A row belongs to the ISO week containing its Thursday, even in Sunday-first mode.
+int weekOfRow(DateTime start) {
+  final thursday = DateTime.utc(
+    start.year,
+    start.month,
+    start.day + (DateTime.thursday - start.weekday) % 7,
+  );
+  return 1 + thursday.difference(DateTime.utc(thursday.year)).inDays ~/ 7;
+}
