@@ -1,8 +1,8 @@
-# kalendae
+# <img src="web/public/icon.svg" width="32" height="32" alt=""> kalendae
 
 An early self-hosted household calendar. Run one Nuxt application behind SWAG and keep PostgreSQL on a private network. The browser, Flutter Android client, CalDAV and private WebCal links use one HTTPS origin.
 
-**Development preview · 0.1.0-alpha.3**
+**Development preview · 0.1.0-alpha.4**
 Use a disposable calendar first. Read [verification and gaps](docs/status.md) before relying on reminders, storing personal data or importing a primary calendar. A real Thunderbird session, the Android APK and Docker runtime are still unverified.
 
 [Kurzanleitung auf Deutsch](docs/quickstart-de.md) · [Approved design](docs/handoff/Approved-UI.png) · [Flutter test render](docs/screenshots/flutter.png)
@@ -20,7 +20,7 @@ git log -3 --oneline
 A clean working tree produces no file lines with git status --short. The ordinary git status command reports the branch and clean state. This delivery has no configured remote. To use the optional bundle instead, clone it into a new directory.
 
 ~~~bash
-git clone kalendae-0.1.0-alpha.3.bundle kalendae
+git clone kalendae-0.1.0-alpha.4.bundle kalendae
 ~~~
 
 ## What changed in this preview
@@ -29,7 +29,7 @@ Open **Settings** from the sidebar or the Android drawer. Appearance, language, 
 
 Calendar, Agenda, Trash and Settings always use the English paths `/calendar`, `/agenda`, `/trash` and `/settings`. Changing the interface language leaves the address and browser history unchanged. Replace old German bookmarks with these paths. Bookmark any view after the initial sign-in. New timed events use the device time zone. An existing event keeps its original zone when edited.
 
-The revised [calendar icon concepts A–J](docs/icon-options.png) explore layered paper, glass and mechanical displays. The installed launcher artwork stays unchanged pending selection.
+The [selected 1B icon](web/public/icon.svg) uses a blue face and two fanned pages. Its white “21” is fixed. The same artwork appears in the browser, installed web app, Android launcher, sign-in screen and navigation drawer.
 
 ## Podman and Quadlet
 
@@ -104,6 +104,8 @@ npm start
 ~~~
 
 For a live development server use npm run dev. Use the production build for service-worker testing. The prebuild step writes a local zone map. No data service is contacted to calculate dates at runtime.
+
+To change the icon, edit the paths in `web/public/icon.svg`. With the [browser test dependencies](docs/operations.md) and Chromium installed, run `node tests/export-icons.mjs` from the repository root to regenerate the web PNGs, Flutter asset and Android vector. The exports are checked in, so normal builds do not need Playwright.
 
 See [test and recovery procedures](docs/operations.md), [the source map](docs/architecture.md) and [the approved product brief](docs/handoff/Kalendae-Spec-v2.md). The brief describes the full target, including work still outstanding.
 

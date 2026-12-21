@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-alpha.4 · 21 December 2026
+
+- Applied the selected 1B icon to the Android launcher, Flutter sign-in screen and drawer, browser tab, web interface, notifications and installable web app.
+- Added offline icon checks and separate padding for circular launcher masks. The calendar interface retains its indigo and orange theme.
+
 ## 0.1.0-alpha.3 · 21 December 2026
 
 - Kept browser routes in English across all display languages, including after offline navigation. Update translated bookmarks to /calendar, /agenda, /trash or /settings.

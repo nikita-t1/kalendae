@@ -1,4 +1,13 @@
-# kalendae · 0.1.0-alpha.3
+# kalendae · 0.1.0-alpha.4
+
+21 December 2026 · Tested source bcdc6bd on Linux x86-64 with disposable data
+
+- The selected [1B icon](../web/public/icon.svg) uses a fixed date and outlined numerals. Chromium rendered the SVG and corresponding Android path data identically. The artwork fit the circular masks after adjusting the launcher padding. These were simulated mask checks.
+- In `web`, `npm run check`, `npm test` and `npm run build` passed. The PostgreSQL HTTP suite and restart check passed. `node tests/browser.mjs` verified sign-in, offline icon decoding, desktop and phone layouts, offline edits and reconnect.
+- In `mobile`, `flutter analyze --no-pub` and seven local tests passed, including the bundled sign-in icon and drawer. The separate live API sync test also passed. XML structure and launcher resource references were checked locally.
+- `flutter build apk --debug --no-pub` stopped because this workspace lacks the Android SDK platform. Verify the APK and launcher on an Android device. The earlier unverified deployment and Thunderbird checks still apply.
+
+## Earlier verification report for v0.1.0-alpha.3
 
 21 December 2026 · Use test data
 
