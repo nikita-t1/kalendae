@@ -18,7 +18,7 @@ try {
   p.on('console', (m) => {
     if (m.type() === 'error') console.log(m.text().slice(0, 200))
   })
-  await p.clock.setFixedTime(new Date('2026-12-21T09:00:00Z'))
+  await context.clock.setFixedTime(new Date('2026-12-21T09:00:00Z'))
   await p.goto(process.env.APP_URL)
   await p.locator('input[autocomplete=username]').fill('alex')
   await p.locator('input[type=password]').fill('test-password-only')

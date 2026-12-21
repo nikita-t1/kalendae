@@ -139,6 +139,32 @@ await api('dismiss', { rev: notifications[0].rev }, sam)
 assert.equal((await api('state', null, sam)).inbox.length, 0)
 await api('events', change('restore'), token)
 assert.equal((await api('events', null, sam)).length, 1)
+await api('share', { calendarId, name: 'sam', role: 'editor' }, token)
+const edits = ['Climbing together', 'Late workout'].map((title) => ({
+  ...change('update'),
+  changes: { title },
+}))
+const samEdit = await api('events', edits[0], sam)
+const lastEdit = await api('events', edits[1], token)
+assert.equal(lastEdit.title, 'Late workout')
+// Retry a previously committed partner edit as if its reply was lost.
+for (let i = 0; i < 2; i++) {
+  const echoed = await api('events', edits[0], sam)
+  assert.equal(echoed.rev, lastEdit.rev)
+  assert.equal(echoed.title, lastEdit.title)
+}
+assert.equal((await api('state', null, token)).inbox.length, 1)
+const history = await api('history?id=' + event.id, null, token)
+assert.match(history.find((h) => h.rev === samEdit.rev).ics, /Climbing together/)
+const previous = history.find((h) => h.ics.includes('SUMMARY:Climbing updated'))
+const restored = await api(
+  'events',
+  { ...change('restore'), version: previous.rev },
+  token,
+)
+assert.equal(restored.title, 'Climbing updated')
+assert.equal(restored.uid, first.uid)
+console.log('Overlapping edits, lost replies and version recovery passed')
 await api('share', { calendarId, name: 'sam', role: 'remove' }, token)
 assert.equal((await api('events', null, sam)).length, 0)
 console.log('Feed revocation, privacy, sharing, stale edit and recovery passed')
