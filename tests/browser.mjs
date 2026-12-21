@@ -134,6 +134,16 @@ try {
   await p.reload()
   await p.getByRole('heading', { name: 'Einstellungen', exact: true }).waitFor()
   assert.equal(await settings.getByLabel('Dauer').inputValue(), '45')
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.screenshot({
+    path: (process.env.OUTPUT_DIR || '.') + '/prefs-phone.png',
+  })
+  assert.ok(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  )
+  await p.setViewportSize({ width: 1440, height: 940 })
   await p.getByRole('button', { name: 'Papierkorb', exact: true }).click()
   await p.waitForURL('**/papierkorb')
   await p.goBack()
@@ -168,6 +178,25 @@ try {
   assert.equal(saved.rule, 'FREQ=WEEKLY')
   assert.deepEqual(saved.reminders, [15, 60])
   assert.ok(saved.end.endsWith('09:45:00'))
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.locator('.card').filter({ hasText: 'Pilates' }).first().click()
+  assert.equal(
+    await form.getByLabel('Wiederholung').inputValue(),
+    'FREQ=WEEKLY',
+  )
+  assert.ok(await form.getByLabel('1 Stunde vorher').isChecked())
+  await p.screenshot({
+    path: (process.env.OUTPUT_DIR || '.') + '/event-phone.png',
+  })
+  await p.getByRole('button', { name: 'Close', exact: true }).click()
+  await p.getByRole('button', { name: 'Menu', exact: true }).click()
+  await p.getByRole('button', { name: 'Einstellungen', exact: true }).click()
+  await p.waitForURL('**/einstellungen')
+  await context.setOffline(true)
+  await p.reload({ waitUntil: 'domcontentloaded' })
+  await p.getByRole('heading', { name: 'Einstellungen', exact: true }).waitFor()
+  assert.equal(await settings.getByLabel('Dauer').inputValue(), '45')
+  await context.setOffline(false)
   console.log(
     'Settings, history, offline German routes, local zone, recurrence and reminders passed',
   )

@@ -69,7 +69,7 @@ const prefs = reactive({
   theme: 'system',
   sun: false,
   ampm: false,
-  zone: D.local().zoneName,
+  zone: 'local',
   minutes: 60,
   hour: 9,
   defaultCalendar: '',
@@ -701,6 +701,9 @@ onMounted(async () => {
           <label
             >{{ t('Display time zone', 'Anzeigezeitzone')
             }}<select v-model="prefs.zone">
+              <option value="local">
+                {{ t('Device time zone', 'Gerätezeitzone') }}
+              </option>
               <option
                 v-for="z in ['UTC', ...Intl.supportedValuesOf('timeZone')]"
               >

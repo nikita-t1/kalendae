@@ -65,7 +65,7 @@ function check(f: Fields) {
 export function fresh() {
   const c = new ICAL.Component('vcalendar')
   c.addPropertyWithValue('version', '2.0')
-  c.addPropertyWithValue('prodid', '-//Kalendae//Calendar//EN')
+  c.addPropertyWithValue('prodid', '-//kalendae//Calendar//EN')
   return c
 }
 export function parseCalendar(raw: string) {
