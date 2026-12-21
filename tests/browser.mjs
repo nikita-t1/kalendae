@@ -1,0 +1,115 @@
+// Run against the disposable service test seed, with Playwright installed.
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+assert.ok(
+  ['localhost', '127.0.0.1'].includes(new URL(process.env.APP_URL).hostname),
+)
+const browser = await chromium.launch()
+try {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    timezoneId: 'Europe/Berlin',
+  })
+  const p = await context.newPage()
+  p.setDefaultTimeout(6000)
+  p.on('pageerror', (err) => console.log('ERROR', err.message))
+  p.on('console', (m) => {
+    if (m.type() === 'error') console.log(m.text().slice(0, 200))
+  })
+  await p.clock.setFixedTime(new Date('2026-12-21T09:00:00Z'))
+  await p.goto(process.env.APP_URL)
+  await p.locator('input[autocomplete=username]').fill('alex')
+  await p.locator('input[type=password]').fill('test-password-only')
+  await p.getByText('Sign in', { exact: true }).last().click()
+  await p.locator('.new').waitFor()
+  await p.evaluate(async () => {
+    const api = async (path, data) =>
+      (
+        await fetch('/api/v1/' + path, {
+          method: data ? 'POST' : 'GET',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(data),
+        })
+      ).json()
+    const { calendars, events } = await api('state')
+    const cals = [
+      calendars[0],
+      await api('calendars', { name: 'Work', color: '#60acfa' }),
+      await api('calendars', { name: 'Together', color: '#ff9d67' }),
+      await api('calendars', { name: 'Holidays', color: '#ae78dd' }),
+    ]
+    await api('calendars', { ...cals[0], color: '#74c67a' })
+    await api('events', {
+      calendarId: cals[0].id,
+      id: events[0].id,
+      opId: crypto.randomUUID(),
+      kind: 'delete',
+    })
+    for (const [d, c, title, hour] of [
+      [4, 1, 'Design review'],
+      [5, 0, 'Hike'],
+      [8, 1, '1:1 with Alex'],
+      [10, 2, 'Book club'],
+      [13, 2, 'Birthday'],
+      [14, 3, 'Flight to Oia'],
+      [16, 0, 'Gym'],
+      [18, 1, 'Release'],
+      [21, 1, 'Team call', 9],
+      [21, 0, 'Lunch with Sam', 13],
+      [21, 2, 'Climbing', 18],
+      [24, 2, 'Buy gifts'],
+      [25, 3, 'Christmas'],
+      [26, 0, 'Family lunch'],
+      [29, 1, 'Plan January'],
+      [31, 2, 'NYE'],
+    ]) {
+      const time = '2026-12-' + String(d).padStart(2, '0') + 'T'
+      await api('events', {
+        id: crypto.randomUUID(),
+        opId: crypto.randomUUID(),
+        calendarId: cals[c].id,
+        kind: 'create',
+        changes: {
+          title,
+          start:
+            time +
+            String(hour || 11).padStart(2, '0') +
+            (hour === 18 ? ':30:00' : ':00:00'),
+          end:
+            time +
+            (hour === 18
+              ? '20:00:00'
+              : hour === 9
+                ? '09:30:00'
+                : (hour || 11) + 1 + ':00:00'),
+          zone: 'Europe/Berlin',
+        },
+      })
+    }
+    await navigator.serviceWorker.ready
+  })
+  await p.reload()
+  await p.waitForSelector('.card')
+  await p.screenshot({ path: (process.env.OUTPUT_DIR || '.') + '/desktop.png' })
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.screenshot({ path: (process.env.OUTPUT_DIR || '.') + '/phone.png' })
+  await context.setOffline(true)
+  await p.locator('.fab').click()
+  await p.locator('dialog input[required]').first().fill('Train ride')
+  await p.getByRole('button', { name: 'Save', exact: true }).click()
+  await p.waitForSelector('.card em')
+  await p.reload({ waitUntil: 'domcontentloaded' })
+  await p.waitForSelector('.card em')
+  console.log('offline reload OK')
+  await context.setOffline(false)
+  await p.waitForSelector('.card em', { state: 'detached' })
+  const ok = await p.evaluate(async () =>
+    (await (await fetch('/api/v1/events')).json()).some(
+      (x) => x.title === 'Train ride',
+    ),
+  )
+  if (!ok) throw Error('Missing event')
+  console.log('Synced offline event')
+} finally {
+  await browser.close()
+}

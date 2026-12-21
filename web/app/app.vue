@@ -1,1 +1,1004 @@
-<template><main>Kalendae</main></template>
+<script setup lang="ts">
+import { DateTime as D } from 'luxon'
+import {
+  CalendarDays,
+  CalendarPlus,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  CalendarCheck,
+  PanelLeft,
+  Trash2,
+  Settings2,
+  Search,
+  Menu,
+  CloudCheck,
+  CloudOff,
+  CloudUpload,
+  MapPin,
+  Repeat2,
+  X,
+  RefreshCw,
+  CalendarRange,
+  Check,
+  ArrowLeft,
+  Copy,
+  LogOut,
+} from 'lucide-vue-next'
+import {
+  api,
+  login,
+  start,
+  sync,
+  state,
+  pending,
+  problem,
+  syncing,
+  expired,
+  enqueue,
+  logout,
+  type Op,
+} from './repository'
+import {
+  fields,
+  editEvent,
+  occurrences,
+  splitCalendar,
+  type Entry,
+  type Calendar,
+} from '../shared/calendar'
+import './style.css'
+
+const prefs = reactive({
+  lang: navigator.language.startsWith('de') ? 'de' : 'en',
+  theme: 'system',
+  sun: false,
+  ampm: false,
+  zone: D.local().zoneName,
+  minutes: 60,
+  hidden: [] as string[],
+  alerts: false,
+})
+const t = (en: string, de: string) => (prefs.lang === 'de' ? de : en)
+const now = () => D.now().setZone(prefs.zone)
+const selected = shallowRef<D>(now().startOf('day')),
+  day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')))
+const view = ref('calendar'),
+  collapsed = ref(false),
+  drawer = ref(false),
+  week = ref(false),
+  query = ref('')
+const dialog = ref<HTMLDialogElement>(),
+  modal = ref(''),
+  error = ref(''),
+  busy = ref(false),
+  ready = ref(false),
+  setup = ref(false),
+  search = ref<HTMLInputElement>()
+const credentials = reactive({ name: '', password: '', setupToken: '' })
+const accessList = ref<any>({ members: [], feeds: [], sessions: [] }),
+  secret = ref(''),
+  newUser = reactive({ name: '', password: '' })
+const sharing = reactive({ name: '', role: 'viewer' }),
+  calForm = reactive({ id: '', color: '#4398EE', name: '' })
+const calendarList = computed(() => state.value?.calendars || [])
+const writable = computed(() =>
+  calendarList.value.filter((c) => c.role !== 'viewer'),
+)
+const cal = (id: string) => calendarList.value.find((c) => c.id === id)!
+const draft = ref<any>({}),
+  allDay = ref(false),
+  reminder = ref(''),
+  original = ref<Entry>(),
+  versions = ref<any[]>([])
+const active = computed(
+  () =>
+    state.value?.events.filter(
+      (x) => !x.deleted && !prefs.hidden.includes(x.calendarId),
+    ) || [],
+)
+const matches = (x: Entry) =>
+  [x.title, x.location, x.notes]
+    .join(' ')
+    .toLowerCase()
+    .includes(query.value.toLowerCase())
+const filtered = computed(() => active.value.filter(matches))
+const deleted = computed(
+  () => state.value?.events.filter((x) => x.deleted && matches(x)) || [],
+)
+const first = (d: D) =>
+  d.minus({ days: prefs.sun ? d.weekday % 7 : d.weekday - 1 })
+const days = computed(() => {
+  const f = first(week.value ? day.value : day.value.startOf('month'))
+  const end = week.value
+    ? f.plus({ days: 7 })
+    : first(day.value.endOf('month').startOf('day')).plus({ days: 7 })
+  return Array.from({ length: Math.round(end.diff(f, 'days').days) }, (_, i) =>
+    f.plus({ days: i }),
+  )
+})
+const agenda = computed(() => view.value === 'agenda' || !!query.value)
+const instances = computed(() => {
+  const a = agenda.value ? day.value : days.value[0]!,
+    b = agenda.value
+      ? a.plus({ years: 1 })
+      : days.value.at(-1)!.plus({ days: 1 })
+  return filtered.value
+    .flatMap((x) => occurrences(x, a, b))
+    .sort((x, y) => +x.a - +y.a)
+})
+const on = (d: D) =>
+  instances.value.filter((o) => o.a < d.plus({ days: 1 }) && o.b > d)
+const time = (d: D) => d.toFormat(prefs.ampm ? 'h:mm a' : 'HH:mm')
+const iso = (d: D) => d.toFormat("yyyy-MM-dd'T'HH:mm")
+const modalOpen = (s: string) => {
+  error.value = ''
+  secret.value = ''
+  modal.value = s
+  drawer.value = false
+  nextTick(() => dialog.value?.showModal())
+}
+const close = () => {
+  dialog.value?.close()
+  modal.value = ''
+  error.value = ''
+  secret.value = ''
+}
+const goto = (s: string) => {
+  view.value = s
+  drawer.value = false
+  query.value = ''
+}
+const shift = (n: number, month = false) => {
+  selected.value =
+    month && !week.value
+      ? day.value.plus({ months: n })
+      : day.value.plus({ days: n * (month ? 7 : 1) })
+}
+let touch = [0, 0]
+function swipe(e: TouchEvent, area: string) {
+  const p = e.changedTouches[0]!,
+    dx = touch[0]! - p.clientX,
+    dy = touch[1]! - p.clientY
+  if (area === 'split') {
+    if (Math.abs(dy) > 18) week.value = dy > 0
+    return
+  }
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
+    shift(dx > 0 ? 1 : -1, area === 'month')
+}
+const begin = (e: TouchEvent) => {
+  touch = [e.touches[0]!.clientX, e.touches[0]!.clientY]
+}
+async function run(fn: () => Promise<any>) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    await fn()
+  } catch (err: any) {
+    error.value = err.message || 'Error'
+  } finally {
+    busy.value = false
+  }
+}
+function edit(entry?: Entry) {
+  const x = state.value?.events.find((e) => e.id === entry?.id)
+  if (!x && !writable.value.length) return manage()
+  const d = day.value.set({ hour: 9 })
+  allDay.value = x?.start.length === 10
+  const data = x || {
+    title: '',
+    calendarId: writable.value[0]!.id,
+    start: iso(d),
+    end: iso(d.plus({ minutes: prefs.minutes })),
+    zone: prefs.zone,
+    rule: '',
+    notes: '',
+    location: '',
+    url: '',
+  }
+  original.value = x
+  draft.value = {
+    ...data,
+    start: data.start.slice(0, 16),
+    end: data.end.slice(0, 16),
+  }
+  reminder.value = x?.reminders.join(', ') || ''
+  versions.value = []
+  modalOpen('event')
+}
+function toggleDay() {
+  const d = draft.value
+  d.start = d.start.slice(0, 10) + (allDay.value ? '' : 'T09:00')
+  d.end = allDay.value
+    ? D.fromISO(d.start).plus({ days: 1 }).toISODate()
+    : d.start.slice(0, 10) + 'T10:00'
+  if (!allDay.value && !d.zone) d.zone = prefs.zone
+}
+function save() {
+  run(async () => {
+    const x = original.value,
+      d = draft.value,
+      uid = x?.id || crypto.randomUUID()
+    const changes = fields.parse({
+      ...d,
+      zone: allDay.value ? '' : d.zone,
+      start: d.start + (allDay.value ? '' : ':00'),
+      end: d.end + (allDay.value ? '' : ':00'),
+      reminders: reminder.value.trim()
+        ? reminder.value.split(',').map(Number)
+        : [],
+    })
+    editEvent(x?.uid || uid + '@kalendae', changes, x?.ics)
+    const patch = Object.fromEntries(
+      Object.entries(changes).filter(
+        ([k, v]) =>
+          !x || JSON.stringify(x[k as keyof Entry]) !== JSON.stringify(v),
+      ),
+    )
+    await enqueue([
+      {
+        id: uid,
+        calendarId: d.calendarId,
+        opId: crypto.randomUUID(),
+        kind: x ? 'update' : 'create',
+        changes: patch,
+      },
+    ])
+    close()
+  })
+}
+function change(row: Entry, kind: string, version?: string) {
+  run(async () => {
+    await enqueue([
+      {
+        id: row.id,
+        calendarId: row.calendarId,
+        opId: crypto.randomUUID(),
+        kind,
+        version,
+      },
+    ])
+    close()
+  })
+}
+async function refreshAccess() {
+  accessList.value = await api('access')
+}
+function manage(c?: Calendar) {
+  imported.value = []
+  Object.assign(
+    calForm,
+    c
+      ? { id: c.id, name: c.name, color: c.color }
+      : { id: '', name: '', color: '#4398EE' },
+  )
+  modalOpen('calendar')
+  if (c) run(refreshAccess)
+}
+const imported = ref<ReturnType<typeof splitCalendar>>([])
+function importFile(e: Event) {
+  run(async () => {
+    const f = (e.target as HTMLInputElement).files?.[0]
+    if (!f) return
+    imported.value = splitCalendar(await f.text()).filter(
+      (item) =>
+        !state.value?.events.some(
+          (r) => r.calendarId === calForm.id && r.uid === item.uid,
+        ),
+    )
+  })
+}
+function importEvents() {
+  run(async () => {
+    await enqueue(
+      imported.value.map((item) => ({
+        opId: crypto.randomUUID(),
+        id: crypto.randomUUID(),
+        calendarId: calForm.id,
+        kind: 'create',
+        ics: item.ics,
+      })),
+    )
+    imported.value = []
+    close()
+  })
+}
+function keypress(e: KeyboardEvent) {
+  if (!state.value || modal.value) return
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault()
+    search.value?.focus()
+    return
+  }
+  if ((e.target as HTMLElement)?.matches('input,textarea,select')) return
+  if (e.key === 'n') edit()
+  if (e.key === 'ArrowLeft') shift(-1)
+  if (e.key === 'ArrowRight') shift(1)
+  if (e.key === 'Escape') drawer.value = false
+}
+watch(
+  () => state.value?.user.id,
+  (uid) => {
+    if (uid)
+      Object.assign(
+        prefs,
+        JSON.parse(localStorage.getItem('prefs-' + uid) || '{}'),
+      )
+  },
+)
+watch(
+  prefs,
+  () => {
+    if (state.value)
+      localStorage.setItem(
+        'prefs-' + state.value.user.id,
+        JSON.stringify(prefs),
+      )
+    document.documentElement.dataset.theme = prefs.theme
+    document.documentElement.lang = prefs.lang
+    selected.value = selected.value.setZone(prefs.zone, { keepLocalTime: true })
+  },
+  { immediate: true },
+)
+onMounted(async () => {
+  window.addEventListener('keydown', keypress)
+  await start()
+  if (!state.value)
+    try {
+      setup.value = (await api('setup')).required
+    } catch {
+      error.value = 'Server unavailable'
+    }
+  ready.value = true
+})
+</script>
+<template>
+  <main v-if="!ready" class="welcome">Kalendae</main>
+  <main v-else-if="!state || expired" class="welcome">
+    <form
+      class="box"
+      @submit.prevent="
+        run(async () => {
+          await login(setup ? 'setup' : 'login', credentials)
+          credentials.password = ''
+          setup = false
+        })
+      "
+    >
+      <h1><img src="/icon.svg" width="38" /> Kalendae</h1>
+      <h2>
+        {{
+          setup
+            ? t('Create administrator', 'Administrator anlegen')
+            : t('Sign in', 'Anmelden')
+        }}
+      </h2>
+      <label v-if="setup"
+        >Setup token<input
+          required
+          type="password"
+          v-model="credentials.setupToken"
+      /></label>
+      <label
+        >{{ t('Username', 'Benutzername')
+        }}<input autocomplete="username" required v-model="credentials.name"
+      /></label>
+      <label
+        >{{ t('Password', 'Passwort')
+        }}<input
+          type="password"
+          required
+          minlength="12"
+          v-model="credentials.password"
+          :autocomplete="setup ? 'new-password' : 'current-password'"
+      /></label>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <button class="primary" :disabled="busy">
+        {{
+          setup
+            ? t('Create account', 'Konto anlegen')
+            : t('Sign in', 'Anmelden')
+        }}
+      </button>
+    </form>
+  </main>
+  <div v-else class="shell" :class="{ collapsed, drawer }">
+    <div v-if="drawer" class="shade" @click="drawer = false"></div>
+    <aside>
+      <h1><img src="/icon.svg" width="30" /><span>Kalendae</span></h1>
+      <button
+        class="primary new"
+        @click="edit()"
+        :title="t('New event', 'Neuer Termin')"
+      >
+        <Plus /><span>{{ t('New event', 'Neuer Termin') }}</span
+        ><kbd>N</kbd>
+      </button>
+      <button
+        v-for="(label, k) in {
+          calendar: t('Calendar', 'Kalender'),
+          agenda: t('Agenda', 'Terminliste'),
+          trash: t('Trash', 'Papierkorb'),
+        }"
+        :key="k"
+        :class="{ active: view === k }"
+        @click="goto(k)"
+        :title="label"
+      >
+        <component
+          :is="
+            k === 'calendar'
+              ? CalendarDays
+              : k === 'agenda'
+                ? CalendarRange
+                : Trash2
+          "
+        /><span>{{ label }}</span>
+      </button>
+      <button class="group" @click="manage()" aria-label="Add calendar">
+        <span>{{ t('My calendars', 'Meine Kalender') }}</span
+        ><Plus />
+      </button>
+      <div v-for="c in calendarList" :key="c.id" class="row">
+        <button
+          :aria-pressed="!prefs.hidden.includes(c.id)"
+          :title="c.name"
+          @click="
+            prefs.hidden = prefs.hidden.includes(c.id)
+              ? prefs.hidden.filter((i) => i !== c.id)
+              : [...prefs.hidden, c.id]
+          "
+        >
+          <i
+            :style="{
+              background: prefs.hidden.includes(c.id) ? 'transparent' : c.color,
+            }"
+            ><Check v-if="!prefs.hidden.includes(c.id)" /></i
+          ><span>{{ c.name }}</span>
+        </button>
+        <button
+          class="more"
+          :title="t('Edit calendar', 'Kalender bearbeiten')"
+          @click="manage(c)"
+        >
+          <Settings2 />
+        </button>
+      </div>
+      <footer>
+        <button @click="sync()" :title="problem || t('Sync', 'Abgleichen')">
+          <component
+            :is="problem ? CloudOff : pending ? CloudUpload : CloudCheck"
+          /><span>{{
+            problem ||
+            (pending
+              ? pending + ' ' + t('pending', 'ausstehend')
+              : syncing
+                ? t('Syncing', 'Abgleich')
+                : t('All synced', 'Synchronisiert'))
+          }}</span>
+        </button>
+        <button
+          @click="collapsed = !collapsed"
+          class="collapse"
+          aria-label="Toggle sidebar"
+        >
+          <PanelLeft /><span>{{ t('Collapse', 'Einklappen') }}</span>
+        </button>
+        <button
+          @click="
+            modalOpen('settings')
+            run(refreshAccess)
+          "
+          aria-label="Settings"
+        >
+          <b class="avatar">{{ state.user.name[0]?.toUpperCase() }}</b
+          ><span>{{ state.user.name }}</span
+          ><Settings2 />
+        </button>
+      </footer>
+    </aside>
+    <section class="workspace">
+      <header>
+        <button class="phone" @click="drawer = true" aria-label="Menu">
+          <Menu />
+        </button>
+        <button
+          class="nav"
+          aria-label="Previous month"
+          @click="shift(-1, true)"
+        >
+          <ChevronLeft />
+        </button>
+        <h1>{{ day.toFormat('LLLL yyyy') }}</h1>
+        <button class="nav" aria-label="Next month" @click="shift(1, true)">
+          <ChevronRight />
+        </button>
+        <button
+          class="today"
+          @click="
+            selected = now().startOf('day')
+            goto('calendar')
+          "
+          aria-label="Today"
+        >
+          <span>{{ t('Today', 'Heute') }}</span
+          ><CalendarCheck class="phone" />
+        </button>
+        <div class="search">
+          <Search /><input
+            ref="search"
+            v-model="query"
+            :placeholder="t('Search events', 'Termine suchen')"
+          /><button v-if="query" @click="query = ''"><X /></button
+          ><kbd v-else>⌘ K</kbd>
+        </div>
+        <button @click="week = !week" class="desktop">
+          <Settings2 />{{ week ? t('Month', 'Monat') : t('Week', 'Woche') }}
+        </button>
+        <button
+          class="phone"
+          @click="goto(view === 'agenda' ? 'calendar' : 'agenda')"
+          aria-label="Agenda"
+        >
+          <CalendarRange />
+        </button>
+      </header>
+      <div v-if="view === 'trash' || agenda" class="listing">
+        <h2>
+          {{
+            view === 'trash'
+              ? t('Trash · 30 days', 'Papierkorb · 30 Tage')
+              : t('Agenda · next 12 months', 'Terminliste · nächste 12 Monate')
+          }}
+        </h2>
+        <input
+          v-model="query"
+          class="phone"
+          type="search"
+          :placeholder="t('Search events', 'Termine suchen')"
+        />
+        <template v-if="view === 'trash'"
+          ><div class="row" v-for="e in deleted" :key="e.id">
+            <strong>{{ e.title }}</strong> {{ e.start.slice(0, 10)
+            }}<button
+              v-if="cal(e.calendarId).role !== 'viewer'"
+              @click="change(e, 'restore')"
+            >
+              {{ t('Restore', 'Wiederherstellen') }}
+            </button>
+          </div>
+          <p v-if="!deleted.length">
+            {{ t('Trash is empty', 'Papierkorb ist leer') }}
+          </p></template
+        >
+        <template v-else
+          ><button v-for="o in instances" :key="o.id + o.a" @click="edit(o)">
+            {{ o.a.toFormat('dd LLL yyyy') }} ·
+            {{ o.day ? t('All day', 'Ganztägig') : time(o.a) }}
+            <strong>{{ o.title }}</strong><CloudUpload v-if="o.pending" />
+          </button>
+          <p v-if="!instances.length">
+            {{ t('No matching events', 'Keine Termine') }}
+          </p></template
+        >
+      </div>
+      <div v-else class="content">
+        <section
+          class="month"
+          @touchstart.passive="begin"
+          @touchend="swipe($event, 'month')"
+          :style="{ '--weeks': days.length / 7 }"
+        >
+          <div class="weekday" v-for="d in days.slice(0, 7)" :key="d.weekday">
+            {{ d.toFormat('ccc') }}
+          </div>
+          <div
+            class="cell"
+            v-for="d in days"
+            :key="d.toISODate()!"
+            :class="{
+              outside: d.month !== day.month,
+              selected: d.hasSame(day, 'day'),
+              current: d.hasSame(now(), 'day'),
+            }"
+            @click="selected = d"
+            @dblclick="edit()"
+          >
+            <button
+              class="number"
+              :aria-label="d.toISODate()!"
+              :aria-pressed="d.hasSame(day, 'day')"
+            >
+              {{ d.day }}
+            </button>
+            <div class="chips">
+              <button
+                v-for="o in on(d).slice(0, 3)"
+                :key="o.id + o.a"
+                :style="{ '--color': cal(o.calendarId).color }"
+                @click.stop="
+                  selected = d
+                  edit(o)
+                "
+                :title="o.title"
+              >
+                <CloudUpload v-if="o.pending" /><Repeat2
+                  v-else-if="o.rule"
+                /><span>{{ o.title }}</span>
+              </button>
+              <button class="overflow" v-if="on(d).length > 3">
+                +{{ on(d).length - 3 }}
+              </button>
+            </div>
+          </div>
+        </section>
+        <section
+          class="agenda"
+          @touchstart.passive="begin"
+          @touchend="swipe($event, 'day')"
+        >
+          <button
+            class="handle phone"
+            aria-label="Toggle week"
+            @click="week = !week"
+            @touchstart.passive.stop="begin"
+            @touchend.stop="swipe($event, 'split')"
+          ></button>
+          <div class="heading">
+            <button @click="shift(-1)" aria-label="Previous day">
+              <ChevronLeft />
+            </button>
+            <h2>{{ day.toFormat(t('cccc, d LLLL', 'cccc, d. LLLL')) }}</h2>
+            <button @click="shift(1)" aria-label="Next day">
+              <ChevronRight />
+            </button>
+          </div>
+          <div v-if="!on(day).length" class="empty">
+            <CalendarDays />
+            <p>
+              {{ t('No events for this day', 'Keine Termine an diesem Tag') }}
+            </p>
+            <button @click="edit()">
+              <Plus />{{ t('New event', 'Neuer Termin') }}
+            </button>
+          </div>
+          <button
+            class="card"
+            v-for="o in on(day)"
+            :key="o.id + o.a"
+            :style="{ '--color': cal(o.calendarId).color }"
+            @click="edit(o)"
+          >
+            <time class="phone">{{
+              o.day ? t('All day', 'Ganztägig') : time(o.a)
+            }}</time>
+            <div>
+              <strong>{{ o.title }}</strong>
+              <p>
+                <Clock />{{
+                  o.day
+                    ? t('All day', 'Ganztägig')
+                    : time(o.a) + ' – ' + time(o.b)
+                }}<Repeat2 v-if="o.rule" />
+              </p>
+              <p v-if="o.location"><MapPin />{{ o.location }}</p>
+              <small># {{ cal(o.calendarId).name }}</small
+              ><em v-if="o.pending"
+                ><CloudUpload /> {{ t('Pending sync', 'Ausstehend') }}</em
+              >
+            </div>
+          </button>
+        </section>
+      </div>
+      <button class="fab phone" @click="edit()" aria-label="New event">
+        <Plus />
+      </button>
+    </section>
+    <dialog ref="dialog" @cancel="close">
+      <button class="x" @click="close" aria-label="Close"><X /></button>
+      <form v-if="modal === 'event'" @submit.prevent="save">
+        <h2>
+          {{ original ? t('Event', 'Termin') : t('New event', 'Neuer Termin') }}
+        </h2>
+        <fieldset
+          :disabled="!!original && cal(original.calendarId).role === 'viewer'"
+        >
+          <label
+            >{{ t('Title', 'Titel')
+            }}<input required v-model="draft.title" autofocus maxlength="500"
+          /></label>
+          <label
+            >{{ t('Calendar', 'Kalender')
+            }}<select v-model="draft.calendarId" :disabled="!!original">
+              <option
+                v-for="c in original ? calendarList : writable"
+                :value="c.id"
+              >
+                {{ c.name }}
+              </option>
+            </select></label
+          >
+          <label class="line"
+            ><input type="checkbox" v-model="allDay" @change="toggleDay" />{{
+              t('All day', 'Ganztägig')
+            }}</label
+          >
+          <div class="pair">
+            <label
+              >{{ t('Start', 'Beginn')
+              }}<input
+                required
+                v-model="draft.start"
+                :type="allDay ? 'date' : 'datetime-local'" /></label
+            ><label
+              >{{
+                allDay
+                  ? t('End (exclusive)', 'Ende (exklusiv)')
+                  : t('End', 'Ende')
+              }}<input
+                required
+                v-model="draft.end"
+                :type="allDay ? 'date' : 'datetime-local'"
+            /></label>
+          </div>
+          <label v-if="!allDay"
+            >{{ t('Time zone', 'Zeitzone')
+            }}<input v-model="draft.zone" list="zones"
+          /></label>
+          <label
+            >{{ t('Repeat · entire series', 'Wiederholung · ganze Serie')
+            }}<input
+              list="rules"
+              v-model="draft.rule"
+              placeholder="FREQ=WEEKLY;INTERVAL=2"
+          /></label>
+          <datalist id="rules">
+            <option
+              v-for="r in [
+                'DAILY',
+                'WEEKLY',
+                'MONTHLY',
+                'YEARLY',
+                'WEEKLY;BYDAY=MO,TU,WE,TH,FR',
+                'MONTHLY;BYDAY=-1FR',
+              ]"
+              :value="'FREQ=' + r"
+            />
+          </datalist>
+          <label
+            >{{ t('Location', 'Ort') }}<input v-model="draft.location"
+          /></label>
+          <label
+            >{{ t('Notes', 'Notizen')
+            }}<textarea v-model="draft.notes"></textarea>
+          </label>
+          <label>URL<input type="url" v-model="draft.url" /></label>
+          <label
+            >{{
+              t('Reminders · minutes before', 'Erinnerungen · Minuten vorher')
+            }}<input v-model="reminder" placeholder="15, 60"
+          /></label>
+          <div class="row">
+            <button class="primary" :disabled="busy">
+              {{ t('Save', 'Speichern') }}
+            </button>
+            <button v-if="original" type="button" @click="original = undefined">
+              <Copy />{{ t('Duplicate', 'Duplizieren') }}
+            </button>
+            <button
+              v-if="original"
+              type="button"
+              class="danger"
+              @click="change(original, 'delete')"
+            >
+              <Trash2 />{{ t('Delete', 'Löschen') }}
+            </button>
+          </div>
+          <button
+            v-if="original"
+            type="button"
+            @click="
+              run(
+                async () =>
+                  (versions = await api('history?id=' + original!.id)),
+              )
+            "
+          >
+            {{ t('Show history', 'Verlauf') }}
+          </button>
+          <button
+            type="button"
+            v-for="v in versions"
+            @click="change(original!, 'restore', v.rev)"
+          >
+            {{ t('Restore', 'Wiederherstellen') }}
+            {{ new Date(v.at).toLocaleString() }}
+          </button>
+        </fieldset>
+      </form>
+      <template v-if="modal === 'calendar'">
+        <h2>{{ t('Calendar', 'Kalender') }}</h2>
+        <form
+          v-if="!calForm.id || cal(calForm.id)?.role === 'owner'"
+          @submit.prevent="
+            run(async () => {
+              await api('calendars', calForm)
+              await sync()
+              close()
+            })
+          "
+        >
+          <label>Name<input v-model="calForm.name" required /></label>
+          <label
+            >{{ t('Color', 'Farbe')
+            }}<input type="color" v-model="calForm.color"
+          /></label>
+          <button class="primary">{{ t('Save', 'Speichern') }}</button>
+        </form>
+        <template v-if="calForm.id">
+          <a :href="'/api/v1/export?id=' + calForm.id">Export .ics</a>
+          <label v-if="cal(calForm.id)?.role !== 'viewer'"
+            >Import .ics<input type="file" accept=".ics" @change="importFile"
+          /></label>
+          <button v-if="imported.length" @click="importEvents">
+            Import {{ imported.length }}
+          </button>
+          <template v-if="cal(calForm.id)?.role === 'owner'">
+            <h3>{{ t('Share with a user', 'Mit Benutzer teilen') }}</h3>
+            <form
+              @submit.prevent="
+                run(async () => {
+                  await api('share', { ...sharing, calendarId: calForm.id })
+                  await refreshAccess()
+                })
+              "
+            >
+              <input
+                v-model="sharing.name"
+                required
+                :placeholder="t('Username', 'Benutzername')"
+              />
+              <select v-model="sharing.role">
+                <option value="viewer">{{ t('Viewer', 'Lesen') }}</option>
+                <option value="editor">{{ t('Editor', 'Bearbeiten') }}</option>
+                <option value="remove">{{ t('Remove', 'Entfernen') }}</option>
+              </select>
+              <button class="primary">{{ t('Apply', 'Übernehmen') }}</button>
+            </form>
+            <p
+              v-for="m in accessList.members.filter(
+                (x: any) => x.cal === calForm.id,
+              )"
+            >
+              {{ m.name }} · {{ m.role }}
+            </p>
+            <h3>WebCal</h3>
+            <button
+              @click="
+                run(
+                  async () =>
+                    (secret = (await api('feeds', { calendarId: calForm.id }))
+                      .url),
+                )
+              "
+            >
+              {{
+                t(
+                  'Create private subscription link',
+                  'Privaten Abo-Link erstellen',
+                )
+              }}
+            </button>
+          </template></template
+        >
+      </template>
+      <template v-if="modal === 'settings'">
+        <h2>{{ t('Settings', 'Einstellungen') }}</h2>
+        <div class="pair">
+          <label
+            >{{ t('Language', 'Sprache')
+            }}<select v-model="prefs.lang">
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+            </select></label
+          >
+          <label
+            >{{ t('Appearance', 'Design')
+            }}<select v-model="prefs.theme">
+              <option value="system">System</option>
+              <option value="light">{{ t('Light', 'Hell') }}</option>
+              <option value="dark">{{ t('Dark', 'Dunkel') }}</option>
+              <option value="amoled">AMOLED</option>
+            </select></label
+          >
+        </div>
+        <label
+          >{{ t('Time zone', 'Zeitzone')
+          }}<select v-model="prefs.zone">
+            <option v-for="z in ['UTC', ...Intl.supportedValuesOf('timeZone')]">
+              {{ z }}
+            </option>
+          </select></label
+        >
+        <label class="line"
+          ><input type="checkbox" v-model="prefs.sun" />{{
+            t('Start week on Sunday', 'Wochenbeginn Sonntag')
+          }}</label
+        >
+        <label class="line"
+          ><input type="checkbox" v-model="prefs.ampm" />12 h</label
+        >
+        <label
+          >{{ t('Default duration (min)', 'Standarddauer (Min.)')
+          }}<input type="number" v-model="prefs.minutes" min="1"
+        /></label>
+        <h3>Thunderbird · CalDAV</h3>
+        <button
+          @click="
+            run(async () => {
+              secret = (await api('passwords', { label: 'Thunderbird' })).token
+              await refreshAccess()
+            })
+          "
+        >
+          {{ t('Create app password', 'App-Passwort erstellen') }}
+        </button>
+        <template v-if="state.user.admin"
+          ><h3>{{ t('New account', 'Neues Konto') }}</h3>
+          <form
+            @submit.prevent="
+              run(async () => {
+                await api('users', newUser)
+                newUser.name = ''
+                newUser.password = ''
+                secret = t('Account created', 'Konto angelegt')
+              })
+            "
+          >
+            <input
+              v-model="newUser.name"
+              required
+              :placeholder="t('Username', 'Benutzername')"
+            />
+            <input
+              type="password"
+              v-model="newUser.password"
+              required
+              minlength="12"
+              :placeholder="t('Password', 'Passwort')"
+            />
+            <button class="primary">{{ t('Create', 'Erstellen') }}</button>
+          </form></template
+        >
+        <h3>{{ t('Other sessions & feeds', 'Sitzungen und Abos') }}</h3>
+        <div
+          class="row"
+          v-for="s in [...accessList.sessions, ...accessList.feeds]"
+        >
+          {{ s.label || cal(s.cal)?.name }} · {{ s.key.slice(0, 6)
+          }}<button
+            @click="
+              run(async () => {
+                await api('revoke', { key: s.key })
+                await refreshAccess()
+              })
+            "
+          >
+            {{ t('Revoke', 'Widerrufen') }}
+          </button>
+        </div>
+        <button @click="run(logout)">
+          <LogOut /> {{ t('Sign out', 'Abmelden') }}
+        </button>
+      </template>
+      <datalist id="zones">
+        <option v-for="z in Intl.supportedValuesOf('timeZone')" :value="z" />
+      </datalist>
+      <output v-if="secret">{{ secret }}</output>
+      <p v-if="error" role="alert">{{ error }}</p>
+    </dialog>
+  </div>
+</template>

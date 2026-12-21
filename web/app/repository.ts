@@ -1,0 +1,190 @@
+import Dexie from 'dexie'
+import { ref, shallowRef } from 'vue'
+import {
+  editEvent,
+  readEvent,
+  type Calendar,
+  type Entry,
+} from '../shared/calendar'
+
+type State = {
+  user: { id: string; name: string; admin: boolean }
+  calendars: Calendar[]
+  events: Entry[]
+}
+export type Op = {
+  id: string
+  calendarId: string
+  kind: string
+  opId: string
+  changes?: any
+  ics?: string
+  version?: string
+}
+const local = new Dexie('kalendae')
+local.version(1).stores({ snap: '', queue: '++seq,owner' })
+const snap = local.table('snap'),
+  queue = local.table('queue')
+export const state = shallowRef<State>()
+export const pending = ref(0),
+  problem = ref(''),
+  syncing = ref(false),
+  expired = ref(false)
+export async function api(route: string, data?: any) {
+  const response = await fetch('/api/v1/' + route, {
+    method: data ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(15000),
+  })
+  const result = await response.json()
+  if (!response.ok)
+    throw Object.assign(
+      Error(result.statusMessage || result.message || response.statusText),
+      { status: response.status },
+    )
+  return result
+}
+async function refresh() {
+  const s: State = await snap.get('active')
+  if (!s) {
+    state.value = undefined
+    pending.value = 0
+    return
+  }
+  const jobs = await queue.where('owner').equals(s.user.id).toArray()
+  for (const { op } of jobs) {
+    const i = s.events.findIndex((x) => x.id === op.id)
+    const prior = s.events[i]
+    if (!s.calendars.some((c) => c.id === op.calendarId)) continue
+    if (op.kind === 'delete' || op.kind === 'restore') {
+      if (prior) {
+        prior.deleted =
+          op.kind === 'delete' ? new Date().toISOString() : undefined
+        prior.pending = true
+      }
+      continue
+    }
+    if (prior?.deleted) continue
+    const item = op.ics
+      ? readEvent(op.ics)
+      : editEvent(
+          prior?.uid || op.id + '@kalendae',
+          { ...prior, ...op.changes },
+          prior?.ics,
+        )
+    const row = {
+      ...item.data,
+      uid: item.uid,
+      ics: item.ics,
+      id: op.id,
+      calendarId: op.calendarId,
+      rev: prior?.rev || '0',
+      pending: true,
+    }
+    if (i < 0) s.events.push(row)
+    else s.events[i] = row
+  }
+  pending.value = jobs.length
+  state.value = s
+}
+export async function enqueue(ops: Op[]) {
+  const owner = state.value!.user.id
+  await queue.bulkAdd(
+    JSON.parse(JSON.stringify(ops.map((op) => ({ op, owner })))),
+  )
+  await refresh()
+  void sync()
+}
+export async function login(route: string, b: any) {
+  const user = await api(route, b)
+  if (state.value && state.value.user.id !== user.id && pending.value)
+    throw Error('Sign in as the original user to sync pending edits.')
+  expired.value = false
+  await sync()
+}
+export async function logout() {
+  if (pending.value || syncing.value)
+    throw Error('Finish syncing before signing out.')
+  await api('logout', {})
+  await snap.clear()
+  state.value = undefined
+  problem.value = ''
+  location.reload()
+}
+let rerun = false
+export async function sync() {
+  if (syncing.value) {
+    rerun = true
+    return
+  }
+  syncing.value = true
+  try {
+    await navigator.locks.request('kalendae-sync', async () => {
+      const fresh: State = await api('state')
+      const localState = await snap.get('active')
+      if (
+        localState &&
+        localState.user.id !== fresh.user.id &&
+        (await queue.count())
+      )
+        throw Error('Account changed. Sign into the original account.')
+      const jobs = await queue.where('owner').equals(fresh.user.id).toArray()
+      const done: number[] = []
+      let warning = ''
+      const blocked = new Set<string>()
+      for (const job of jobs) {
+        if (
+          !fresh.calendars.some(
+            (c) => c.id === job.op.calendarId && c.role !== 'viewer',
+          )
+        ) {
+          done.push(job.seq)
+          warning =
+            'Calendar access changed. Local edits could not be uploaded.'
+          continue
+        }
+        if (blocked.has(job.op.id)) continue
+        try {
+          await api('events', job.op)
+          done.push(job.seq)
+        } catch (err: any) {
+          if (err.status === 410) {
+            done.push(job.seq)
+            warning = 'Deleted event kept in Trash.'
+            continue
+          }
+          if (![409, 422, 400].includes(err.status)) throw err
+          warning = err.message
+          blocked.add(job.op.id)
+        }
+      }
+      const latest = done.length ? await api('state') : fresh
+      if (latest.user.id !== fresh.user.id) throw Error('Sign-in changed')
+      await local.transaction('rw', snap, queue, async () => {
+        await snap.put(latest, 'active')
+        await queue.bulkDelete(done)
+      })
+      problem.value = warning
+      await refresh()
+    })
+  } catch (err: any) {
+    if (err.status === 401) expired.value = true
+    problem.value = err.status ? err.message : 'Offline'
+  } finally {
+    syncing.value = false
+    if (rerun) {
+      rerun = false
+      void sync()
+    }
+  }
+}
+export async function start() {
+  await refresh()
+  if (state.value) void sync()
+  window.addEventListener('online', () => void sync())
+  setInterval(() => {
+    if (state.value && !document.hidden && !expired.value) void sync()
+  }, 60000)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
+}

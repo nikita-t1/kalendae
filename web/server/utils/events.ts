@@ -92,7 +92,7 @@ export async function mutate(q: DB, actor: string, b: any) {
   } else if (kind !== 'delete') {
     if (b.ics && kind === 'create') event = parseObject(b.ics)
     else {
-      const patch = fields.partial().parse(b.changes)
+      const patch = z.record(z.string(), z.unknown()).parse(b.changes)
       const data = fields.parse({ ...old?.data, ...patch })
       event = checked(() =>
         editEvent(old?.uid || resource + '@kalendae', data, old?.ics),
