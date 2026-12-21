@@ -16,3 +16,13 @@ dist/
 *.sqlite*
 *.bundle
 /web/server/zones.json
+/test-output/
+/desktop.png
+/phone.png
+*.dump
+*.backup
+*.aab
+*.apk
+*.ics
+!docs/handoff/fixtures/*.ics
+/compose.override.yaml
