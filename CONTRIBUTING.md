@@ -1,4 +1,4 @@
-# Contributing to Kalendae
+# Contributing to kalendae
 
 Start with the [architecture](docs/architecture.md), [known gaps](docs/status.md) and [product brief](docs/handoff/Kalendae-Spec-v2.md).
 

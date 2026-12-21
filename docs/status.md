@@ -1,4 +1,19 @@
-# Verification report for v0.1.0-alpha.1
+# kalendae · 0.1.0-alpha.2
+
+21 December 2026 · Use test data
+
+| Area | Verification |
+| --- | --- |
+| Nuxt and persistence | Type checking, two calendar tests, the production build and the HTTP integration suite passed. Rechecked authentication, history, sharing, privacy, DAV round trips, subscriptions and restart persistence against disposable PostgreSQL. |
+| Web interface | Chromium exercised desktop and phone layouts. The browser switched to German, retained defaults after a reload and navigated Back and Forward. Trash and Settings reopened while offline. A weekly event saved offline with two reminders arrived on the server in Europe/Berlin with its 45-minute duration. The editor displayed the saved selections on reopen. |
+| Android client | Flutter analysis and six local tests passed. A separate seventh test passed against the live local API. The new editor test simulated an Android device in Asia/Tokyo and a notification permission response. The settings route opened and closed. The Flutter render includes the new Lucide controls. Android platform builds and notification delivery remain unverified. |
+| Podman Compose | podman-compose 1.6.0 parsed both configurations. Automated assertions checked origin, password wiring, loopback-only publication, SWAG network selection and database isolation. |
+| Quadlet | The Podman 5.4.2 user generator produced service definitions for both network modes, including a health-gated PostgreSQL service, a persistent volume and dependencies. |
+| Open checks | No functioning container runtime, systemd user session, Android SDK platform or Thunderbird profile was available here. Test actual container startup, proxy discovery and on-device time zone handling before depending on them. |
+
+The settings and editor changes supersede the older Berlin default and raw repeat input. The original delivery record follows for context. The app launcher artwork remains unchanged until one of the [ten proposed designs](icon-options.png) is chosen.
+
+## Earlier verification report for v0.1.0-alpha.1
 
 21 December 2026 · Local development preview · Use disposable data
 
