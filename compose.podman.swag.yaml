@@ -1,0 +1,7 @@
+services:
+  kalendae:
+    expose: ["3000"]
+networks:
+  front:
+    external: true
+    name: ${SWAG_NETWORK:?Set SWAG_NETWORK}

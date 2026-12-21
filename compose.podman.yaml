@@ -1,0 +1,42 @@
+# Use with compose.podman.local.yaml or compose.podman.swag.yaml.
+services:
+  kalendae:
+    image: localhost/kalendae:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_URL: ${APP_URL:?Set APP_URL}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      PGHOST: postgres
+      PGUSER: kalendae
+      PGDATABASE: kalendae
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      TZ: ${TZ:-Europe/Berlin}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [front, private]
+    security_opt: ["no-new-privileges"]
+  postgres:
+    image: docker.io/library/postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kalendae
+      POSTGRES_DB: kalendae
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U kalendae -d kalendae"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    networks: [private]
+volumes:
+  pgdata: {}
+networks:
+  front: {}
+  private:
+    internal: true

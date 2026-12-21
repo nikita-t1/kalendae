@@ -1,0 +1,22 @@
+[Unit]
+Description=kalendae web, CalDAV and WebCal
+Requires=kalendae-db.service
+After=kalendae-db.service
+
+[Container]
+Image=localhost/kalendae:quadlet
+ContainerName=kalendae
+Network=kalendae-private.network
+Network=kalendae-front.network
+PublishPort=127.0.0.1:3000:3000
+Environment=PGHOST=postgres PGUSER=kalendae PGDATABASE=kalendae
+EnvironmentFile=./kalendae-app.env
+NoNewPrivileges=true
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

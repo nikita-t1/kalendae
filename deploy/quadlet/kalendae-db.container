@@ -1,0 +1,21 @@
+[Unit]
+Description=kalendae PostgreSQL
+
+[Container]
+Image=docker.io/library/postgres:17-bookworm
+ContainerName=kalendae-db
+Network=kalendae-private.network
+NetworkAlias=postgres
+Volume=kalendae-pg.volume:/var/lib/postgresql/data
+Environment=POSTGRES_DB=kalendae POSTGRES_USER=kalendae
+EnvironmentFile=./kalendae-db.env
+HealthCmd=pg_isready -h 127.0.0.1 -U kalendae -d kalendae
+HealthInterval=5s
+HealthTimeout=4s
+HealthRetries=20
+Notify=healthy
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=600
