@@ -228,3 +228,16 @@ await call(file, 'GET', undefined, dav, 401)
 console.log(
   'DAV create, incremental sync, multiget, delete and app password revocation passed',
 )
+
+const second = await api('login', { ...creds, mobile: true })
+const currentPassword = creds.password
+const newPassword = 'temporary-test-change'
+await api('password', { currentPassword, newPassword }, null, 401)
+await api('password', { currentPassword: 'wrong', newPassword }, token, 403)
+await api('password', { currentPassword, newPassword: 'short' }, token, 400)
+await api('password', { currentPassword, newPassword }, token)
+await api('state', null, second.token, 401)
+await api('login', creds, null, 401)
+await api('login', { name: creds.name, password: newPassword })
+await api('password', { currentPassword: newPassword, newPassword: currentPassword }, token)
+console.log('Password verification, rotation and other-session revocation passed')

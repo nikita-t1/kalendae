@@ -89,15 +89,30 @@ export async function clean() {
     )
   })
 }
+const accountPassword = z.string().min(12).max(256)
+function hashPassword(password: string) {
+  return hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 })
+}
+export async function changePassword(e: H3Event, user: { id: string; key: string }, b: any) {
+  limit(e)
+  const current = z.string().max(256).parse(b.currentPassword)
+  const next = accountPassword.parse(b.newPassword)
+  const row = await one(db, sql`select password from accounts where id=${user.id} and not disabled`)
+  if (!row || !(await verify(row.password, current))) fail(403, 'Incorrect current password')
+  const replacement = await hashPassword(next)
+  return write(async (q) => {
+    const changed = await one(q, sql`update accounts set password=${replacement}
+      where id=${user.id} and password=${row.password} and not disabled
+      and exists (select 1 from sessions where key=${user.key} and user_id=${user.id} and expires>now())
+      returning id`)
+    if (!changed) fail(409, 'Sign in again')
+    await q.execute(sql`delete from sessions where user_id=${user.id} and key<>${user.key} and kind in ('web','mobile')`)
+    return { ok: true }
+  })
+}
 export async function register(q: DB, b: any, admin = false) {
-  const name = loginName.parse(b.name),
-    password = z.string().min(12).max(256).parse(b.password)
-  const uid = uuid(),
-    pass = await hash(password, {
-      memoryCost: 19456,
-      timeCost: 2,
-      parallelism: 1,
-    })
+  const name = loginName.parse(b.name)
+  const uid = uuid(), pass = await hashPassword(accountPassword.parse(b.password))
   await q.execute(
     sql`insert into accounts(id,name,password,admin) values(${uid},${name},${pass},${admin})`,
   )
@@ -133,9 +148,14 @@ export async function issue(
   label: string,
 ) {
   const key = token()
-  await db.execute(
+  // A concurrent password reset must also invalidate an in-flight login.
+  await write(async (q) => {
+    if (user.password && !(await one(q, sql`select id from accounts where id=${user.id} and password=${user.password} and not disabled`)))
+      fail(401, 'Invalid login')
+    await q.execute(
     sql`insert into sessions values(${digest(key)},${user.id},${kind},${label},now()+${kind === 'web' ? '30 days' : '365 days'}::interval)`,
-  )
+    )
+  })
   if (kind === 'web')
     setCookie(e, 'kalendae', key, {
       httpOnly: true,

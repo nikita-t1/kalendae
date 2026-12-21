@@ -83,3 +83,9 @@ docker compose -p kalendae-rehearsal exec -T postgres pg_restore --exit-on-error
 Before restarting a restored instance review privileged accounts and invalidate old sessions and feed tokens. A restore may resurrect previously revoked access. Do not point existing clients at a rehearsal server. Check recurring events, private versus shared calendars and revision history. Re-enroll clients after preserving any unsent work. This version has no automatic restore-epoch detection.
 
 Before an upgrade take and test a backup. Pin your current checkout and container image. Check schema compatibility in an isolated copy. Avoid PostgreSQL major changes without a separate migration. Keep the old volume intact. Roll back by switching to the verified pre-upgrade data copy and matching application version. No automated downgrade procedure has been tested.
+
+## Recover a forgotten password in the Docker preview
+
+From the repository root, start the existing Docker preview with `bash start-local.sh --docker` on loopback. In a second terminal in the same folder, run `bash reset-local-password.sh`. Enter the account name and type the new password twice at the hidden prompts. This command requires Docker operator access and targets the running `kalendae-local` app container. It updates one enabled account and signs out its browser and Android sessions. It preserves calendar data, app passwords and subscription links. Review those grants separately if you suspect account compromise.
+
+Sign back in using the same account and origin on devices with pending changes. Keep local storage intact. Stop the preview before switching back to LAN mode.

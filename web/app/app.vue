@@ -298,6 +298,29 @@ async function run(fn: () => Promise<any>) {
     busy.value = false;
   }
 }
+const passwordMessage = ref('');
+function submitPassword(event: Event) {
+  const form = event.currentTarget as HTMLFormElement;
+  const fields = new FormData(form);
+  passwordMessage.value = '';
+  void run(async () => {
+    if (fields.get('newPassword') !== fields.get('confirmPassword'))
+      throw Error(t('Passwords do not match', 'Passwörter stimmen nicht überein'));
+    try {
+      await api('password', {
+        currentPassword: fields.get('currentPassword'),
+        newPassword: fields.get('newPassword'),
+      });
+    } catch (err: any) {
+      throw Error(err.status === 403
+        ? t('Incorrect current password', 'Das aktuelle Passwort ist falsch')
+        : t('Could not change password. Check your connection and sign-in.', 'Passwortänderung fehlgeschlagen. Verbindung und Anmeldung prüfen.'));
+    }
+    form.reset();
+    passwordMessage.value = t('Password changed', 'Passwort geändert');
+    await refreshAccess();
+  });
+}
 function edit(entry?: Entry) {
   const x = state.value?.events.find((e) => e.id === entry?.id);
   if (!x && !writable.value.length) return manage();
@@ -875,6 +898,21 @@ onMounted(async () => {
             }}
             · {{ prefs.alerts ? t('On', 'An') : t('Off', 'Aus') }}
           </button>
+          <h3>{{ t('Change password', 'Passwort ändern') }}</h3>
+          <form @submit.prevent="submitPassword" @input="passwordMessage = ''">
+            <label>{{ t('Current password', 'Aktuelles Passwort') }}
+              <input type="password" name="currentPassword" autocomplete="current-password" required maxlength="256" />
+            </label>
+            <label>{{ t('New password (12–256 characters)', 'Neues Passwort (12–256 Zeichen)') }}
+              <input type="password" name="newPassword" autocomplete="new-password" required minlength="12" maxlength="256" />
+            </label>
+            <label>{{ t('Confirm new password', 'Neues Passwort bestätigen') }}
+              <input type="password" name="confirmPassword" autocomplete="new-password" required maxlength="256" />
+            </label>
+            <small>{{ t('Other browsers and phones will be signed out. App passwords stay active.', 'Andere Browser und Geräte werden abgemeldet. App-Passwörter bleiben gültig.') }}</small>
+            <button :disabled="busy">{{ t('Change password', 'Passwort ändern') }}</button>
+            <output v-if="passwordMessage">{{ passwordMessage }}</output>
+          </form>
           <h3>Thunderbird · CalDAV</h3>
           <button
             @click="

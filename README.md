@@ -54,6 +54,12 @@ On Linux this uses the first default route's private IPv4 source address. To sel
 
 For a separately managed server, set `APP_URL` to the exact private HTTP origin and `ALLOW_LAN_HTTP=true` on the application service. These settings alone do not publish ports. For the Android emulator, `http://10.0.2.2:3000` usually reaches the host loopback preview.
 
+## Passwords
+
+On the web choose **Settings → Notifications & access → Change password**. On Android choose **Settings → Change password**. Enter the current password and confirm a new password of 12–256 characters. This requires a connection. Other web and mobile sessions are signed out. CalDAV app passwords and feed links stay active.
+
+Forgot your password? Follow [Docker preview recovery](docs/operations.md#recover-a-forgotten-password-in-the-docker-preview) to reset it without losing calendars.
+
 ## Other preferences
 
 Open **Settings** from the sidebar or the Android drawer. Appearance, language, week start, clock format, calendar, start hour, duration and default reminder selections stay on this device. On the web, weekday and clock choices are under Appearance & region. On Android they are under Calendar view. The web app also lets you choose a startup view, maximum visible entries per day cell, weekend shading, location visibility and display time zone. Android can hide event dots.

@@ -45,6 +45,7 @@ All entries below are relative to `/api/v1/`. The dispatcher is `web/server/rout
 | POST calendars, POST share | Create a calendar, update owner metadata, assign viewer/editor or remove a member |
 | POST users, POST dismiss | Admin account creation and acknowledgment of the caller's inbox entries through a revision |
 | POST subscribe, POST refresh, POST unsubscribe | Manage read-only holiday and external calendar sources |
+| POST password | Verify the current account password, replace it and revoke other browser and Android sessions |
 | POST passwords, POST feeds, GET access, POST revoke, POST logout | App password, per-calendar feed, membership and credential management |
 | GET export?id=… | Calendar UUID, viewer access or higher, active ICS resources returned as a named attachment |
 | POST weather | Authenticated location search or daily forecast, independent of event synchronization |

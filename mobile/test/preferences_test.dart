@@ -50,6 +50,18 @@ void main() {
     expect(find.text('Start week on Sunday'), findsOneWidget);
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Change password'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(3));
+    await tester.enterText(fields.at(0), 'old-test-password');
+    await tester.enterText(fields.at(1), 'new-test-password');
+    await tester.enterText(fields.at(2), 'mistyped');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Passwords do not match'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Info'));
     await tester.pumpAndSettle();
     expect(find.text('AGPL-3.0-or-later'), findsOneWidget);

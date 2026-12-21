@@ -2,6 +2,12 @@
 
 **21 December 2026 · Unreleased**. The last release tag is `v0.1.0-alpha.4`.
 
+## Account password changes and recovery
+
+Based on `eda9ea2` with the password changes. Web type check, unit tests and Docker production build passed. On a disposable loopback PostgreSQL 17 project, the HTTP suite passed including unauthenticated, wrong-password and short-password rejection, session revocation, old login rejection and new login success. The restart health probe needed a retry. The recovery script initially used incorrect module paths. After correcting the working directory to `/app/.output/server`, a test copy targeting only the disposable project reset a test account and the new login retrieved its existing event.
+
+Flutter analysis passed. After correcting the widget test to tap the submit button, ten host tests passed including mismatch handling. The optional live Flutter case was skipped. Debug APK build and signature verification passed. Browser interaction and physical phone tests remain open.
+
 ## Android debug build
 
 21 December 2026 on Fedora 44 x86-64. The Android source is unchanged between handoff `602012d` and launcher commit `30609ec`. Flutter 3.50.3 (Dart 3.14.3), Android Studio JDK 25.0.4.1, Gradle 9.5.0, Android build tools 36.0.0, NDK 28.2.13676358 and CMake 3.22.1.

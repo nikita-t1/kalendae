@@ -8,6 +8,7 @@ import {
   body,
   access,
   calendars,
+  changePassword,
   color,
   db,
   digest,
@@ -203,6 +204,8 @@ export default defineEventHandler(async (e) => {
         )
         return { ok: true }
       }
+      case 'POST password':
+        return await changePassword(e, u, b)
       case 'POST passwords':
         return issue(
           e,

@@ -126,7 +126,7 @@ class ReminderList extends StatelessWidget {
   }
 }
 
-enum Panel { appearance, calendar, events, weather, export, info }
+enum Panel { appearance, calendar, events, weather, export, password, info }
 
 class SettingsPage extends StatefulWidget {
   final CalendarStore store;
@@ -169,11 +169,67 @@ class _SettingsPage extends State<SettingsPage> {
     });
   }
 
+  final currentPassword = TextEditingController();
+  final newPassword = TextEditingController();
+  final confirmation = TextEditingController();
+  String passwordStatus = '';
+
+  Future<void> changePassword() async {
+    String t(String en, String de) => tr(context, en, de);
+    final next = newPassword.text;
+    if (currentPassword.text.isEmpty || next.length < 12 || next.length > 256) {
+      setState(
+        () => passwordStatus = t(
+          'Enter your current password and a new password of 12–256 characters.',
+          'Aktuelles Passwort und neues Passwort mit 12–256 Zeichen eingeben.',
+        ),
+      );
+      return;
+    }
+    if (next != confirmation.text) {
+      setState(
+        () => passwordStatus = t(
+          'Passwords do not match',
+          'Passwörter stimmen nicht überein',
+        ),
+      );
+      return;
+    }
+    setState(() {
+      saving = true;
+      passwordStatus = '';
+    });
+    try {
+      await widget.store.call('password', {
+        'currentPassword': currentPassword.text,
+        'newPassword': next,
+      });
+      if (!mounted) return;
+      currentPassword.clear();
+      newPassword.clear();
+      confirmation.clear();
+      passwordStatus = t('Password changed', 'Passwort geändert');
+    } catch (e) {
+      if (!mounted) return;
+      passwordStatus = e is RequestFailed && e.status == 403
+          ? t('Incorrect current password', 'Das aktuelle Passwort ist falsch')
+          : t(
+              'Could not change password. Check your connection and sign-in.',
+              'Passwortänderung fehlgeschlagen. Verbindung und Anmeldung prüfen.',
+            );
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   final city = TextEditingController();
   List<Json> places = [];
   bool searching = false, failed = false, empty = false, saving = false;
   @override
   void dispose() {
+    currentPassword.dispose();
+    newPassword.dispose();
+    confirmation.dispose();
     city.dispose();
     super.dispose();
   }
@@ -284,6 +340,10 @@ class _SettingsPage extends State<SettingsPage> {
       Panel.export: (
         LucideIcons.download,
         t('Export calendars', 'Kalender exportieren'),
+      ),
+      Panel.password: (
+        LucideIcons.lock,
+        t('Change password', 'Passwort ändern'),
       ),
       Panel.info: (LucideIcons.info, 'Info'),
     };
@@ -444,6 +504,42 @@ class _SettingsPage extends State<SettingsPage> {
                   trailing: const Icon(LucideIcons.download),
                   onTap: () => saveFile(c),
                 ),
+            ],
+            if (panel == Panel.password) ...[
+              for (final (controller, label) in [
+                (currentPassword, t('Current password', 'Aktuelles Passwort')),
+                (
+                  newPassword,
+                  t(
+                    'New password (12–256 characters)',
+                    'Neues Passwort (12–256 Zeichen)',
+                  ),
+                ),
+                (
+                  confirmation,
+                  t('Confirm new password', 'Neues Passwort bestätigen'),
+                ),
+              ])
+                TextField(
+                  controller: controller,
+                  enabled: !saving,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(labelText: label),
+                ),
+              const SizedBox(height: 16),
+              Text(
+                t(
+                  'Other browsers and phones will be signed out. App passwords stay active.',
+                  'Andere Browser und Geräte werden abgemeldet. App-Passwörter bleiben gültig.',
+                ),
+              ),
+              FilledButton(
+                onPressed: saving ? null : changePassword,
+                child: Text(t('Change password', 'Passwort ändern')),
+              ),
+              if (passwordStatus.isNotEmpty) Text(passwordStatus),
             ],
             if (panel == Panel.info) ...[
               Image.asset('assets/kalendae.png', height: 76),

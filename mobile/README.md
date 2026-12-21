@@ -34,6 +34,7 @@ Open the drawer for sync, search, Trash, calendar visibility, Settings and sign-
 | New events | Writable calendar, start hour, duration and multiple reminder defaults |
 | Weather | Search and choose a city, see the daily high and selected-day low, or turn the feature off |
 | Export calendars | Download one readable server calendar and choose a destination via Android's document picker |
+| Change password | Verify the current password and update the account online |
 | Info | Version, server, account, quick guide and licenses |
 
 Sync before exporting. A file contains the last server state and remains readable after revocation. Import and household administration are on the web. Weather sends a location search and rounded coordinates through the server to Open-Meteo. The [main guide](../README.md#calendar-display-and-export) covers provider terms and privacy.
