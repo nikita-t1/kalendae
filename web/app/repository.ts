@@ -103,16 +103,32 @@ export async function login(route: string, b: any) {
     throw Error('Sign in as the original user to sync pending edits.')
   expired.value = false
   await sync()
+  if (!state.value || expired.value) throw Error(problem.value || 'Sign in failed')
 }
 export async function logout() {
   if (pending.value || syncing.value)
     throw Error('Finish syncing before signing out.')
   await api('logout', {})
-  await snap.clear()
+  await local.transaction('rw', snap, async () => {
+    await snap.delete('active')
+    await snap.put(newId(), 'generation')
+  })
   state.value = undefined
   problem.value = ''
   location.reload()
 }
+// Plain HTTP LAN previews lack Web Locks and randomUUID. getRandomValues
+// remains available. Keep UUIDv4 identifiers compatible with both clients.
+export function newId(): string {
+  if (crypto.randomUUID) return crypto.randomUUID()
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6]! & 15) | 64
+  bytes[8] = (bytes[8]! & 63) | 128
+  return Array.from(bytes, (b, i) =>
+    ([4, 6, 8, 10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0'),
+  ).join('')
+}
+
 let rerun = false
 export async function sync() {
   if (syncing.value) {
@@ -121,7 +137,10 @@ export async function sync() {
   }
   syncing.value = true
   try {
-    await navigator.locks.request('kalendae-sync', async () => {
+    const reconcile = async () => {
+      // Without Web Locks, receipts deduplicate concurrent replays. Only
+      // commit if another tab hasn't advanced the snapshot in the meantime.
+      const generation = await snap.get('generation')
       const fresh: State = await api('state')
       const localState = await snap.get('active')
       if (
@@ -163,12 +182,16 @@ export async function sync() {
       const latest = done.length ? await api('state') : fresh
       if (latest.user.id !== fresh.user.id) throw Error('Sign-in changed')
       await local.transaction('rw', snap, queue, async () => {
+        if ((await snap.get('generation')) !== generation) return
+        await snap.put(newId(), 'generation')
         await snap.put(latest, 'active')
         await queue.bulkDelete(done)
       })
       problem.value = warning
       await refresh()
-    })
+    }
+    if (navigator.locks) await navigator.locks.request('kalendae-sync', reconcile)
+    else await reconcile()
   } catch (err: any) {
     if (err.status === 401) expired.value = true
     problem.value = err.status ? err.message : 'Offline'

@@ -134,3 +134,7 @@ See [operations](operations.md) for reproduction steps and [architecture](archit
 A separate local preview launcher was added after the alpha tag. On Linux x86-64 with Node 24, a fresh source copy installed dependencies, built Nuxt and started PostgreSQL on loopback. A Chromium run created an administrator and an event. After terminating both services, a second run signed in again and loaded the same event. Both shutdowns stopped PostgreSQL. The test deliberately supplied an invalid inherited DATABASE_URL to confirm that the launcher used its own database. The native preview pins the npm-distributed PostgreSQL 19.0.0-beta.20 package for local testing only.
 
 The additional standalone Compose file passed configuration validation with Docker Compose 2.39.4. No Docker daemon was available for a runtime test. Neither mode publishes to a homelab or registers a public URL.
+
+## LAN browser login after alpha.5 handoff
+
+Based on 2c99aba. Web type check and five unit tests passed. A disposable Docker production build on loopback passed the HTTP service tests and tests/lan-browser.mjs in Chromium. The latter disabled Web Locks and randomUUID to simulate LAN HTTP, verified sign-in and reload, then simulated a reset database with a stale snapshot. The localhost navigation redirect also passed. Actual Firefox LAN and simultaneous tab tests remain open.

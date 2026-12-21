@@ -38,6 +38,7 @@ import {
 } from 'lucide-vue-next';
 import {
   api,
+  newId,
   login,
   start,
   sync,
@@ -366,7 +367,7 @@ function save() {
   run(async () => {
     const x = original.value,
       d = draft.value,
-      uid = x?.id || crypto.randomUUID();
+      uid = x?.id || newId();
     const changes = fields.parse({
       ...d,
       zone: allDay.value ? '' : d.zone,
@@ -384,7 +385,7 @@ function save() {
       {
         id: uid,
         calendarId: d.calendarId,
-        opId: crypto.randomUUID(),
+        opId: newId(),
         kind: x ? 'update' : 'create',
         changes: patch,
       },
@@ -398,7 +399,7 @@ function change(row: Entry, kind: string, version?: string) {
       {
         id: row.id,
         calendarId: row.calendarId,
-        opId: crypto.randomUUID(),
+        opId: newId(),
         kind,
         version,
       },
@@ -437,8 +438,8 @@ function importEvents() {
   run(async () => {
     await enqueue(
       imported.value.map((item) => ({
-        opId: crypto.randomUUID(),
-        id: crypto.randomUUID(),
+        opId: newId(),
+        id: newId(),
         calendarId: calForm.id,
         kind: 'create',
         ics: item.ics,
@@ -562,6 +563,17 @@ async function alerts() {
       }
   }
 }
+// A reset server can reject the session from a previous IndexedDB snapshot.
+async function checkSetup() {
+  try {
+    setup.value = (await api('setup')).required;
+  } catch {
+    error.value = t('Server unavailable', 'Server nicht erreichbar');
+  }
+}
+watch(expired, (signedOut) => {
+  if (signedOut) void checkSetup();
+});
 onMounted(async () => {
   setInterval(
     () =>
@@ -572,12 +584,7 @@ onMounted(async () => {
   );
   window.addEventListener('keydown', keypress);
   await start();
-  if (!state.value)
-    try {
-      setup.value = (await api('setup')).required;
-    } catch {
-      error.value = 'Server unavailable';
-    }
+  if (!state.value) await checkSetup();
   ready.value = true;
 });
 </script>
@@ -590,6 +597,7 @@ onMounted(async () => {
         run(async () => {
           await login(setup ? 'setup' : 'login', credentials);
           credentials.password = '';
+          credentials.setupToken = '';
           setup = false;
         })
       "
@@ -602,6 +610,9 @@ onMounted(async () => {
             : t('Sign in', 'Anmelden')
         }}
       </h2>
+      <p v-if="setup && pending" role="alert">
+        {{ t('Unsent edits are saved here. Use another browser profile for setup.', 'Hier sind ungesendete Änderungen gespeichert. Für die Einrichtung ein anderes Browserprofil verwenden.') }}
+      </p>
       <label v-if="setup"
         >Setup token<input
           required
@@ -622,7 +633,7 @@ onMounted(async () => {
           :autocomplete="setup ? 'new-password' : 'current-password'"
       /></label>
       <p v-if="error" role="alert">{{ error }}</p>
-      <button class="primary" :disabled="busy">
+      <button class="primary" :disabled="busy || (setup && pending > 0)">
         {{
           setup
             ? t('Create account', 'Konto anlegen')
