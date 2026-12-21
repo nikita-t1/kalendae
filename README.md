@@ -7,25 +7,31 @@ Use a disposable calendar first. Read [verification and gaps](docs/status.md) be
 
 [Kurzanleitung auf Deutsch](docs/quickstart-de.md) · [Approved design](docs/handoff/Approved-UI.png) · [Flutter test render](docs/screenshots/flutter.png)
 
+[Start here for the local Codex handoff](docs/handoff/START-HERE.md) · [Current desktop view](docs/screenshots/desktop.png) · [Settings](docs/screenshots/prefs.png) · [Info](docs/screenshots/info.png)
+
 ## Working with Git
 
-The repository ZIP for this preview includes the hidden .git directory and the complete local history. Extract the whole archive into a fresh directory. Keep any earlier working folder, edits, credentials and database separate. Open a terminal in the extracted kalendae directory and check the repository.
+The alpha.5 development handoff is a full Git bundle. It includes the six development commits from `3561db9` through `883af82` and the final documentation commit on top of `5279211`. Its main branch includes history back to the initial import. The most recent release tag remains `v0.1.0-alpha.4`.
+
+Inside an existing checkout, confirm the project path, branch and working tree. Adjust the download path as needed. Fetching the bundle leaves your configured origin intact.
 
 ~~~bash
-git status
 git rev-parse --show-toplevel
-git log -3 --oneline
+git status -sb
+git remote
+bundle="$HOME/Downloads/kalendae-alpha5-handoff.bundle"
+git bundle verify "$bundle"
+git fetch --no-tags "$bundle" refs/heads/main
+git log --oneline HEAD..FETCH_HEAD
 ~~~
 
-A clean working tree produces no file lines with git status --short. The ordinary git status command reports the branch and clean state. This delivery has no configured remote. The earlier alpha.4 bundle is a historical snapshot. To inspect that version, clone it into a separate directory.
+After reviewing the incoming commits, run `git merge --ff-only FETCH_HEAD` on your intended clean main branch. If you have local changes or independent commits, preserve them and review the [integration notes](docs/handoff/START-HERE.md#bring-the-history-into-an-existing-checkout). Run `git log -8 --oneline` and `(cd docs/handoff && sha256sum -c SHA256SUMS)` after import. A separate push is needed to update any remote.
 
-~~~bash
-git clone kalendae-0.1.0-alpha.4.bundle kalendae
-~~~
+To inspect the bundle independently, use `git clone -b main "$bundle" kalendae-review` from a folder where that directory does not already exist. That new clone points at the bundle. Keep the original checkout for normal development.
 
 ## Calendar display and export
 
-On the web and Android, open **Settings** and choose a section.
+On the web, open **Settings** in the sidebar. Choose a section from the second column or the selector on smaller screens. On Android, open **Settings** in the drawer and tap a category. Use Back to return to the menu.
 
 - **Calendar view** lets you show ISO week numbers. The number refers to the week containing the row’s Thursday, including when Sunday appears first.
 - **Weather** lets you search for a place and choose a result. The grid shows a symbol and high in °C for up to 16 days. Select a day for its low. Dates follow the selected city's time zone. Choose **Turn off** to clear the place. Each client remembers its own choice.
@@ -42,7 +48,7 @@ If configuring a server with a private HTTP origin, set `APP_URL=http://192.168.
 
 ## Other preferences
 
-Open **Settings** from the sidebar or the Android drawer. Appearance, language, week start, clock format, calendar, start hour, duration and default reminder selections stay on this device. The web app also lets you choose a startup view, maximum visible entries per day cell, weekend shading, location visibility and display time zone. Android can hide event dots.
+Open **Settings** from the sidebar or the Android drawer. Appearance, language, week start, clock format, calendar, start hour, duration and default reminder selections stay on this device. On the web, weekday and clock choices are under Appearance & region. On Android they are under Calendar view. The web app also lets you choose a startup view, maximum visible entries per day cell, weekend shading, location visibility and display time zone. Android can hide event dots.
 
 Calendar, Agenda, Trash and Settings always use the English paths `/calendar`, `/agenda`, `/trash` and `/settings`. Changing the interface language leaves the address and browser history unchanged. Replace old German bookmarks with these paths. Bookmark any view after the initial sign-in. New timed events use the device time zone. An existing event keeps its original zone when edited.
 
@@ -54,7 +60,7 @@ For a local Podman Compose preview run `bash start-podman.sh`. For persistent ro
 
 ## Try it on your computer
 
-Use a Bash shell with Docker Compose v2, or a regular user account on Linux x86-64 with glibc, Node.js 24 and npm. In the extracted project directory, run the launcher.
+Use a Bash shell with Docker Compose v2, or a regular user account on Linux x86-64 with glibc, Node.js 24 and npm. From the repository root, run the launcher.
 
 ~~~bash
 bash start-local.sh
@@ -69,7 +75,7 @@ This starts the compiled Nuxt server and PostgreSQL on your computer. No SWAG, d
 
 The hidden `.kalendae-local` directory contains local secrets. Keep it private and retain it between runs. Native mode also keeps the PostgreSQL data there and uses loopback port 38341. Docker mode uses its own Compose project named `kalendae-local` and stores its database in the project's `database` volume. Use a single local instance per computer. Avoid switching installations in a browser profile that has unsent offline edits.
 
-Native mode reuses the built server after the first launch. For an update, stop the old server, back up your data and extract into a clean folder. Keep the existing .kalendae-local directory with its hidden files if continuing the same test installation. Rebuild changed web source with `(cd web && npm run build)` while the server is stopped. For live editing with your own development database see the Development section.
+Native mode reuses the built server after the first launch. Before an update, stop the server, back up the data and keep the existing `.kalendae-local` directory private. After importing changes in place, run `(cd web && npm ci --ignore-scripts && npm run build)` and restart the same launcher. A Git update alone does not refresh the server or install a new APK. For live editing with your own development database see the Development section.
 
 ## Homelab deployment with Docker Compose
 
@@ -101,12 +107,12 @@ The server initializes tables under a transaction lock. For an existing PostgreS
 ## Everyday use
 
 - Use the plus beside My calendars to create another calendar or expand Public holidays & subscriptions. For Berlin use DE and BE. The holiday generator loads last year through two years ahead. WebCal sources refresh approximately every six hours. External feeds require public IPv4 HTTPS on port 443 without redirection. The server keeps the last successful import on failure.
-- Use Settings at bottom left for theme, language, zone, app passwords, session revocation and admin account creation. Select the controls by a calendar to share it with an existing user, change its color, import/export ICS or create a private read-only link. Treat the link like a password. A VPN-only URL requires that subscribers can reach it.
+- In web Settings, choose Appearance & region for language and display zone, Notifications & access for sessions, or Household for admin account creation. Select the controls by a calendar to share it with an existing user, change its color, import/export ICS or create a private read-only link. Treat the link like a password. A VPN-only URL requires that subscribers can reach it.
 - Select a day, press N to create an event, or use Ctrl/Cmd+K to search the next twelve months starting at the selected day. Swipe the phone's top panel for months and the agenda for days. The divider switches week and month. New events use the first writable calendar unless another is selected. End dates for all-day events are exclusive.
 - Choose a repeat interval from the dropdown and check one or more reminders. The custom repeat option accepts iCalendar rules such as FREQ=WEEKLY;INTERVAL=2 or FREQ=MONTHLY;BYDAY=-1FR. Editing a repeating event currently changes the series. Use Trash to recover a deletion for 30 days. A late write to a deleted event does not resurrect it.
 - After an initial online visit, use a browser supporting service workers, IndexedDB and Web Locks. A pending cloud marks unsent changes. Let it clear before removing app data. The local queue only survives while the browser keeps site storage. Browser reminders require permission and the app to remain open.
-- In Thunderbird create a network calendar, enter your username, the base origin and the app password shown once in Settings. Test automatic discovery first. A diagnostic path is /dav/. Report client version and sanitized request paths if discovery fails. This preview supports event resources only. Create calendars through the web app.
-- For the native Android build follow [mobile instructions](mobile/README.md). Sign in with the HTTPS origin and local account password. Settings and calendar administration are most complete on the web.
+- In Thunderbird create a network calendar, enter your username, the base origin and the app password shown once under Settings → Notifications & access. Test automatic discovery first. A diagnostic path is /dav/. Report client version and sanitized request paths if discovery fails. This preview supports event resources only. Create calendars through the web app.
+- For the native Android build follow [mobile instructions](mobile/README.md). Use the HTTPS origin and local account password for normal sign-in. See [local Android testing](#local-android-testing) for the private HTTP exception. Settings and calendar administration are most complete on the web.
 
 ## Development
 

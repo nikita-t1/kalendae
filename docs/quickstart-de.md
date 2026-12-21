@@ -1,13 +1,29 @@
-# kalendae ausprobieren
+# kalendae ausprobieren · 0.1.0-alpha.5-dev
 
-Diese Vorabversion ist für Testdaten gedacht. Die Android-App wurde noch nicht auf einem Gerät installiert. Auch der gemeinsame Betrieb mit Docker, SWAG und Thunderbird steht als Praxistest aus.
+Diese Vorabversion ist für Testdaten gedacht. Der APK-Bau und der Test auf einem Android-Gerät stehen noch aus. Auch der gemeinsame Betrieb mit Docker, SWAG und Thunderbird steht als Praxistest aus.
 
 ## Erster Start
 
 1. Richte eine eigene HTTPS-Adresse für kalendae ein. Die [Installationsanleitung](../README.md) beschreibt Docker Compose, das vorhandene SWAG-Netzwerk und die benötigten Umgebungsvariablen.
 2. Öffne die Adresse im Browser. Lege mit dem einmaligen Einrichtungsschlüssel ein lokales Konto an. Das Passwort muss mindestens zwölf Zeichen lang sein.
 3. Entferne den Einrichtungsschlüssel aus der Konfiguration und erstelle den Anwendungscontainer neu. Dein Konto liegt in PostgreSQL.
-4. Öffne die Einstellungen unten links oder über das Menü auf dem Smartphone. Wähle die Sprache und die Zeitzone. Lege bei Bedarf ein zweites Konto an. Jeder Kalender ist zunächst privat.
+4. Öffne die Einstellungen unten links oder über das Menü auf dem Smartphone. Wähle die Sprache. Im Browser findest du die Anzeigezeitzone unter **Darstellung und Region**. Als Administrator kannst du unter **Haushalt** ein zweites Konto anlegen. Jeder Kalender ist zunächst privat.
+
+## Kalenderansicht und Einstellungen
+
+Im Browser steht die zweite Navigation links neben dem gewählten Bereich. Auf schmalen Bildschirmen nutzt du die Auswahlliste. Unter Android öffnet jeder Eintrag eine eigene Seite. Die Einstellungen gelten auf dem jeweiligen Gerät.
+
+- **Kalenderansicht** zeigt auf Wunsch die Kalenderwoche als KW an. Maßgeblich ist der Donnerstag der Zeile. Das gilt auch bei Wochenbeginn am Sonntag.
+- **Neue Termine** legt Kalender, Beginn, Dauer und Erinnerungen fest. Die Anzeigezeitzone im Browser ändert die Gerätezeitzone für neue Termine nicht.
+- **Wetter** ist zunächst ausgeschaltet. Suche nach Ort oder Postleitzahl und wähle einen Treffer aus. Der Server sendet Suchbegriff und Sprache sowie für die Vorhersage gerundete Ortskoordinaten an Open-Meteo. Im Kalender erscheinen für bis zu 16 Tage Symbol und Höchstwert, in der Tagesansicht auch der Tiefstwert in °C. Mit **Ausschalten** entfernst du den Ort.
+- **Kalender exportieren** speichert einen Kalender als ICS-Datei. Warte zuerst auf den Abgleich. Der Export enthält den Serverstand ohne Papierkorb. Android fragt nach dem Speicherort. Bereits gespeicherte Dateien bleiben nach dem Entzug einer Freigabe lesbar.
+- **Info** zeigt Version, Server, Lizenz und Kurzanleitung. [Beispiel für die Einstellungen](screenshots/prefs.png)
+
+## Android im lokalen Testnetz
+
+Verwende im Alltag HTTPS. Für einen isolierten Test mit Wegwerfdaten kannst du bei der Anmeldung **Lokales HTTP zum Testen erlauben** aktivieren und eine private IPv4-Adresse mit Port wie `http://192.168.1.50:3000` eingeben. Passwort, Sitzungstoken und Kalender sind bei HTTP unverschlüsselt.
+
+Ist die Serveradresse selbst eine private HTTP-Adresse, setze im Anwendungsdienst `APP_URL` auf diese Adresse und `ALLOW_LAN_HTTP=true`. Der Dienst muss vom Telefon aus erreichbar sein. Die lokalen Startskripte lauschen nur auf dem jeweiligen Rechner. Auf dem Telefon zeigt `127.0.0.1` auf das Telefon selbst. [Hinweise zum Testbetrieb](../README.md#local-android-testing)
 
 ## Termine und Freigaben
 
@@ -15,6 +31,6 @@ Diese Vorabversion ist für Testdaten gedacht. Die Android-App wurde noch nicht 
 - Lege einen Testtermin über das Plus an. Die App verwendet automatisch die Zeitzone deines Geräts. Wähle eine Wiederholung aus der Liste und markiere die gewünschten Erinnerungen. Änderungen an einer Terminserie gelten momentan für die gesamte Serie. Gelöschte Termine kannst du 30 Tage lang aus dem Papierkorb zurückholen.
 - Öffne die Kalenderoptionen im Browser, um einen Kalender zu teilen. Die andere Person kann je nach Freigabe lesen oder bearbeiten. Für Berliner Feiertage wähle DE als Land und BE als Region.
 - Nach dem ersten erfolgreichen Abgleich kannst du offline arbeiten. Ein Wolkensymbol kennzeichnet noch ausstehende Änderungen. Warte vor dem Löschen von App-Daten auf den Abgleich. Erinnerungen im Browser brauchen ein geöffnetes Fenster und die entsprechende Berechtigung.
-- Erstelle für Thunderbird in den Einstellungen ein eigenes App-Passwort. Wähle dort einen Kalender im Netzwerk und verwende die HTTPS-Adresse, den Benutzernamen und das App-Passwort. Ein WebCal-Link erlaubt nur das Lesen. Behandle ihn wie ein Passwort.
+- Erstelle für Thunderbird im Browser unter **Einstellungen → Hinweise und Zugriff** ein eigenes App-Passwort. Wähle dort einen Kalender im Netzwerk und verwende die HTTPS-Adresse, den Benutzernamen und das App-Passwort. Ein WebCal-Link erlaubt nur das Lesen. Behandle ihn wie ein Passwort.
 
 Die [Testübersicht](status.md) nennt die noch offenen Punkte. Bewahre deinen bisherigen Kalender und seine Sicherung auf.

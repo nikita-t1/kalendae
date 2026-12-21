@@ -1,6 +1,28 @@
 # Kalendae • Implementation specification v2.0
 
-**21 December 2026 · Engineering handoff · Product implementation has not started**
+**21 December 2026 · Product targets and implementation notes for 0.1.0-alpha.5-dev**
+
+Read [the local agent handoff](START-HERE.md) before using this specification. This document preserves the intended v1 requirements, including work still open. The [architecture](../architecture.md) describes the running code. [Status](../status.md) and [verification](Verification.md) separate evidence from acceptance criteria.
+
+## Implementation decisions since the original brief
+
+| Area | In the current tree | Still to prove or build |
+|---|---|---|
+| Server | Nuxt 4, Nitro, Node 24, PostgreSQL, Drizzle SQL, one origin, one readiness route | Exercise the target PostgreSQL 17 deployment with SWAG, migrations and restore |
+| Browser | Client-rendered Vue, CSS, Dexie, Web Locks, service worker, English routes in both locales | Broader offline, keyboard, accessibility and installed-PWA tests |
+| Android | Flutter, Drift/SQLite, secure storage, Kotlin timezone and document APIs, inexact notifications | Compile, install, verify on hardware and check background behavior |
+| Sync | Full authorized REST state and replayable event operations, separate incremental DAV tokens | Paged REST sync, restore detection and better rejected-change recovery |
+| Editing | Whole-series edits, imported exceptions, Trash and web history | Single and future scope, moving calendars, full recurrence parity |
+| Settings | On-device defaults, optional ISO weeks, weather, exports and Info | Cross-device preferences, complete translation and release source links |
+| Exchange | VEVENT DAV subset, per-calendar links, imports, authenticated downloads and read-only sources | Thunderbird through SWAG, full import review and richer feed scopes |
+
+### Additional alpha.5 requirements
+
+- Show optional ISO weeks on month and collapsed week grids, including when Sunday starts a row. The Thursday determines the ISO week. The week gutter must leave events and day selection usable.
+- Support an explicit Android test login on a private IPv4 address with a port. Use trusted HTTPS for ordinary operation. See [network boundaries](../../SECURITY.md).
+- Keep web controls compact and group settings by category. Follow the [current screens](START-HERE.md#visual-references-and-language) for density and typography. Preserve the 1B artwork with fixed outlined 21, lowercase wordmark, stable English paths and the light rail.
+- Provide Info with identity, version, license and help. Export each authorized calendar from the server with its original iCalendar data, excluding Trash. Android uses a document picker.
+- Weather is opt-in. Show location-local daily highs in the calendar and high/low in the day panel. Handle unavailable data without disabling the calendar. No mandatory external service for ordinary calendar operations.
 
 ## Release outcome
 
@@ -22,18 +44,19 @@ These requirements supersede earlier drafts. Implementation defaults may be refi
 
 One person runs Kalendae on an AMD64 home server behind SWAG and normally uses WireGuard. A partner can join with an independent login. Either can work for days offline. A person should be able to create a recurring event on a train, reboot the phone, get the reminder, reconnect and edit that same series in Thunderbird. No mandatory second calendar server, cloud account, Google Play Services, trackers or remote fonts.
 
-Inspect the repository, its instructions, existing changes and available SDKs. Preserve unrelated work. If empty, initialize the following structure. Pin compatible stable toolchains and lockfiles. Work through all milestones, keeping the tree runnable after each. Do not stop at scaffolding, a mock UI or a plan. Track evidence in docs/status.md with commit or build identifier, environment, commands, results, unresolved risks and next step. If one toolchain is unavailable, continue the independent work, provide repeatable CI checks and mark unexecuted tests clearly. Never fabricate successful client tests. Do not deploy to a real domain, publish images or release signing keys during development.
+Maintain the existing layout. Preserve unrelated work, run real tests and record evidence in [status](../status.md). Use disposable data. Keep signing, publishing and live deployment separate from development.
 
-| Path | Responsibility |
+| Path | Current responsibility |
 |---|---|
-| web/app | Nuxt, Vue 3, TypeScript, Tailwind, Pinia, accessible components and offline UI |
-| web/server | Nitro on Node, auth, REST, DAV, feeds, background jobs and Drizzle migrations |
-| web/shared | Pure typed validators, calendar calculations and sync models shared with the browser |
-| mobile | Flutter and Dart for Android, Drift with SQLite, Kotlin only for Android system integration where needed |
-| contracts | Versioned OpenAPI, generated client scripts, shared JSON and ICS fixtures |
-| design | Palette, spacing, icon licenses, screen references and localized copy conventions |
-| deploy | SWAG example, Compose instructions, backup and restore checks |
-| tests | Cross-client tests, real PostgreSQL, DAV transcripts with secrets removed, browser journeys |
+| web/app | Vue components, CSS, notifications, settings, forecast and offline UI |
+| web/server | Nitro routes, auth, DAV, publications, periodic jobs and schema initialization |
+| web/shared | Shared event schema, ICS editing and recurrence |
+| mobile | Flutter Android app, local storage and Kotlin system integrations |
+| docs/handoff | Design reference, working brief, fixtures and acceptance criteria |
+| deploy | SWAG example, native test dependencies and Quadlet templates |
+| tests | HTTP interoperability, Playwright, icons and Podman configuration checks |
+
+OpenAPI generation, additional indexes and versioned migrations remain future engineering work. The original framework suggestions do not require replacing the current Vue, CSS or state management code.
 
 Root deliverables include Dockerfile, compose.yaml, .env.example, README, LICENSE, CONTRIBUTING, SECURITY, changelog and CI. Use AGPL-3.0-or-later as project default, include the license text, link users to the corresponding build source in About and audit dependency and asset licenses. Target F-Droid buildability. Never imply store acceptance. Keep application ID and production signing configuration stable and documented before public release.
 
@@ -44,11 +67,11 @@ One configurable HTTPS origin, for example https://kalendae.soymilk.lol. Users e
 | Public path | Expected behavior |
 |---|---|
 | / | Responsive installable application, including deep links |
-| /api/v1/ | JSON authentication, calendars, events, preferences and sync |
+| /api/v1/ | JSON accounts, calendars, events, state, access, sources and weather. Export returns iCalendar. Preferences stay on the device. |
 | /.well-known/caldav | Standards-compatible same-origin discovery redirect to /dav/ |
 | /dav/ | Authenticated principal, calendar collections and iCalendar objects |
 | /ical/{opaque-token}.ics | Revocable read-only subscription over HTTPS, also offer a webcal link |
-| /health/live and /health/ready | Minimal liveness and readiness, no configuration leaks |
+| /health | Current database readiness query. Separate liveness and readiness routes remain a target. |
 
 Use two Compose services. Build web assets and the Nitro Node entry point in a multi-stage build. Run non-root. Attach only the application to the existing external SWAG network and a private database network. PostgreSQL has a persistent volume and no host port. Keep application egress for authorized external subscriptions. Use health checks, bounded DB reconnects, a migration lock, schema readiness, graceful shutdown and restart policies. Offer an optional localhost-only development port. Pin the database major and document its correct volume path. Allow externally managed PostgreSQL.
 
@@ -64,11 +87,11 @@ Provide tested install, upgrade, backup and restore procedures including pg_dump
 
 Use #3F51B5 for primary controls and the Android month panel. Use #FF9800 for the mobile add action and restrained desktop accents. Share semantic names between CSS variables and Flutter ColorScheme. Do not sample compressed artwork to derive brand values. Use white text on indigo and dark ink on orange. Keep labels and accessible names alongside category colors. Use high-contrast variants for tiny icons and focus indicators. Target WCAG AA text contrast and 48 dp phone tap areas.
 
-Offer System, Light, Dark and AMOLED modes. System follows device appearance. Preserve hierarchy and brand in every mode. Use near-black surfaces for Dark and true black main surfaces for AMOLED. Avoid bright pastel panels in dark mode by adapting their backgrounds and foregrounds together. Calendar visibility and calendar colors remain independent of appearance. Keep the two brand colors fixed. Save settings per account with a local device override.
+Offer System, Light, Dark and AMOLED modes. System follows device appearance. Preserve hierarchy and brand in every mode. Use near-black surfaces for Dark and true black main surfaces for AMOLED. Avoid bright pastel panels in dark mode by adapting their backgrounds and foregrounds together. Calendar visibility and calendar colors remain independent of appearance. Keep the two brand colors fixed. Current preferences live on the device. Account-level sync with a device override remains a future goal.
 
 ### Desktop web
 
-At 1440 × 900 start with a 240–260 px collapsible rail, flexible month and 300–340 px agenda. Adjust widths for localization. Use a cool near-white canvas, pale lavender rail, white active navigation, fine separators and restrained shadows. Match the serif Kalendae wordmark and month heading with legible sans-serif controls. Use original locally bundled assets. Set New event in indigo with white text, desktop date selection in indigo, and the calendar logo accent in orange. Use a static calendar mark or the actual current date. The sidebar stays light in light mode.
+At 1440 × 900 the compact layout gives roughly 223 px to the collapsible rail and 317 px to the agenda, leaving the center flexible. Adjust widths for localization. Use a cool near-white canvas, pale lavender rail, white active navigation, fine separators and restrained shadows. Use lowercase kalendae and compact sans-serif headings with Lucide controls. Use original locally bundled assets. Set New event in indigo with white text, desktop date selection in indigo, and restrained orange accents. Use the fixed 1B mark. The sidebar stays light in light mode.
 
 - Rail order is brand, indigo New event with N hint, Calendar, Agenda, Trash, My calendars with add, colored visibility toggles, sync status, collapse and profile/settings. Visibility is per-user. Toggling never deletes a calendar.
 - Header has month arrows, Today, event search with Ctrl/Cmd+K and View. Use real controls with focus and hover. Disable bare-letter shortcuts in inputs. Escape dismisses overlays and returns focus.
@@ -91,7 +114,7 @@ Use a development-only fixture for Monday 21 December 2026 with Work • Team ca
 
 | Screen | Behavior |
 |---|---|
-| Setup and sign-in | Bootstrap only when permitted. Mobile accepts an HTTPS base URL and verifies its identity before submitting credentials. Web defaults to the current origin. Explain server, authentication and offline errors separately. |
+| Setup and sign-in | Bootstrap only when permitted. Mobile uses trusted HTTPS by default and offers explicit private IPv4 HTTP for tests. Web defaults to the current origin. Explain server, authentication and offline errors separately. |
 | Event detail and editor | Desktop dialog or side sheet, phone full-screen editor. Save, Cancel and Delete remain reachable. Confirm discard of a changed draft. Select a recurrence scope before applying edits. Read-only events clearly explain their source. |
 | Calendar management | Create, rename, color, choose default, toggle visibility and manage roles. Show sharing and feed grants separately. Require confirmation for destructive calendar changes. |
 | Search and agenda | Search local data promptly. Open results at their occurrence date. Retain the query on return. Include loading, empty, unavailable and pending states. |
@@ -106,6 +129,8 @@ Use a development-only fixture for Monday 21 December 2026 with Work • Team ca
 - On membership removal invalidate access immediately on the server. Tell offline devices to purge revoked data upon next contact. Cancel alarms, cached search results and queued notifications. Do not claim remote erasure while disconnected. Do not leak calendar names in error text.
 
 ## 5. Calendar model and editing
+
+The table below describes the target model. The current schema stores resources with parsed data and ICS, journal rows, history, receipts, shares, sources, feed digests and inbox entries. Occurrences are expanded on demand. Reminder offsets travel with event data. There is no separate per-user alarm store or guaranteed delivery queue.
 
 Use the same domain service for every write, including Thunderbird. Design migrations before building views. Use UUIDs suitable for offline creation, explicit foreign keys, transactional uniqueness, UTC audit timestamps and indexes based on measured queries.
 
@@ -137,7 +162,7 @@ Soft-delete immediately. Hide from active REST lists, feeds and DAV and publish 
 
 ## 6. REST and offline synchronization
 
-Publish OpenAPI with concrete schemas, errors, authentication and examples. Generate and check the Dart client in CI. Keep stable versioned APIs. Below is a suggested minimum route map relative to /api/v1.
+Current clients use handwritten adapters. See the [implemented route map](../architecture.md#rest-endpoints) for calls supported today. The following table is a future contract outline relative to /api/v1. Publish OpenAPI with schemas and error examples before generating clients.
 
 | Group | Operations |
 |---|---|
@@ -150,14 +175,14 @@ Publish OpenAPI with concrete schemas, errors, authentication and examples. Gene
 | imports, exports, subscriptions, holidays, feeds | Preview, apply, refresh, select region, issue and revoke |
 | notifications | Preferences, device subscriptions, read state |
 
-Example queued operation for an existing event, with illustrative identifiers.
+Current POST /api/v1/events update shape with illustrative identifiers. Reuse opId only when retrying the same operation. The numbered list below retains the longer-term sync goals.
 
 ~~~json
 {
   "opId": "a9b1825d-76a8-4991-a5b1-d54e4b7c4611",
-  "entityId": "ca7e0374-f083-43fc-9038-cabfdc39a403",
-  "baseRevision": 17,
-  "kind": "event.update",
+  "id": "ca7e0374-f083-43fc-9038-cabfdc39a403",
+  "calendarId": "59d8f8c7-1558-4645-9ab8-7f6da110702e",
+  "kind": "update",
   "changes": { "title": "Climbing at 7" }
 }
 ~~~
@@ -190,6 +215,8 @@ Schedule multiple Android reminders locally from stored events, including offlin
 Provide opt-in browser notifications with permission requested from a user action, capability detection, deduplication and in-app fallback. For background delivery offer optional standards-based Web Push with service worker and protected subscriptions. Explain browser push service dependencies and that closed/offline delivery cannot be guaranteed. Never require external push to operate the calendar. Show shared-calendar changes to other authorized members via a durable inbox and best-effort notifications after sync. Suppress self-notifications, avoid sensitive lock-screen details by default and deduplicate retries.
 
 ## 9. Milestones and release evidence
+
+These are release criteria. Several milestones have partial evidence. Consult the [acceptance matrix](Verification.md) before marking any milestone complete.
 
 | Order | Working result | Required evidence |
 |---|---|---|

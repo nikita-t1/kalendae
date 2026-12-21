@@ -30,4 +30,37 @@ The relevant code is under web/server/routes, web/server/middleware and web/serv
 - web/shared/calendar.ts handles ICS and calendar calculations for the browser and server using ical.js and Luxon. The build prepares zone definitions with web/zones.mjs. Flutter has separate date logic in mobile/lib/dates.dart. Test both against the same recurrence examples.
 - web/app/repository.ts and mobile/lib/store.dart own local synchronization. web/public/sw.js caches the browser shell. Recheck shell cache versioning on every asset release. The service worker does not cache authenticated HTTP responses.
 - Flutter uses the local calendar and an inexact Android notification schedule. The Android application ID is lol.soymilk.kalendae. Production signing is deliberately unconfigured. Web administration remains the broader interface.
-- The approved design and fixtures are preserved in docs/handoff. Their pre-development statements describe the starting point. See [current status](status.md) for release evidence and gaps.
+- The [handoff](handoff/START-HERE.md) records the approved design, fixtures, later decisions and working screenshots. See [current status](status.md) for release evidence and gaps.
+
+## REST endpoints
+
+All entries below are relative to `/api/v1/`. The dispatcher is `web/server/routes/api/v1/[...path].ts`. Browser POSTs use JSON and the configured origin. Android sends the client header and, after login, a bearer token. The Android header alone does not grant account access. DAV uses separate app passwords. The server validates the configured origin at startup. See [security](../SECURITY.md) for private HTTP testing.
+
+| Method and path | Behavior |
+|---|---|
+| GET setup, POST setup, POST login | Check setup state, create the first admin once, establish a browser or mobile session |
+| GET state | Repeatable-read snapshot of the account, visible calendars, retained events including Trash and up to 50 inbox changes |
+| GET events, POST events | Active resources and create, update, delete or restore mutations |
+| GET history?id=… | Prior resource versions for editors and owners |
+| POST calendars, POST share | Create a calendar, update owner metadata, assign viewer/editor or remove a member |
+| POST users, POST dismiss | Admin account creation and acknowledgment of the caller's inbox entries through a revision |
+| POST subscribe, POST refresh, POST unsubscribe | Manage read-only holiday and external calendar sources |
+| POST passwords, POST feeds, GET access, POST revoke, POST logout | App password, per-calendar feed, membership and credential management |
+| GET export?id=… | Calendar UUID, viewer access or higher, active ICS resources returned as a named attachment |
+| POST weather | Authenticated location search or daily forecast, independent of event synchronization |
+
+Use the [HTTP test](../tests/service.mjs) for example requests. The browser imports ICS by splitting resources, filtering existing UIDs in the chosen calendar and queuing creates with ICS bodies. A subscription, an export and an import have separate lifecycles.
+
+## Event and client invariants
+
+- Each resource has a stable UUID, calendar, href, UID, revision, full ICS and parsed JSON. Href and UID are unique within a calendar. The server journal supplies revisions. DAV ETags combine ID and revision. The user-specific DAV hierarchy is under `/dav/principals/` and `/dav/calendars/`. Collection sync reports changed resources and deletions using revision tokens. Query expansion is for VEVENT.
+- The receipt key is the actor and operation ID. A matching replay returns the current resource even after a later edit. Never generate a fresh operation ID for a retry. The event writer preserves the previous active ICS in history and writes inbox rows for other participants. Cleanup runs at startup and hourly. After 30 days it drops old inbox/history entries and blanks expired deleted content while retaining identifiers.
+- Web uses a Dexie snapshot and owner-scoped queue with Web Locks across tabs, an online listener and visible-page sync every minute. Flutter uses one snapshot and ordered jobs, a resume hook and two-minute app timer. The web can hold subsequent changes for a resource after a conflict. Flutter can stop replay on a validation error. Both may remove unsuccessful jobs for deleted or inaccessible resources with warnings. See [status](status.md) before altering recovery.
+- Preferences are device-local. Browser preferences use a user-specific localStorage key. Android stores them in secure storage. Device timezone and display timezone are distinct. Dates without times use exclusive ends. Changing language keeps the four English navigation paths and history stable.
+- Browser export uses the response's UTF-8 filename with an ASCII fallback. Flutter validates the MIME type and passes bytes through the `kalendae/device` method channel to Kotlin. Android chooses the destination with `ACTION_CREATE_DOCUMENT`. Cancellation and write errors are separate outcomes.
+
+## Forecast data flow
+
+Weather stays off until a place is selected. `web/app/weather.ts` and `mobile/lib/preferences.dart` call the authenticated endpoint with a city and language or a selected point. `web/server/utils/weather.ts` validates the request, strips extra fields, uses fixed HTTPS destinations and refuses redirects. Search returns at most six requested matches. Forecast calls send coordinates rounded to two decimals, 16 days, automatic location timezone, daily weather code and temperature extrema. The server skips incomplete readings, rounds Celsius values and indexes symbols by the provider's civil date.
+
+The process cache holds at most 256 entries. A result is reusable for one hour. Expiry is checked on lookup, so expired entries can remain in memory until replaced or evicted. Clients persist the selected place, not a forecast archive. Web refreshes hourly and on reconnect. Flutter throttles ordinary requests to hourly and permits earlier retries after failure. The city date is matched to the grid by date string. No event body is needed. Provider access is independent of holiday generation, external ICS imports and calendar sync.

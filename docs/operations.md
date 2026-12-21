@@ -4,20 +4,63 @@
 
 Use a fresh throwaway database. The test scripts create users, write and delete events, generate credentials and revoke shares. Run only on a loopback test origin with no personal data. The scripts intentionally use known credentials. Keep a test server bound to 127.0.0.1.
 
-1. Build the production server as in the README and run it with local test environment variables. From the project root and a second shell with matching APP_URL and SETUP_TOKEN run node tests/service.mjs.
-2. Restart only Node, keep the same database and run node tests/service.mjs restart. This verifies persistence of the edit. Backup recovery requires a separate drill.
-3. In mobile run flutter pub get, flutter analyze and flutter test. Linux runners need libsqlite3.so, typically supplied by libsqlite3-dev. To run the separate live API test use TEST_CALENDAR_URL=http://127.0.0.1:38731 flutter test test/service_test.dart before the browser seed changes the data.
-4. Back at the root run the commands below. Playwright takes screenshots and simulates a dropped connection. Set CHROMIUM_PATH to an installed executable if necessary. The test creates a December 2026 fixture. OUTPUT_DIR must exist.
+### Start a disposable test instance
 
-   ~~~sh
-   npm ci --prefix tests --ignore-scripts
-   tests/node_modules/.bin/playwright install chromium
-   mkdir -p test-output
-   OUTPUT_DIR=test-output node tests/browser.mjs
+Use Node 24 and a fresh empty database. The committed [workflow](../.github/workflows/checks.yml) illustrates an isolated PostgreSQL 17 Compose job. The latest local check used PostgreSQL 19 over loopback. Keep the production app and test database separate. The native preview launcher uses its own database and credentials. Do not direct this suite at a running preview containing any data you want to keep.
+
+From the repository root, set DATABASE_URL in the environment to the dedicated test database. Verify that database independently. Keep the same shell for the commands below so that the generated token stays available. Confirm that the test port is unused. Adjust it consistently if needed.
+
+~~~bash
+: "${DATABASE_URL:?Set a disposable PostgreSQL connection first}"
+export APP_URL=http://127.0.0.1:38731
+export HOST=127.0.0.1 PORT=38731 NITRO_HOST=127.0.0.1 NITRO_PORT=38731
+export SETUP_TOKEN="$(openssl rand -hex 32)"
+mkdir -p test-output
+(cd web && npm ci --ignore-scripts && npm run check && npm test && npm run build)
+npm ci --prefix tests --ignore-scripts
+tests/node_modules/.bin/playwright install chromium
+~~~
+
+Stop on a failed build or setup command. If using an installed Chromium, set CHROMIUM_PATH to its executable and skip the browser installation. Start the server and confirm it is healthy before seeding.
+
+~~~bash
+node web/.output/server/index.mjs >test-output/server.log 2>&1 &
+server_pid=$!
+curl --retry 12 --retry-connrefused --retry-delay 1 -fsS "$APP_URL/health"
+~~~
+
+The response must contain `"ready":true`. Confirm the process is the one just started. Check the server log for port or database failures. The tests mutate the database. Start again with fresh disposable data after a failed partial seed.
+
+### Preserve this test order
+
+1. Run `node tests/service.mjs` once. It checks setup and accounts, writes, access, recovery, feeds, holidays, DAV and credential revocation.
+2. Restart only the test Node process. Keep the same database and environment. The restart assertion expects the edited test event.
+
+   ~~~bash
+   kill "$server_pid"
+   wait "$server_pid" || true
+   node web/.output/server/index.mjs >>test-output/server.log 2>&1 &
+   server_pid=$!
+   curl --retry 12 --retry-connrefused --retry-delay 1 -fsS "$APP_URL/health"
+   node tests/service.mjs restart
    ~~~
 
-5. On a Docker host run the CI workflow's isolated Compose configuration as a separate project. Test the external proxy separately. Check that the root and /.well-known/caldav discovery do not return HTML to a PROPFIND client. Verify the public Location header, authorization and request bodies. Use a disposable Thunderbird profile to round-trip one event and one recurring exception through all three clients.
-6. On Android verify offline opening after force-stop, day/month gestures, offline creation, time zone changes, delayed and denied alarms, rescheduling after reboot and retries on reconnect. Test a signed build separately before distribution.
+3. From the root run the host Flutter suite and then the separate live API case. Linux needs a discoverable libsqlite3.so. The default suite skips the live case. Run it before Chromium modifies the seed. CI's independent Android job does not supply TEST_CALENDAR_URL.
+
+   ~~~bash
+   (cd mobile && flutter pub get && flutter analyze --no-pub && flutter test --no-pub)
+   (cd mobile && TEST_CALENDAR_URL="$APP_URL" flutter test --no-pub test/service_test.dart)
+   ~~~
+
+4. Run `OUTPUT_DIR=test-output node tests/browser.mjs`. It changes the test events, exercises offline mode and takes screenshots. An ERR_INTERNET_DISCONNECTED message is expected during simulated offline use. Confirm the final assertions passed. Provider results are intercepted in Playwright. The additional handoff screenshots were captured with supplemental screenshot calls on the Info, forecast and collapsed week screens.
+5. Stop the test server with `kill "$server_pid"`, then `wait "$server_pid" || true`. Stop the separate disposable database with its own supervisor. Keep private logs out of commits.
+
+### Additional release checks
+
+- Run [the Android build and device checks](../mobile/README.md). Check a reachable private IP and port with HTTP opted in, HTTP denial without opt-in, HTTPS login, offline changes, restart, calendar exports, notifications and OS save cancellation. A loopback host test cannot confirm Android network policy.
+- On both clients verify a known place, no matches, a provider outage, reconnect and disabling weather. Check a six-week month near New Year starting on Sunday. Test ICS with multiple calendars, a long non-ASCII name, a recurring exception and a deleted item. Compare UIDs after import into a separate test calendar.
+- On a disposable deployment verify PostgreSQL 17 and a real proxy. Confirm DAV discovery at the base URL and /.well-known/caldav, Location, authentication, PROPFIND, REPORT and conditional writes. Use a fresh Thunderbird profile. Record the client version, discovery method, permissions and event round trip. Manual /dav/ setup is a separate diagnostic.
+- On a Podman host run `bash tests/podman.sh` before the runtime checks. See [the Podman guide](podman.md). Record evidence and remaining gaps against [the acceptance matrix](handoff/Verification.md).
 
 ## Data and backups
 

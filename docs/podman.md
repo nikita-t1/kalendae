@@ -74,3 +74,19 @@ podman exec -i kalendae-db pg_restore --list < kalendae.dump
 ## Verification
 
 Run bash tests/podman.sh with Python 3, PyYAML, Bash, a Compose provider and the Quadlet generator. It checks local and SWAG configurations without starting services or writing user units. Set QUADLET_GENERATOR if needed. The live container, systemd restart and SWAG tests remain outstanding.
+
+## Alpha.5 networking and upgrade checks
+
+The app image includes the weather handler and calendar download endpoint. Rebuild the app after importing source changes. Keep the existing deployment method, mode, project name, configuration and database volume. Back up first. Check the original container and volume names before restarting. Running a different launcher can bring up an empty database alongside the old one.
+
+| Mode | Effective configuration |
+|---|---|
+| Podman Compose local | `.kalendae-local/podman.env`, port 3000 on host loopback |
+| Podman Compose SWAG | `.env`, proxy network and configured HTTPS APP_URL |
+| Quadlet local or SWAG | Managed user units and separate application/database environment files. Inspect them before a change of mode. |
+
+The base `compose.podman.yaml` passes `ALLOW_LAN_HTTP` through with a false default. Leave it disabled for SWAG. Local mode binds loopback and sets a loopback APP_URL. The variable alone cannot expose this service to a phone. Quadlet has no LAN mode switch. Use the [Android test notes](../mobile/README.md#connect-a-test-device) for an already reachable private test server. Keep database access private in every configuration.
+
+For weather, the application needs DNS and outbound HTTPS to the two Open-Meteo hosts listed in the [main guide](../README.md#calendar-display-and-export). The phone and browser contact the application. An unavailable weather provider should leave the calendar functional. Verify `/health`, signed-in calendar access, one named ICS download and opt-in weather separately. A healthy database cannot establish that the weather provider is reachable.
+
+Earlier Compose parsing and generator checks covered the pre-alpha.5 templates. Re-run the configuration tests on your host and record the Podman and provider versions. The current [status](status.md) distinguishes those checks from running containers.

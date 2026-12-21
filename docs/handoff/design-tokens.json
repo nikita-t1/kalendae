@@ -5,5 +5,5 @@
   "amoled": {"canvas":"#000000","rail":"#000000","surface":"#000000","text":"#FFFFFF","muted":"#C2C5D5","line":"#393D50","focus":"#B8C2FF"},
   "exampleCalendarColors":{"work":"#4398EE","personal":"#5DA65A","together":"#F49A65","holidays":"#9262CE"},
   "spacing":[4,8,12,16,20,24,32],
-  "radius":{"control":10,"card":18,"month":20}
+  "radius":{"control":10,"card":8,"month":9}
 }

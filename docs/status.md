@@ -1,13 +1,34 @@
 # kalendae · 0.1.0-alpha.5-dev
 
-21 December 2026 · Source through 46bd41a on Linux x86-64, disposable PostgreSQL and synthetic calendars.
+**21 December 2026 · Unreleased · Source at `883af82`**. The handoff commit changes documentation and captures only. The final implementation commit was `46bd41a`. The last release tag is `v0.1.0-alpha.4`.
 
-- Web passed npm run check, npm test (five tests) and npm run build. Provider tests substituted Open-Meteo responses and checked city search, forecast parameters, rounding and caching.
-- The production server passed node tests/service.mjs. Chromium passed node tests/browser.mjs, including settings navigation, Info, named iCalendar download, week rows, compact phone view, simulated forecasts, German routes and offline edits.
-- Flutter analysis and ten local tests passed, including HTTP opt-in, ISO year boundaries, stored preferences and a 360 × 680 phone layout. The separate service test passed against the local production server using loopback HTTP, mock secure storage, authenticated calendar export and offline sync.
-- The debug APK build stopped because the Android SDK platform is missing. Verify the Kotlin document picker, actual LAN sign-in and Android rendering on a device. External weather requests were simulated. Test live provider access from the deployment. The existing container, SWAG and Thunderbird checks remain open.
+## Latest verification
 
-## kalendae · 0.1.0-alpha.4
+Linux x86-64, Node 24.24.0, installed dependencies, local production build, fresh disposable PostgreSQL 19 on IPv4 loopback, Chromium and Flutter host tests. This run used synthetic accounts and no live household data.
+
+| Result | Check and scope |
+|---|---|
+| Passed | In web, `npm run check`, `npm test` (5/5) and `npm run build`. Coverage includes ICS, DST, LAN origin policy, forecast shape, missing readings, rounding, upstream parameters and caching. |
+| Passed | `node tests/service.mjs`, restart of Node with the same database, then `node tests/service.mjs restart`. Bootstrap, accounts, sharing and denial, receipt replay, overlapping edits, history, deletion, feeds, holidays, conditional DAV, change reports and restart persistence. |
+| Passed | `flutter test --no-pub test/service_test.dart` with TEST_CALENDAR_URL on loopback. Explicit HTTP sign-in using mock secure storage, authenticated calendar export content, offline edit and later sync through the actual API. |
+| Passed | Chromium ran a temporary copy of `tests/browser.mjs` with three extra screenshot calls. Checked offline close/reopen, reconnect, shell icons, localized routes and history, event defaults, Info, named download, ISO week rows and narrow week view. The simulated offline request error was expected. |
+| Passed | In mobile, `flutter analyze --no-pub` and `flutter test --no-pub` with RENDER_PREVIEW. Ten local tests passed. The one live case skips by default and was run separately above. Checks include SQLite replay, DST, empty day, login artwork, nested settings, editor, HTTP allowlist, week boundaries, stored forecast selection and small phone layout. |
+| Blocked previously | `flutter build apk --debug --no-pub` reported no usable Android SDK. Command-line tools alone were present. The handoff rerun covered Flutter host tests only. No APK, device, launcher, native storage dialog, real LAN or Android notification pass. |
+| Simulated | Provider and UI tests used substitute forecasts. No live geocoder or forecast verification. A sample Berlin forecast appears in the screenshots. |
+| Open | PostgreSQL 17 in containers, SWAG, systemd user services, real Thunderbird, hosted CI, installed-PWA coverage, backup restoration, migration, access and dependency audits. Older configuration checks below are historical. |
+
+[Desktop](screenshots/desktop.png) · [Phone web](screenshots/phone.png) · [Weeks and weather](screenshots/week-weather.png) · [Collapsed week](screenshots/week-phone.png) · [German settings](screenshots/prefs.png) · [Narrow settings](screenshots/prefs-phone.png) · [Info](screenshots/info.png) · [Flutter widget](screenshots/flutter.png)
+
+## What is still incomplete
+
+- Series edits affect the entire series. Single-instance and future-only edits, cross-calendar moves, unusual recurrence rules and full import conflict review need further work. Validate preserved exceptions before relying on imports.
+- Full-state REST synchronization fits a household. Large archives, post-restore rollback detection, paged recovery and better rejected-edit handling remain open. Local offline data can be lost when storage is cleared or evicted. Inaccessible or deleted resources can cause a pending change to be discarded with a warning.
+- DAV is a VEVENT subset. Read-only publication is per calendar. Combined, expiring and busy-only links remain future work. Device-local preferences are separate on each client. Calendar and account administration stay primarily on the web.
+- Android now uses the device zone for new timed events. Browser reminders require an open app and permission. Web Push and guaranteed background delivery are absent. Review [security](../SECURITY.md) before using personal data.
+
+For next steps see the [agent handoff](handoff/START-HERE.md), [acceptance plan](handoff/Verification.md) and [runbook](operations.md). The dated sections below describe prior builds. Current behavior and limits are summarized above.
+
+## Earlier verification report for v0.1.0-alpha.4
 
 21 December 2026 · Tested source bcdc6bd on Linux x86-64 with disposable data
 
@@ -23,7 +44,7 @@
 - Browser checks passed at desktop and phone widths. Changing the display language from English to German kept both the address and history length unchanged. Navigation, Back, Forward and offline reloads used the English paths. The test switched back to English while offline.
 - The Nuxt type check, calendar tests, production build and PostgreSQL HTTP tests passed. Chromium checked the 22px desktop title, 16px settings section title and 18px phone title. Body font sizes are unchanged.
 - Flutter analysis, six local tests and the separate API synchronization test passed. The [updated render](screenshots/flutter.png) comes from a widget test. An installable Android build and device checks are still outstanding.
-- The [new icon sheet](icon-options.png) uses A–J. No final launcher artwork has been selected.
+- The [new icon sheet](icon-options.png) uses A–J. The 1B artwork was selected in the following build.
 - Earlier limitations on running Docker, Podman, SWAG, Android and Thunderbird in this environment still apply.
 
 ## Earlier verification report for v0.1.0-alpha.2
@@ -47,7 +68,7 @@ The settings and editor changes supersede the older Berlin default and raw repea
 
 The web app ran against PostgreSQL. Flutter widgets and client synchronization ran in a Linux test process. The Android package and the proxy deployment still need independent validation. No real calendar, production server, store or external Git host was used.
 
-## What passed locally
+### What passed locally in alpha.1
 
 | Area | Evidence from this build |
 | --- | --- |
@@ -63,7 +84,7 @@ The web app ran against PostgreSQL. Flutter widgets and client synchronization r
 
 The [Flutter render](screenshots/flutter.png) comes from the widget test. The [approved artwork](handoff/Approved-UI.png) is the design target. To regenerate the widget image, set RENDER_PREVIEW to a writable PNG path and FLUTTER_ROOT to the SDK root, then run flutter test test/render_test.dart inside mobile. The test uses the local date.
 
-## Blocked or unrun
+### Blocked or unrun in alpha.1
 
 | Check | Result and next action |
 | --- | --- |
@@ -73,18 +94,18 @@ The [Flutter render](screenshots/flutter.png) comes from the widget test. The [a
 | Thunderbird | Direct protocol requests passed. No Thunderbird profile was available. Confirm base-origin discovery, permissions and edits on real clients, including recurring events. |
 | Operations and quality | Upgrade and restore drills, security and license audits, accessibility at 200% zoom, language and theme coverage, installed PWA behavior outside Chromium and long offline sessions remain open. No signed release or F-Droid submission. |
 
-## Known limits before everyday use
+### Historical limits in alpha.1
 
 - REST clients fetch full authorized snapshots. Large archives, automatic detection of database rollback and paged recovery are outstanding. Keep unsent changes on the originating device. A browser can evict local storage. A rejected edit to a deleted or inaccessible event can be discarded with a warning.
 - The editor changes the entire recurring series. Existing exceptions are handled in selected cases. Editing a single occurrence or all future occurrences, moving events between calendars and full parity for unusual recurrence rules remain open. Always test imports on a copy.
 - DAV covers a subset of VEVENT behavior. Create and rename calendars on the web. Combined, expiring and busy-only public feeds, full import conflict review and full DAV compliance remain open.
-- Android defaults new timed events to Europe/Berlin. Browser notifications require an open app and permission. Web Push and guaranteed background delivery are absent. Shared changes appear after synchronization.
+- The original Berlin default was superseded by device-zone creation in alpha.2. Browser notifications require an open app and permission. Web Push and guaranteed background delivery are absent. Shared changes appear after synchronization.
 - Account and calendar administration is primarily on the web. Some messages remain English. Uploaded data, upstream subscription URLs and cached calendars require trusted devices and private storage. Review [security notes](../SECURITY.md) before testing.
 
 See [operations](operations.md) for reproduction steps and [architecture](architecture.md) for the implementation decisions. The next release gate is an isolated Compose and SWAG installation with a real Thunderbird profile, plus an Android build and offline device run.
 
 
-## Local launcher follow-up
+## Historical local launcher follow-up after alpha.1
 
 A separate local preview launcher was added after the alpha tag. On Linux x86-64 with Node 24, a fresh source copy installed dependencies, built Nuxt and started PostgreSQL on loopback. A Chromium run created an administrator and an event. After terminating both services, a second run signed in again and loaded the same event. Both shutdowns stopped PostgreSQL. The test deliberately supplied an invalid inherited DATABASE_URL to confirm that the launcher used its own database. The native preview pins the npm-distributed PostgreSQL 19.0.0-beta.20 package for local testing only.
 

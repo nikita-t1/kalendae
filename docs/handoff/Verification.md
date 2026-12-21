@@ -1,30 +1,36 @@
-# Verification plan and environment record
+# Acceptance plan and evidence · alpha.5-dev
 
-## Starting point on 21 December 2026
+Reviewed 21 December 2026 against source through `883af82`. The [test record](../status.md) documents the environment and results. The [runbook](../operations.md) gives the order for reproducing checks. The original IDs below are retained so missing work stays visible.
 
-No Kalendae code was built during preparation. The following results were obtained from disposable probes in the originating workspace. The probes and temporary installations were removed. Recheck the target machine before development. These observations are neither project version pins nor application test passes.
+## Coverage by release criterion
 
-| Probe | Evidence | Still to prove |
+| Cases | What passed | Outstanding |
 |---|---|---|
-| Host | Linux x86_64, about 19 GB free. Git 2.56.1 initialized a disposable subdirectory. Workspace root was not a usable Git worktree. | Use a writable project directory and verify remotes before any push. |
-| Web | Node 24.24.0, pnpm 11.25.0 and npm 11.21.3 present. A temporary Nuxt 4.7.1 production build succeeded. | Pin compatible versions, lock dependencies, build SSR and offline assets in CI. |
-| HTTP | A Nuxt catch-all route received PROPFIND, REPORT, MKCALENDAR, PUT, DELETE and OPTIONS on one local port. | Test XML, authentication, preconditions, sync tokens, path handling, TLS, SWAG and real Thunderbird. The probe only echoed verbs. |
-| Browser | Playwright opened a local page at 390 and 1440 px using a temporary Chromium binary. The default executable was absent. | Reinstall a compatible browser. Test real interactions and offline reload in an isolated profile. |
-| Database | A disposable PostgreSQL 19.0 instance ran over loopback TCP. Drizzle created a temporary table, inserted 42 and read it back inside a transaction. Unix sockets were unavailable. | Run migrations, concurrent writers, restart and restore against the chosen production major. |
-| Mobile | Java 21 runtime present. Flutter, Dart, JDK compiler, Android SDK, adb and emulator absent. No KVM device. Metadata URLs responded. | Install compatible toolchains or use a properly equipped runner. Confirm a real APK builds, installs and runs. Test reminders on Android hardware. |
-| Deployment | No Docker daemon, Compose, SWAG or Thunderbird available in the original environment. | Run deployment tests on a disposable AMD64 Docker host and Thunderbird on a machine with GUI access. |
+| DEP-01, OPS-01 | PostgreSQL on loopback with Nuxt restart and persisted edit. Older Compose parsing and Quadlet generation. | Fresh containers, PostgreSQL 17, SWAG, systemd, upgrade, restore and stale clients |
+| AUTH-01, ACL-01 | Sequential duplicate bootstrap rejection, admin creation of second user, private data, viewer denial, editor writes and removal | Concurrent bootstrap and full role matrix across protocols and offline clients |
+| UI-01–03 | Chromium at 1440, 390 and 360 px, German and English, route stability, selected and empty dates, week changes, Flutter gestures and preferences | Full fixture in each locale and theme, keyboard, large text, year transitions and physical touch |
+| TIME-01, TIME-02 | TypeScript ICS fixture round-trip, Berlin DST, moved and excluded dates, Flutter wall-clock case | Full DAV reimport, scoped edits and cross-client exception parity |
+| SYNC-01–04 | Chromium offline close/reopen and sync, Flutter queue replay, overlapping writes, lost replies, history restore and stale update rejection | Installed apps, process death, clock skew, multi-device revocation, old clients after restore |
+| DAV-01–02 | Direct HTTP discovery, conditional writes, multiget, incremental changes, password revocation | Thunderbird, TLS proxy, invalid-token recovery on a real client |
+| FEED-01–02 | Publication and revocation, Berlin holiday refresh, write denial and removal | External network failure cases, parallel grants, richer feed scopes |
+| ALERT-01–02 | Event offsets, editor permission mock and server inbox behavior | Real notifications, denied permissions, snooze, reboot, timezone change, partner delivery |
+| RELEASE-01 | Local web build, Flutter analysis, widget and HTTP tests | APK blocked by missing platform, real installs, source links, dependency review and hosted CI |
 
-## Development sequence
+## Alpha.5 checks
 
-1. Inspect repository instructions and uncommitted changes. Inventory Node, pnpm, Git, Docker Compose, Flutter, Java compiler, Android tools, browser and available disk. Record versions and missing tools. Pin project requirements separately.
-2. Keep zero-config development fixtures separate from production data. Use a disposable database for every suite. Never run schema resets against an operator instance. Confirm the target DB identity before destructive test setup.
-3. Establish CI jobs for server types and unit tests, PostgreSQL integration, web UI, Android build and Compose health checks. Require package scripts for lint, typecheck, unit, integration, end-to-end, production build and client regeneration checks. Include frozen lockfiles and run from a clean checkout.
-4. Implement tests early for civil dates, permissions, stale edits, receipt replay and proxy routing. Use the same input and expected data in TypeScript and Dart. Compare actual screenshots to the approved layout at phone and desktop sizes. Never embed the illustration as the UI.
-5. Keep a dated release report containing the revision, environment, commands, results, redacted logs, artifacts and manual evidence. Track skipped tests with a concrete reason and retry instructions. Require an actual pass for each release-critical workflow.
+| ID | Automated evidence | Additional manual check |
+|---|---|---|
+| WEEK-01 | Web December rows 49–53, collapsed week 52. Dart Sunday and Monday boundaries and preference reload. | Sunday-first across New Year on both clients with large text |
+| LAN-01 | Client and server address tests. Flutter login over loopback HTTP using explicit opt-in. | Real LAN address and port, opt-in off, redirect rejection, HTTPS regression and app restart |
+| MENU-01 | Web panel selection, Info license, language change, offline reload and event defaults. Flutter opens nested calendar and Info pages. | Narrow settings, Back behavior, all themes, admin-only visibility and screen reader labels |
+| ICS-01 | Chromium download and filename. Flutter API response MIME type, calendar envelope and event content. | Kotlin picker, cancel, storage error, Unicode name, export after sync and reimport |
+| WX-01 | Stubbed provider parameters, rounding, date mapping, cache reuse, selection/disable, high/low on narrow layouts | Live provider, no results, timeout, offline retry, location near midnight, attribution and long labels |
+
+Use synthetic accounts and a fresh database. Treat the captured UI as evidence of layout under those conditions. Live Android, network and interoperability results require their own records. For each rerun, save the commit, tool versions, actual commands, test data scope, result and a sanitized failure description.
 
 ## Acceptance matrix
 
-All cases below start unrun. Assign each a result and evidence path in the implementation repository.
+These are the complete pass conditions. Partial results above cover specific steps only.
 
 | ID | Exercise | Pass condition |
 |---|---|---|
