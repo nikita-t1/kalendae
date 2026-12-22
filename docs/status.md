@@ -182,3 +182,5 @@ Starting at 47f518e on codex/framework-refactor, Nuxt type checking and all thre
 ## API fallback and Vue component extraction
 
 After 51e7d7c, the production integration suite also checked an authenticated unknown API path returns HTTP 404. The fallback handles no business endpoints. The service and restart, DAV, live Flutter and Chromium suites passed. The restart health check needed one retry.
+
+Nuxt type checking and all three web test files passed with the extracted Vue components and composables. The same production run exercised the new sign-in, calendar creation, profile, weather, event editor and offline flows in Chromium. The service worker shell version changed to refresh the client bundle.

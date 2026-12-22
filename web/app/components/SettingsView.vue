@@ -1,0 +1,79 @@
+<script setup lang="ts">
+import { Download, Info, CloudSun, CalendarDays, Palette, CalendarPlus, ShieldCheck, UserRound, Users, ArrowLeft } from 'lucide-vue-next';
+import { state } from '~/repository';
+const { t } = usePreferences();
+defineProps<{ labels: Record<string, string> }>();
+const emit = defineEmits<{ back: [] }>();
+const panel = defineModel<string>({required: true});
+const panels = computed(() => [
+  { id: 'profile', icon: UserRound, label: t('Profile', 'Profil') },
+  {
+    id: 'appearance',
+    icon: Palette,
+    label: t('Appearance & region', 'Darstellung und Region'),
+  },
+  {
+    id: 'calendar',
+    icon: CalendarDays,
+    label: t('Calendar view', 'Kalenderansicht'),
+  },
+  { id: 'events', icon: CalendarPlus, label: t('New events', 'Neue Termine') },
+  { id: 'weather', icon: CloudSun, label: t('Weather', 'Wetter') },
+  {
+    id: 'export',
+    icon: Download,
+    label: t('Export calendars', 'Kalender exportieren'),
+  },
+  {
+    id: 'access',
+    icon: ShieldCheck,
+    label: t('Notifications & access', 'Hinweise und Zugriff'),
+  },
+  ...(state.value?.user.admin
+    ? [{ id: 'household', icon: Users, label: t('Household', 'Haushalt') }]
+    : []),
+  { id: 'info', icon: Info, label: 'Info' },
+]);
+</script>
+
+<template>
+  <section v-if="state" class="workspace settings-page">
+    <header>
+      <button @click="emit('back')" :aria-label="labels.calendar">
+        <ArrowLeft />
+      </button>
+      <h1>{{ labels.settings }}</h1>
+      <span>{{ state.user.displayName || state.user.name }}</span>
+    </header>
+    <main class="preferences">
+      <nav :aria-label="labels.settings">
+        <button
+          v-for="item in panels"
+          :key="item.id"
+          :aria-current="panel === item.id ? 'page' : undefined"
+          @click="panel = item.id"
+        >
+          <component :is="item.icon" />{{ item.label }}
+        </button>
+      </nav>
+      <select
+        class="panel-picker"
+        :aria-label="labels.settings"
+        v-model="panel"
+      >
+        <option v-for="item in panels" :value="item.id">
+          {{ item.label }}
+        </option>
+      </select>
+      <SettingsProfile v-if="panel === 'profile'" />
+      <SettingsAppearance v-if="panel === 'appearance'" />
+      <SettingsCalendar :labels="labels" v-if="panel === 'calendar'" />
+      <SettingsEvents v-if="panel === 'events'" />
+      <SettingsAccess v-if="panel === 'access'" />
+      <SettingsHousehold v-if="panel === 'household' && state?.user.admin" />
+      <SettingsExport v-if="panel === 'export'" />
+      <SettingsWeather v-if="panel === 'weather'" />
+      <SettingsInfo v-if="panel === 'info'" />
+    </main>
+  </section>
+</template>
