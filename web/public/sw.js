@@ -1,5 +1,5 @@
 // The install step caches the shell and its versioned assets. No user responses are cached.
-const cacheName = 'kalendae-shell-9';
+const cacheName = 'kalendae-shell-10';
 const publicAssets = [
   '/app.webmanifest',
   '/icon.svg',

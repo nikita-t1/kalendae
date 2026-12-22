@@ -1,0 +1,173 @@
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(270px, 22vw, 380px);
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+.month {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 37px repeat(var(--weeks), minmax(96px, 1fr));
+  overflow: auto;
+}
+.weekday {
+  text-align: center;
+  text-transform: uppercase;
+  align-self: center;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.45px;
+}
+.cell {
+  border-block-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
+  padding: 4px;
+  cursor: pointer;
+  overflow: auto;
+}
+.month:not(.numbered) .cell:nth-child(7n + 1) {
+  border-inline-start: none;
+}
+.cell:hover {
+  background: var(--canvas);
+}
+.number {
+  border-radius: 50%;
+  height: 30px;
+  width: 30px;
+  font-weight: 500;
+  font-size: 16px;
+}
+.outside .number {
+  color: var(--muted);
+  opacity: 0.62;
+}
+.current .number {
+  outline: 2px solid var(--accent);
+}
+.selected .number {
+  color: white;
+  background: var(--brand);
+  outline: none;
+}
+.chips {
+  display: grid;
+  gap: 3px;
+  margin-top: 3px;
+}
+.chips button {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color) var(--mix), var(--surface));
+  justify-content: flex-start;
+  font-size: 12px;
+  padding: 3px 6px;
+  gap: 4px;
+  font-weight: 500;
+}
+.chips svg {
+  width: 13px;
+  height: 13px;
+}
+.chips .overflow {
+  background: none;
+  color: var(--focus);
+}
+.agenda {
+  min-width: 0;
+  overflow: auto;
+  padding: 8px 1px;
+}
+.heading {
+  justify-content: space-between;
+  gap: 0;
+  margin-bottom: 9px;
+}
+.heading button {
+  padding: 4px;
+  color: var(--muted);
+}
+.card {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color) var(--mix), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--color) 50%, var(--surface));
+  box-shadow: 0 3px 6px #25295205;
+  overflow-wrap: anywhere;
+}
+.card:hover {
+  border-color: var(--color);
+}
+.card strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.card p {
+  gap: 7px;
+  margin: 6px 0;
+}
+.card svg {
+  width: 16px;
+  height: 16px;
+}
+.card small {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 4px 10px;
+  margin-top: 6px;
+  background: color-mix(in srgb, var(--color) 18%, transparent);
+  font-weight: 500;
+}
+.card:nth-of-type(2) {
+  background-image: repeating-linear-gradient(
+    transparent 0 29px,
+    color-mix(in srgb, var(--color) 13%, transparent) 29px 30px
+  );
+}
+em {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: normal;
+  margin-top: 5px;
+}
+.empty {
+  text-align: center;
+  color: var(--muted);
+  margin: 15% 0;
+}
+.empty > svg {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
+  opacity: 0.65;
+}
+.empty button {
+  margin: 10px auto;
+  color: var(--focus);
+}
+.listing {
+  background: var(--surface);
+  padding: 22px;
+  border-radius: 16px;
+  overflow: auto;
+}
+.listing h2 {
+  margin-bottom: 16px;
+}
+.listing button {
+  justify-content: flex-start;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  padding: 16px;
+  flex-wrap: wrap;
+}
+.listing .row button {
+  width: auto;
+  color: var(--focus);
+}

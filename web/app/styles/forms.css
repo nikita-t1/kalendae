@@ -1,0 +1,83 @@
+.welcome {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 14px;
+}
+.box,
+dialog {
+  color: var(--ink);
+  background: var(--surface);
+  padding: 30px;
+  width: min(94vw, 490px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 70px #171a2c18;
+}
+.box {
+  max-width: 390px;
+}
+.box h1 {
+  margin-bottom: 16px;
+}
+form,
+fieldset,
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+fieldset {
+  padding: 0;
+  min-width: 0;
+  border: none;
+  margin: 0;
+}
+label {
+  font-size: 14px;
+  font-weight: 500;
+}
+label:not(.line) {
+  display: grid;
+  gap: 5px;
+}
+label input,
+label select {
+  font-weight: 400;
+}
+dialog {
+  max-height: 92dvh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #11132c65;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+output {
+  position: sticky;
+  bottom: 0;
+  word-break: break-all;
+  background: var(--rail);
+  padding: 14px;
+  user-select: all;
+  border-radius: 12px;
+}
+[role='alert'],
+.danger {
+  color: #c03942;
+}
+a {
+  color: var(--focus);
+}
+.phone {
+  display: none;
+}

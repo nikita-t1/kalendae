@@ -198,3 +198,7 @@ The debug APK for `lol.soymilk.kalendae` built with version `0.1.0-alpha.5-dev` 
 ## Vue form actions
 
 Moved multi-step sign-in, subscription, sharing, history, session and inbox actions into named Vue handlers. Nuxt type checking and all three web test files passed. The combined production build passed the disposable PostgreSQL service, DAV, restart persistence, live Flutter and both Chromium suites. The restart probe recovered after one connection reset. Chromium reported its expected network error during simulated offline use and synced the event after reconnecting. Docker removed the disposable project and its volume.
+
+## Web stylesheet organization
+
+The production and Chromium runs above used the new stylesheet imports and service worker shell version 10. Concatenating the ten files in import order reproduced the previous stylesheet byte for byte. The local launcher and Compose binding checks and all eight handoff manifest entries passed.
