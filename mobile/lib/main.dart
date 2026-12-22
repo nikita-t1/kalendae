@@ -250,12 +250,26 @@ class Planner extends StatefulWidget {
   State<Planner> createState() => _Planner();
 }
 
-class _Planner extends State<Planner> {
+class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
   CalendarStore get s => widget.s;
   DateTime selected = date(DateTime.now());
   final hidden = <String>{};
   bool compact = false;
-  double dividerDrag = 0;
+  // 0 shows the month, 1 leaves the selected week above the agenda.
+  late final collapse = AnimationController(vsync: this);
+  bool draggingAgenda = false;
+
+  void settleAgenda(bool toWeek) {
+    draggingAgenda = false;
+    setState(() => compact = toWeek);
+    final target = toWeek ? 1.0 : 0.0;
+    if (motion == Duration.zero) {
+      collapse.value = target;
+    } else {
+      collapse.animateTo(target, duration: motion, curve: Curves.easeOutCubic);
+    }
+  }
+
   String txt(String en, String de) => tr(context, en, de);
   DateFormat fmt(String pattern) =>
       DateFormat(pattern, Localizations.localeOf(context).languageCode);
@@ -268,6 +282,7 @@ class _Planner extends State<Planner> {
 
   @override
   void dispose() {
+    collapse.dispose();
     months.dispose();
     days.dispose();
     super.dispose();
@@ -586,12 +601,11 @@ class _Planner extends State<Planner> {
 
     int offset(DateTime d) =>
         widget.prefs.sunday ? d.weekday % 7 : d.weekday - 1;
-    int rows(DateTime d) => compact
-        ? 1
-        : ((offset(DateTime(d.year, d.month)) +
-                      DateTime(d.year, d.month + 1, 0).day) /
-                  7)
-              .ceil();
+    int rows(DateTime d) =>
+        ((offset(DateTime(d.year, d.month)) +
+                    DateTime(d.year, d.month + 1, 0).day) /
+                7)
+            .ceil();
     final weeks = rows(selected);
     Widget weekLabel(String text) => SizedBox(
       width: 24,
@@ -607,7 +621,8 @@ class _Planner extends State<Planner> {
       56.0,
     );
     Widget monthGrid(DateTime focus) {
-      final base = compact ? focus : DateTime(focus.year, focus.month);
+      final base = DateTime(focus.year, focus.month);
+      final selectedRow = (offset(base) + focus.day - 1) ~/ 7;
       final start = date(base, -offset(base));
       final weeks = rows(focus);
       final appointments = inRange(start, weeks * 7);
@@ -638,108 +653,127 @@ class _Planner extends State<Planner> {
                 ],
               ),
               const SizedBox(height: 8),
-              for (var w = 0; w < weeks; w++)
-                Row(
+              // Collapse around the selected row while the weekday labels stay put.
+              AnimatedBuilder(
+                animation: collapse,
+                builder: (_, child) => ClipRect(
+                  child: Align(
+                    alignment: Alignment(0, 2 * selectedRow / (weeks - 1) - 1),
+                    heightFactor: 1 - collapse.value * (weeks - 1) / weeks,
+                    child: child,
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (widget.prefs.weekNumbers)
-                      weekLabel(weekOfRow(date(start, w * 7)).toString()),
-                    ...List.generate(7, (i) {
-                      final d = date(start, w * 7 + i), chosen = d == focus;
-                      final reading = weather[iso(d)];
-                      return Expanded(
-                        child: Semantics(
-                          selected: chosen,
-                          label: iso(d),
-                          button: true,
-                          child: InkWell(
-                            onTap: () => setState(() => selected = d),
-                            onLongPress: () => edit(null, d),
-                            child: SizedBox(
-                              height: rowHeight,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  AnimatedContainer(
-                                    duration: motion,
-                                    width: 29,
-                                    height: 29,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: chosen
-                                          ? Colors.white
-                                          : Colors.transparent,
-                                      border:
-                                          d == date(DateTime.now()) && !chosen
-                                          ? Border.all(color: orange)
-                                          : null,
-                                    ),
-                                    child: Text(
-                                      '${d.day}',
-                                      style: TextStyle(
-                                        color: chosen
-                                            ? indigo
-                                            : d.month == focus.month
-                                            ? Colors.white
-                                            : Colors.white54,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                  if (weather.isNotEmpty)
-                                    SizedBox(
-                                      height: 11,
-                                      child: reading == null
-                                          ? null
-                                          : FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              child: Text(
-                                                "${reading['icon']} ${reading['high']}°",
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 10,
-                                                  height: 1,
-                                                ),
-                                              ),
-                                            ),
-                                    ),
-                                  SizedBox(
-                                    height: 6,
-                                    child: Row(
+                    for (var w = 0; w < weeks; w++)
+                      Row(
+                        children: [
+                          if (widget.prefs.weekNumbers)
+                            weekLabel(weekOfRow(date(start, w * 7)).toString()),
+                          ...List.generate(7, (i) {
+                            final d = date(start, w * 7 + i),
+                                chosen = d == focus;
+                            final reading = weather[iso(d)];
+                            return Expanded(
+                              child: Semantics(
+                                selected: chosen,
+                                label: iso(d),
+                                button: true,
+                                child: InkWell(
+                                  onTap: () => setState(() => selected = d),
+                                  onLongPress: () => edit(null, d),
+                                  child: SizedBox(
+                                    height: rowHeight,
+                                    child: Column(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        if (widget.prefs.dots)
-                                          for (final a
-                                              in appointments
-                                                  .where((x) => x.on(d))
-                                                  .take(3))
-                                            Container(
-                                              width: 5,
-                                              height: 5,
-                                              margin:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 1,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: calendarColor(
-                                                  calendar(a.event),
-                                                ),
-                                                shape: BoxShape.circle,
-                                              ),
+                                        AnimatedContainer(
+                                          duration: motion,
+                                          width: 29,
+                                          height: 29,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: chosen
+                                                ? Colors.white
+                                                : Colors.transparent,
+                                            border:
+                                                d == date(DateTime.now()) &&
+                                                    !chosen
+                                                ? Border.all(color: orange)
+                                                : null,
+                                          ),
+                                          child: Text(
+                                            '${d.day}',
+                                            style: TextStyle(
+                                              color: chosen
+                                                  ? indigo
+                                                  : d.month == focus.month
+                                                  ? Colors.white
+                                                  : Colors.white54,
+                                              fontWeight: FontWeight.w500,
                                             ),
+                                          ),
+                                        ),
+                                        if (weather.isNotEmpty)
+                                          SizedBox(
+                                            height: 11,
+                                            child: reading == null
+                                                ? null
+                                                : FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    child: Text(
+                                                      "${reading['icon']} ${reading['high']}°",
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 10,
+                                                        height: 1,
+                                                      ),
+                                                    ),
+                                                  ),
+                                          ),
+                                        SizedBox(
+                                          height: 6,
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              if (widget.prefs.dots)
+                                                for (final a
+                                                    in appointments
+                                                        .where((x) => x.on(d))
+                                                        .take(3))
+                                                  Container(
+                                                    width: 5,
+                                                    height: 5,
+                                                    margin:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 1,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: calendarColor(
+                                                        calendar(a.event),
+                                                      ),
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  ),
+                                            ],
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
+                            );
+                          }),
+                        ],
+                      ),
                   ],
                 ),
+              ),
             ],
           ),
         ),
@@ -889,13 +923,22 @@ class _Planner extends State<Planner> {
         top: false,
         child: Column(
           children: [
-            AnimatedContainer(
+            TweenAnimationBuilder<double>(
               duration: motion,
               curve: Curves.easeOutCubic,
-              height:
-                  rowHeight * weeks +
-                  28 +
-                  MediaQuery.textScalerOf(context).scale(12) * 1.5,
+              tween: Tween(end: rowHeight * (weeks - 1)),
+              builder: (_, travel, child) => AnimatedBuilder(
+                animation: collapse,
+                builder: (_, grid) => SizedBox(
+                  height:
+                      rowHeight +
+                      travel * (1 - collapse.value) +
+                      28 +
+                      MediaQuery.textScalerOf(context).scale(12) * 1.5,
+                  child: grid,
+                ),
+                child: child,
+              ),
               child: PageView.builder(
                 controller: months,
                 onPageChanged: (page) => setState(() {
@@ -906,59 +949,77 @@ class _Planner extends State<Planner> {
               ),
             ),
             Expanded(
-              child: Material(
-                color: theme.scaffoldBackgroundColor,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(20),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onVerticalDragStart: (_) => dividerDrag = 0,
-                      onVerticalDragUpdate: (d) => dividerDrag += d.delta.dy,
-                      onVerticalDragEnd: (d) {
-                        final velocity = d.primaryVelocity ?? 0;
-                        if (velocity.abs() > 200 || dividerDrag.abs() > 8) {
-                          setState(
-                            () => compact =
-                                (velocity.abs() > 200
-                                    ? velocity
-                                    : dividerDrag) <
-                                0,
-                          );
-                        }
-                      },
-                      onTap: () => setState(() => compact = !compact),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 12,
-                          horizontal: 50,
-                        ),
-                        child: AnimatedContainer(
-                          duration: motion,
-                          height: 4,
-                          width: compact ? 56 : 40,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(4),
-                            color: theme.colorScheme.outlineVariant,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onVerticalDragStart: (_) {
+                  draggingAgenda = true;
+                  collapse.stop();
+                },
+                onVerticalDragUpdate: (d) {
+                  final travel = rowHeight * (weeks - 1);
+                  collapse.value -= d.delta.dy / travel;
+                },
+                onVerticalDragEnd: (d) {
+                  final velocity = d.primaryVelocity ?? 0;
+                  settleAgenda(
+                    velocity.abs() > 350 ? velocity < 0 : collapse.value >= 0.5,
+                  );
+                },
+                onVerticalDragCancel: () {
+                  if (draggingAgenda) settleAgenda(compact);
+                },
+                child: Material(
+                  color: theme.scaffoldBackgroundColor,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(20),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: compact
+                            ? txt('Show month', 'Monat anzeigen')
+                            : txt('Show week', 'Woche anzeigen'),
+                        child: GestureDetector(
+                          key: const ValueKey('agenda-handle'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => settleAgenda(!compact),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: 32,
+                            child: Center(
+                              child: AnimatedBuilder(
+                                animation: collapse,
+                                builder: (_, child) => SizedBox(
+                                  width: 40 + 16 * collapse.value,
+                                  height: 4,
+                                  child: child,
+                                ),
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(4),
+                                    color: theme.colorScheme.outlineVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Expanded(
-                      child: PageView.builder(
-                        controller: days,
-                        onPageChanged: (page) => setState(() {
-                          selected = date(selected, page - dayPage);
-                          dayPage = page;
-                        }),
-                        itemBuilder: (_, page) =>
-                            agenda(date(selected, page - dayPage)),
+                      Expanded(
+                        child: PageView.builder(
+                          controller: days,
+                          onPageChanged: (page) => setState(() {
+                            selected = date(selected, page - dayPage);
+                            dayPage = page;
+                          }),
+                          itemBuilder: (_, page) =>
+                              agenda(date(selected, page - dayPage)),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

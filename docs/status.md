@@ -142,3 +142,7 @@ Based on 2c99aba. Web type check and five unit tests passed. A disposable Docker
 ## Android navigation and motion
 
 Based on 923d87f. Flutter 3.50.3 analysis and ten host tests passed, including a partial month drag, day paging, drawer navigation and event editing with 48 logical pixels of simulated bottom padding. A missing calendar color in the offline test prompted a shared color fallback. The optional live Flutter case was skipped. Debug APK build and apksigner verification passed. Reviewed synthetic [drawer](screenshots/android-drawer.png) and [editor](screenshots/android-editor.png) renders. Physical device frame pacing, keyboard and Android gesture or three-button navigation remain unverified.
+
+## Interactive Android agenda panel
+
+Based on 055d070. The focused calendar suite passed all four cases, including bidirectional drag tracking, animated settling, cancellation, selected-week visibility and horizontal paging. Dart analysis of the changed files passed. The full run passed 11 tests, skipped the optional live service test and failed the new busy-day case because its fixture lacked a calendar name. The fixture was corrected. Approval review timed out on reruns, and the isolated Flutter runner could not bind a loopback socket. The corrected busy-day test, full suite, updated APK and device behavior remain unverified.
