@@ -174,3 +174,7 @@ On codex/calendar-updates based on 7875b7f, the standard Flutter analyzer and 17
 The first two Chromium runs timed out after reopening a tab offline. Diagnostics showed navigator.onLine true without an online event. Added a 2–60 second backoff for pending web writes after transient failures. Web type check, Node tests and a fresh Docker production build passed. Full HTTP, DAV, profile, password, restart persistence, live Flutter, LAN browser simulation and Chromium offline reopen/reconnect, profile, weather, settings and recurrence checks passed on rerun. The restart health check recovered after a connection reset. The disposable project was removed. Actual Android installation, process death, background scheduling and reboot on a phone remain untested.
 
 The user confirmed that sync worked on reconnect. Process termination and reboot were not separately verified.
+
+## Nitro route refactor
+
+Starting at 47f518e on codex/framework-refactor, Nuxt type checking and all three web test files passed after resolving missing imports and validating UUID inputs. Production Docker, disposable PostgreSQL service and restart, DAV, live Flutter and both Chromium suites passed. The restart probe needed one retry. Added coverage for no-store, authentication, content type, malformed JSON and a mismatched origin with the Android header.

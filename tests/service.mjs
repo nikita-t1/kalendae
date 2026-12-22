@@ -47,7 +47,20 @@ if (process.argv[2] === 'restart') {
   console.log('Restart persistence passed')
   process.exit(0)
 }
-assert.equal((await api('setup')).required, true)
+const setupResponse = await call('/api/v1/setup')
+assert.match(setupResponse.headers.get('cache-control'), /no-store/)
+assert.equal(JSON.parse(setupResponse.text).required, true)
+await api('state', null, null, 401)
+await call('/api/v1/login', 'POST', '{}', { 'content-type': 'text/plain' }, 415)
+await call('/api/v1/login', 'POST', '{}', {
+  'content-type': 'application/json',
+  'x-kalendae': 'android',
+  origin: 'https://other.invalid',
+}, 403)
+await call('/api/v1/events', 'POST', '{', {
+  'content-type': 'application/json',
+  origin: base,
+}, 400)
 await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN })
 await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN }, null, 409)
 const { token, id } = await api('login', { ...creds, mobile: true })

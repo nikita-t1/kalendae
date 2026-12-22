@@ -34,7 +34,7 @@ The relevant code is under web/server/routes, web/server/middleware and web/serv
 
 ## REST endpoints
 
-All entries below are relative to `/api/v1/`. The dispatcher is `web/server/routes/api/v1/[...path].ts`. Browser POSTs use JSON and the configured origin. Android sends the client header and, after login, a bearer token. The Android header alone does not grant account access. DAV uses separate app passwords. The server validates the configured origin at startup. See [security](../SECURITY.md) for private HTTP testing.
+All entries below are relative to `/api/v1/`. Each endpoint and HTTP method has a file in `web/server/api/v1/`. The wrappers in `web/server/utils/api.ts` enforce no-store responses, request checks, authentication and error mapping. Only setup and login use public wrappers. DAV keeps a path dispatcher for PROPFIND and REPORT with XML, property and resource operations in `web/server/dav/`. Browser POSTs use JSON and the configured origin. Android sends the client header and, after login, a bearer token. The Android header alone does not grant account access. DAV uses separate app passwords. The server validates the configured origin at startup. See [security](../SECURITY.md) for private HTTP testing.
 
 | Method and path | Behavior |
 |---|---|
