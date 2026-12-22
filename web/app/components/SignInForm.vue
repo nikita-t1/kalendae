@@ -5,21 +5,20 @@ const { busy, error, run } = useAction();
 const setup = defineModel<boolean>({ required: true });
 defineProps<{ serverError: string }>();
 const credentials = reactive({ name: '', password: '', setupToken: '' });
+
+function signIn() {
+  return run(async () => {
+    await login(setup.value ? 'setup' : 'login', credentials);
+    credentials.password = '';
+    credentials.setupToken = '';
+    setup.value = false;
+  });
+}
 </script>
 
 <template>
   <main class="welcome">
-    <form
-      class="box"
-      @submit.prevent="
-        run(async () => {
-          await login(setup ? 'setup' : 'login', credentials);
-          credentials.password = '';
-          credentials.setupToken = '';
-          setup = false;
-        })
-      "
-    >
+    <form class="box" @submit.prevent="signIn">
       <h1><img src="/icon.svg" alt="" width="30" height="30" /> kalendae</h1>
       <h2>
         {{
@@ -29,7 +28,12 @@ const credentials = reactive({ name: '', password: '', setupToken: '' });
         }}
       </h2>
       <p v-if="setup && pending" role="alert">
-        {{ t('Unsent edits are saved here. Use another browser profile for setup.', 'Hier sind ungesendete Änderungen gespeichert. Für die Einrichtung ein anderes Browserprofil verwenden.') }}
+        {{
+          t(
+            'Unsent edits are saved here. Use another browser profile for setup.',
+            'Hier sind ungesendete Änderungen gespeichert. Für die Einrichtung ein anderes Browserprofil verwenden.',
+          )
+        }}
       </p>
       <label v-if="setup"
         >Setup token<input

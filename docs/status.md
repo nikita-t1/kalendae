@@ -194,3 +194,7 @@ Flutter analysis and 19 host tests passed, including two new planner model cases
 After extracting the HTTP transport and Drift cache, Flutter analysis, all 19 host tests and the separately seeded live Flutter case passed. The live test uses the same profile and calendar export methods as the UI. It checked the exported ICS, replayed an offline edit in a second store and created a calendar. No database migration was required.
 
 The debug APK for `lol.soymilk.kalendae` built with version `0.1.0-alpha.5-dev` and code 62253732. apksigner verified the prior local certificate, zipalign passed, and the packaged manifest lists SyncJob. No physical device installation, reboot or OS background scheduling test was run.
+
+## Vue form actions
+
+Moved multi-step sign-in, subscription, sharing, history, session and inbox actions into named Vue handlers. Nuxt type checking and all three web test files passed. The combined production build passed the disposable PostgreSQL service, DAV, restart persistence, live Flutter and both Chromium suites. The restart probe recovered after one connection reset. Chromium reported its expected network error during simulated offline use and synced the event after reconnecting. Docker removed the disposable project and its volume.

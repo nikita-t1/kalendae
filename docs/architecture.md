@@ -13,7 +13,7 @@ SWAG terminates HTTPS. It forwards the full path and method to a single Nuxt/Nit
 | /ical/&lt;secret&gt;.ics | Read-only publication of one calendar. Treat the whole URL as a credential. |
 | /health | Readiness check with a database query. |
 
-The relevant code is under web/server/routes, web/server/middleware and web/server/utils. See tests/service.mjs for executable request examples. Never run these fixtures against a personal installation.
+REST handlers live in `web/server/api/v1/`. Other routes, middleware and shared utilities live in `web/server/routes/`, `web/server/middleware/` and `web/server/utils/`. See tests/service.mjs for executable request examples. Never run these fixtures against a personal installation.
 
 ## Data path
 

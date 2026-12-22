@@ -2,14 +2,11 @@
 import { Download } from 'lucide-vue-next';
 const { t } = usePreferences();
 const { calendarList } = useCalendars();
-
 </script>
 
 <template>
   <section>
-    <h2>
-      <Download />{{ t('Export calendars', 'Kalender exportieren') }}
-    </h2>
+    <h2><Download />{{ t('Export calendars', 'Kalender exportieren') }}</h2>
     <p>
       {{
         t(

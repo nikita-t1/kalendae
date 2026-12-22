@@ -2,7 +2,6 @@
 import { CalendarDays } from 'lucide-vue-next';
 defineProps<{ labels: Record<string, string> }>();
 const { prefs, t } = usePreferences();
-
 </script>
 
 <template>
@@ -35,10 +34,7 @@ const { prefs, t } = usePreferences();
     >
     <label class="line"
       ><input type="checkbox" v-model="prefs.showLocation" />{{
-        t(
-          'Show locations in the day view',
-          'Orte in der Tagesansicht anzeigen',
-        )
+        t('Show locations in the day view', 'Orte in der Tagesansicht anzeigen')
       }}</label
     >
   </section>

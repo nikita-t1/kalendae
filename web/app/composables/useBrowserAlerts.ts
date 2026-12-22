@@ -2,7 +2,10 @@ import { state, expired } from '~/repository';
 import { occurrences, type Entry } from '~~/shared/calendar';
 import { DateTime } from 'luxon';
 
-export function useBrowserAlerts(active: ComputedRef<Entry[]>, settings: ReturnType<typeof usePreferences>) {
+export function useBrowserAlerts(
+  active: ComputedRef<Entry[]>,
+  settings: ReturnType<typeof usePreferences>,
+) {
   const { prefs, t } = settings;
   async function alerts() {
     const s = state.value;
@@ -53,7 +56,9 @@ export function useBrowserAlerts(active: ComputedRef<Entry[]>, settings: ReturnT
   }
 
   const timer = setInterval(() => {
-    alerts().catch(() => { prefs.alerts = false; });
+    alerts().catch(() => {
+      prefs.alerts = false;
+    });
   }, 30000);
   onUnmounted(() => clearInterval(timer));
 }

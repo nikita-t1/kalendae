@@ -25,7 +25,8 @@ function createPreferences() {
   return { prefs, t, weather: useWeather(prefs) };
 }
 
-const key: InjectionKey<ReturnType<typeof createPreferences>> = Symbol('preferences');
+const key: InjectionKey<ReturnType<typeof createPreferences>> =
+  Symbol('preferences');
 
 export function providePreferences() {
   const settings = createPreferences();

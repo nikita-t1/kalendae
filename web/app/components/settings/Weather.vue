@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { CloudSun, Search, MapPin } from 'lucide-vue-next';
 const { prefs, t, weather } = usePreferences();
-const { city, places, searching, searchStatus, unavailable, searchCity, choosePlace } = weather;
+const {
+  city,
+  places,
+  searching,
+  searchStatus,
+  unavailable,
+  searchCity,
+  choosePlace,
+} = weather;
 </script>
 
 <template>
@@ -34,10 +42,7 @@ const { city, places, searching, searchStatus, unavailable, searchCity, choosePl
         required
         maxlength="80"
       />
-      <button
-        class="primary"
-        :disabled="searching || city.trim().length < 2"
-      >
+      <button class="primary" :disabled="searching || city.trim().length < 2">
         <Search />{{ t('Search', 'Suchen') }}
       </button>
     </form>

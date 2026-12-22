@@ -1,6 +1,18 @@
 <script setup lang="ts">
-import { CalendarDays, CalendarRange, Trash2, Plus, Check, Settings, Settings2, Bell,
-  CloudCheck, CloudOff, CloudUpload, PanelLeft } from 'lucide-vue-next';
+import {
+  CalendarDays,
+  CalendarRange,
+  Trash2,
+  Plus,
+  Check,
+  Settings,
+  Settings2,
+  Bell,
+  CloudCheck,
+  CloudOff,
+  CloudUpload,
+  PanelLeft,
+} from 'lucide-vue-next';
 import { state, sync, syncing, problem, pending } from '~/repository';
 import type { Calendar } from '~~/shared/calendar';
 import type { Section } from '~/navigation';
@@ -15,14 +27,18 @@ const emit = defineEmits<{
 }>();
 const { t, prefs } = usePreferences();
 const { calendarList } = useCalendars();
+
+function toggleCalendar(id: string) {
+  prefs.hidden = prefs.hidden.includes(id)
+    ? prefs.hidden.filter((item) => item !== id)
+    : [...prefs.hidden, id];
+}
 </script>
 
 <template>
   <aside v-if="state">
     <h1>
-      <img src="/icon.svg" alt="" width="26" height="26" /><span
-        >kalendae</span
-      >
+      <img src="/icon.svg" alt="" width="26" height="26" /><span>kalendae</span>
     </h1>
     <button
       class="primary new"
@@ -55,17 +71,14 @@ const { calendarList } = useCalendars();
       /><span>{{ label }}</span>
     </button>
     <button class="group" @click="emit('manage')" aria-label="Add calendar">
-      <span>{{ t('My calendars', 'Meine Kalender') }}</span><Plus />
+      <span>{{ t('My calendars', 'Meine Kalender') }}</span
+      ><Plus />
     </button>
     <div v-for="c in calendarList" :key="c.id" class="row">
       <button
         :aria-pressed="!prefs.hidden.includes(c.id)"
         :title="c.name"
-        @click="
-          prefs.hidden = prefs.hidden.includes(c.id)
-            ? prefs.hidden.filter((i) => i !== c.id)
-            : [...prefs.hidden, c.id]
-        "
+        @click="toggleCalendar(c.id)"
       >
         <i
           :style="{
@@ -113,9 +126,18 @@ const { calendarList } = useCalendars();
         :aria-label="labels.settings"
         :title="labels.settings"
       >
-        <b class="avatar" :style="{ backgroundColor: state.user.avatarColor, color: state.user.avatarColor ? 'white' : undefined }">{{ Array.from(state.user.displayName || state.user.name)[0]?.toUpperCase() }}</b><span>{{
-          labels.settings
-        }}</span
+        <b
+          class="avatar"
+          :style="{
+            backgroundColor: state.user.avatarColor,
+            color: state.user.avatarColor ? 'white' : undefined,
+          }"
+          >{{
+            Array.from(
+              state.user.displayName || state.user.name,
+            )[0]?.toUpperCase()
+          }}</b
+        ><span>{{ labels.settings }}</span
         ><Settings />
       </button>
     </footer>

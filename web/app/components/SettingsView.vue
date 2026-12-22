@@ -1,10 +1,21 @@
 <script setup lang="ts">
-import { Download, Info, CloudSun, CalendarDays, Palette, CalendarPlus, ShieldCheck, UserRound, Users, ArrowLeft } from 'lucide-vue-next';
+import {
+  Download,
+  Info,
+  CloudSun,
+  CalendarDays,
+  Palette,
+  CalendarPlus,
+  ShieldCheck,
+  UserRound,
+  Users,
+  ArrowLeft,
+} from 'lucide-vue-next';
 import { state } from '~/repository';
 const { t } = usePreferences();
 defineProps<{ labels: Record<string, string> }>();
 const emit = defineEmits<{ back: [] }>();
-const panel = defineModel<string>({required: true});
+const panel = defineModel<string>({ required: true });
 const panels = computed(() => [
   { id: 'profile', icon: UserRound, label: t('Profile', 'Profil') },
   {

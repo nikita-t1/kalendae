@@ -20,50 +20,46 @@ async function toggleAlerts() {
   if (!prefs.alerts)
     throw Error(t('Notifications blocked', 'Benachrichtigungen blockiert'));
 }
+
+function createPassword() {
+  return run(async () => {
+    const password = await api('passwords', { label: 'Thunderbird' });
+    secret.value = password.token;
+    await refreshAccess();
+  });
+}
+
+function revoke(key: string) {
+  return run(async () => {
+    await api('revoke', { key });
+    await refreshAccess();
+  });
+}
 </script>
 
 <template>
   <section>
     <h2>
-      <ShieldCheck />{{
-        t('Notifications & access', 'Hinweise und Zugriff')
-      }}
+      <ShieldCheck />{{ t('Notifications & access', 'Hinweise und Zugriff') }}
     </h2>
     <button @click="run(toggleAlerts)">
       <Bell />{{
-        t(
-          'Browser alerts while open',
-          'Browser-Hinweise bei geöffneter App',
-        )
+        t('Browser alerts while open', 'Browser-Hinweise bei geöffneter App')
       }}
       · {{ prefs.alerts ? t('On', 'An') : t('Off', 'Aus') }}
     </button>
     <h3>Thunderbird · CalDAV</h3>
-    <button
-      @click="
-        run(async () => {
-          secret = (await api('passwords', { label: 'Thunderbird' }))
-            .token;
-          await refreshAccess();
-        })
-      "
-    >
+    <button @click="createPassword">
       {{ t('Create app password', 'App-Passwort erstellen') }}
     </button>
     <h3>{{ t('Other sessions & feeds', 'Sitzungen und Abos') }}</h3>
     <div
       class="row"
       v-for="s in [...accessList.sessions, ...accessList.feeds]"
+      :key="s.key"
     >
       {{ s.label || (s.cal && cal(s.cal)?.name) }} · {{ s.key.slice(0, 6)
-      }}<button
-        @click="
-          run(async () => {
-            await api('revoke', { key: s.key });
-            await refreshAccess();
-          })
-        "
-      >
+      }}<button @click="revoke(s.key)">
         {{ t('Revoke', 'Widerrufen') }}
       </button>
     </div>

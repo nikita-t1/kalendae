@@ -1,13 +1,27 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, CalendarCheck, CalendarRange,
-  Plus, CloudUpload, Settings2, Search, Menu, X } from 'lucide-vue-next';
+import {
+  ChevronLeft,
+  ChevronRight,
+  CalendarCheck,
+  CalendarRange,
+  Plus,
+  CloudUpload,
+  Settings2,
+  Search,
+  Menu,
+  X,
+} from 'lucide-vue-next';
 import { api, newId, start, sync, state, expired, enqueue } from '~/repository';
 import { sections, type Section } from '~/navigation';
 import { type Entry, type Calendar } from '~~/shared/calendar';
 import { DateTime as D } from 'luxon';
 import './style.css';
 const settings = providePreferences();
-const { prefs, t, weather: { choosePlace } } = settings;
+const {
+  prefs,
+  t,
+  weather: { choosePlace },
+} = settings;
 const { writable, cal } = useCalendars();
 const { run, error } = useAction();
 const eventToEdit = shallowRef<Entry>();
@@ -40,8 +54,13 @@ const dialog = ref<HTMLDialogElement>(),
   setup = ref(false),
   search = ref<HTMLInputElement>();
 
-const { active, deleted, days, agenda, instances, on, time } =
-  useAgenda(day, week, query, view, prefs);
+const { active, deleted, days, agenda, instances, eventsOn, time } = useAgenda(
+  day,
+  week,
+  query,
+  view,
+  prefs,
+);
 useBrowserAlerts(active, settings);
 const modalOpen = (s: string) => {
   error.value = '';
@@ -170,18 +189,41 @@ onMounted(async () => {
   ready.value = true;
 });
 onUnmounted(() => window.removeEventListener('keydown', keypress));
+
+function dismissInbox() {
+  return run(async () => {
+    const latest = state.value?.inbox[0];
+    if (latest) await api('dismiss', { rev: latest.rev });
+    await sync();
+    close();
+  });
+}
 </script>
 
 <template>
   <main v-if="!ready" class="welcome">kalendae</main>
-  <SignInForm v-else-if="!state || expired" v-model="setup" :server-error="error" />
+  <SignInForm
+    v-else-if="!state || expired"
+    v-model="setup"
+    :server-error="error"
+  />
   <div v-else class="shell" :class="{ collapsed, drawer }">
     <div v-if="drawer" class="shade" @click="drawer = false"></div>
     <CalendarSidebar
-      v-model="collapsed" :view="view" :labels="labels"
-      @create="edit()" @manage="manage" @navigate="goto" @inbox="modalOpen('inbox')"
+      v-model="collapsed"
+      :view="view"
+      :labels="labels"
+      @create="edit()"
+      @manage="manage"
+      @navigate="goto"
+      @inbox="modalOpen('inbox')"
     />
-    <SettingsView v-if="view === 'settings'" v-model="panel" :labels="labels" @back="goto('calendar')" />
+    <SettingsView
+      v-if="view === 'settings'"
+      v-model="panel"
+      :labels="labels"
+      @back="goto('calendar')"
+    />
     <section v-else class="workspace">
       <header>
         <button class="phone" @click="drawer = true" aria-label="Menu">
@@ -206,7 +248,8 @@ onUnmounted(() => window.removeEventListener('keydown', keypress));
           "
           aria-label="Today"
         >
-          <span>{{ t('Today', 'Heute') }}</span><CalendarCheck class="phone" />
+          <span>{{ t('Today', 'Heute') }}</span
+          ><CalendarCheck class="phone" />
         </button>
         <div class="search">
           <Search /><input
@@ -259,7 +302,8 @@ onUnmounted(() => window.removeEventListener('keydown', keypress));
           ><button v-for="o in instances" :key="o.id + o.a" @click="edit(o)">
             {{ o.a.toFormat('dd LLL yyyy') }} ·
             {{ o.day ? t('All day', 'Ganztägig') : time(o.a) }}
-            <strong>{{ o.title }}</strong><CloudUpload v-if="o.pending" />
+            <strong>{{ o.title }}</strong
+            ><CloudUpload v-if="o.pending" />
           </button>
           <p v-if="!instances.length">
             {{ t('No matching events', 'Keine Termine') }}
@@ -267,9 +311,15 @@ onUnmounted(() => window.removeEventListener('keydown', keypress));
         >
       </div>
       <CalendarSplit
-        v-else v-model:selected="selected" v-model:week="week"
-        :day="day" :days="days" :on="on" :time="time"
-        @edit="edit" @shift="shift"
+        v-else
+        v-model:selected="selected"
+        v-model:week="week"
+        :day="day"
+        :days="days"
+        :events-on="eventsOn"
+        :time="time"
+        @edit="edit"
+        @shift="shift"
       />
       <button class="fab phone" @click="edit()" aria-label="New event">
         <Plus />
@@ -277,8 +327,18 @@ onUnmounted(() => window.removeEventListener('keydown', keypress));
     </section>
     <dialog ref="dialog" @cancel="close">
       <button class="x" @click="close" aria-label="Close"><X /></button>
-      <EventEditor v-if="modal === 'event'" :entry="eventToEdit" :day="day" @close="close" @change="change" />
-      <CalendarEditor v-if="modal === 'calendar'" :calendar="calendarToEdit" @close="close" />
+      <EventEditor
+        v-if="modal === 'event'"
+        :entry="eventToEdit"
+        :day="day"
+        @close="close"
+        @change="change"
+      />
+      <CalendarEditor
+        v-if="modal === 'calendar'"
+        :calendar="calendarToEdit"
+        @close="close"
+      />
       <template v-if="modal === 'inbox'">
         <h2>{{ t('Shared calendars', 'Geteilte Kalender') }}</h2>
         <p v-for="note in state.inbox" :key="note.rev">
@@ -290,17 +350,7 @@ onUnmounted(() => window.removeEventListener('keydown', keypress));
           }}
           · {{ new Date(note.at).toLocaleString() }}
         </p>
-        <button
-          class="primary"
-          @click="
-            run(async () => {
-              if (state?.inbox[0])
-                await api('dismiss', { rev: state.inbox[0].rev });
-              await sync();
-              close();
-            })
-          "
-        >
+        <button class="primary" @click="dismissInbox">
           {{ t('Mark as read', 'Als gelesen markieren') }}
         </button>
       </template>

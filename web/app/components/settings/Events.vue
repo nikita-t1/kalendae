@@ -3,7 +3,6 @@ import { CalendarPlus } from 'lucide-vue-next';
 import ReminderList from '~/ReminderList.vue';
 const { prefs, t } = usePreferences();
 const { writable } = useCalendars();
-
 </script>
 
 <template>
@@ -13,9 +12,7 @@ const { writable } = useCalendars();
       >{{ t('Default calendar', 'Standardkalender')
       }}<select v-model="prefs.defaultCalendar">
         <option value="">
-          {{
-            t('First writable calendar', 'Erster bearbeitbarer Kalender')
-          }}
+          {{ t('First writable calendar', 'Erster bearbeitbarer Kalender') }}
         </option>
         <option v-for="c in writable" :value="c.id">{{ c.name }}</option>
       </select></label

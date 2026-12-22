@@ -1,18 +1,34 @@
 <script setup lang="ts">
-import { CalendarDays, ChevronLeft, ChevronRight, CloudUpload, Repeat2, Clock, MapPin, Plus } from 'lucide-vue-next';
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  CloudUpload,
+  Repeat2,
+  Clock,
+  MapPin,
+  Plus,
+} from 'lucide-vue-next';
 import { DateTime as D } from 'luxon';
 import type { Entry, occurrences } from '~~/shared/calendar';
 
 defineProps<{
   day: D;
   days: D[];
-  on: (day: D) => ReturnType<typeof occurrences>;
+  eventsOn: (day: D) => ReturnType<typeof occurrences>;
   time: (value: D) => string;
 }>();
 const selected = defineModel<D>('selected', { required: true });
 const week = defineModel<boolean>('week', { required: true });
-const emit = defineEmits<{ edit: [entry?: Entry]; shift: [amount: number, month?: boolean] }>();
-const { prefs, t, weather: { days: forecast } } = usePreferences();
+const emit = defineEmits<{
+  edit: [entry?: Entry];
+  shift: [amount: number, month?: boolean];
+}>();
+const {
+  prefs,
+  t,
+  weather: { days: forecast },
+} = usePreferences();
 const { cal } = useCalendars();
 const now = () => D.now().setZone(prefs.zone);
 
@@ -72,7 +88,7 @@ const begin = (e: TouchEvent) => {
           </button>
           <div class="chips">
             <button
-              v-for="o in on(d).slice(0, prefs.chipCount)"
+              v-for="o in eventsOn(d).slice(0, prefs.chipCount)"
               :key="o.id + o.a"
               :style="{ '--color': cal(o.calendarId).color }"
               @click.stop="
@@ -85,8 +101,11 @@ const begin = (e: TouchEvent) => {
                 v-else-if="o.rule"
               /><span>{{ o.title }}</span>
             </button>
-            <button class="overflow" v-if="on(d).length > prefs.chipCount">
-              +{{ on(d).length - prefs.chipCount }}
+            <button
+              class="overflow"
+              v-if="eventsOn(d).length > prefs.chipCount"
+            >
+              +{{ eventsOn(d).length - prefs.chipCount }}
             </button>
           </div>
         </div></template
@@ -121,7 +140,7 @@ const begin = (e: TouchEvent) => {
           >Open-Meteo</a
         >
       </div>
-      <div v-if="!on(day).length" class="empty">
+      <div v-if="!eventsOn(day).length" class="empty">
         <CalendarDays />
         <p>
           {{ t('No events for this day', 'Keine Termine an diesem Tag') }}
@@ -132,7 +151,7 @@ const begin = (e: TouchEvent) => {
       </div>
       <button
         class="card"
-        v-for="o in on(day)"
+        v-for="o in eventsOn(day)"
         :key="o.id + o.a"
         :style="{ '--color': cal(o.calendarId).color }"
         @click="emit('edit', o)"
@@ -144,9 +163,7 @@ const begin = (e: TouchEvent) => {
           <strong>{{ o.title }}</strong>
           <p>
             <Clock />{{
-              o.day
-                ? t('All day', 'Ganztägig')
-                : time(o.a) + ' – ' + time(o.b)
+              o.day ? t('All day', 'Ganztägig') : time(o.a) + ' – ' + time(o.b)
             }}<Repeat2 v-if="o.rule" />
           </p>
           <p v-if="prefs.showLocation && o.location">

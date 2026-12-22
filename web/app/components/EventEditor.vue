@@ -102,6 +102,13 @@ function save() {
     emit('close');
   });
 }
+
+function showHistory() {
+  return run(async () => {
+    if (original.value)
+      versions.value = await api('history?id=' + original.value.id);
+  });
+}
 </script>
 
 <template>
@@ -119,10 +126,7 @@ function save() {
       <label
         >{{ t('Calendar', 'Kalender')
         }}<select v-model="draft.calendarId" :disabled="!!original">
-          <option
-            v-for="c in original ? calendarList : writable"
-            :value="c.id"
-          >
+          <option v-for="c in original ? calendarList : writable" :value="c.id">
             {{ c.name }}
           </option>
         </select></label
@@ -141,9 +145,7 @@ function save() {
             :type="allDay ? 'date' : 'datetime-local'" /></label
         ><label
           >{{
-            allDay
-              ? t('End (exclusive)', 'Ende (exklusiv)')
-              : t('End', 'Ende')
+            allDay ? t('End (exclusive)', 'Ende (exklusiv)') : t('End', 'Ende')
           }}<input
             required
             v-model="draft.end"
@@ -183,8 +185,7 @@ function save() {
         >{{ t('Location', 'Ort') }}<input v-model="draft.location"
       /></label>
       <label
-        >{{ t('Notes', 'Notizen')
-        }}<textarea v-model="draft.notes"></textarea>
+        >{{ t('Notes', 'Notizen') }}<textarea v-model="draft.notes"></textarea>
       </label>
       <label>URL<input type="url" v-model="draft.url" /></label>
       <div class="row">
@@ -203,21 +204,13 @@ function save() {
           <Trash2 />{{ t('Delete', 'Löschen') }}
         </button>
       </div>
-      <button
-        v-if="original"
-        type="button"
-        @click="
-          run(
-            async () =>
-              (versions = await api('history?id=' + original!.id)),
-          )
-        "
-      >
+      <button v-if="original" type="button" @click="showHistory">
         {{ t('Show history', 'Verlauf') }}
       </button>
       <button
         type="button"
         v-for="v in versions"
+        :key="v.rev"
         @click="emit('change', original!, 'restore', v.rev)"
       >
         {{ t('Restore', 'Wiederherstellen') }}

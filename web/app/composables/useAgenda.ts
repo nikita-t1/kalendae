@@ -2,8 +2,13 @@ import type { DateTime as D } from 'luxon';
 import { occurrences, type Entry } from '~~/shared/calendar';
 import { state } from '~/repository';
 
-export function useAgenda(day: ComputedRef<D>, week: Ref<boolean>, query: Ref<string>,
-  view: ComputedRef<string>, prefs: ReturnType<typeof usePreferences>['prefs']) {
+export function useAgenda(
+  day: ComputedRef<D>,
+  week: Ref<boolean>,
+  query: Ref<string>,
+  view: ComputedRef<string>,
+  prefs: ReturnType<typeof usePreferences>['prefs'],
+) {
   const active = computed(
     () =>
       state.value?.events.filter(
@@ -26,8 +31,9 @@ export function useAgenda(day: ComputedRef<D>, week: Ref<boolean>, query: Ref<st
     const end = week.value
       ? f.plus({ days: 7 })
       : first(day.value.endOf('month').startOf('day')).plus({ days: 7 });
-    return Array.from({ length: Math.round(end.diff(f, 'days').days) }, (_, i) =>
-      f.plus({ days: i }),
+    return Array.from(
+      { length: Math.round(end.diff(f, 'days').days) },
+      (_, i) => f.plus({ days: i }),
     );
   });
   const agenda = computed(() => view.value === 'agenda' || !!query.value);
@@ -40,8 +46,8 @@ export function useAgenda(day: ComputedRef<D>, week: Ref<boolean>, query: Ref<st
       .flatMap((x) => occurrences(x, a, b))
       .sort((x, y) => +x.a - +y.a);
   });
-  const on = (d: D) =>
+  const eventsOn = (d: D) =>
     instances.value.filter((o) => o.a < d.plus({ days: 1 }) && o.b > d);
   const time = (d: D) => d.toFormat(prefs.ampm ? 'h:mm a' : 'HH:mm');
-  return { active, deleted, days, agenda, instances, on, time };
+  return { active, deleted, days, agenda, instances, eventsOn, time };
 }

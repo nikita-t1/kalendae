@@ -53,168 +53,163 @@ if (c) {
   Object.assign(calForm, { id: c.id, name: c.name, color: c.color });
   onMounted(() => run(refreshAccess));
 }
+
+function saveCalendar() {
+  return run(async () => {
+    await api('calendars', calForm);
+    await sync();
+    close();
+  });
+}
+
+function subscribe() {
+  return run(async () => {
+    await api('subscribe', { ...subscription, lang: prefs.lang });
+    subscription.url = '';
+    await sync();
+    close();
+  });
+}
+
+function refreshSubscription() {
+  return run(async () => {
+    await api('refresh', { id: calForm.id });
+    await sync();
+  });
+}
+
+function unsubscribe() {
+  return run(async () => {
+    if (!confirm(t('Remove subscription?', 'Abo entfernen?'))) return;
+    await api('unsubscribe', { id: calForm.id });
+    await sync();
+    close();
+  });
+}
+
+function share() {
+  return run(async () => {
+    await api('share', { ...sharing, calendarId: calForm.id });
+    await refreshAccess();
+  });
+}
+
+function createLink() {
+  return run(async () => {
+    const feed = await api('feeds', { calendarId: calForm.id });
+    secret.value = feed.url;
+  });
+}
 </script>
 
 <template>
-    <h2>{{ t('Calendar', 'Kalender') }}</h2>
-    <form
-      v-if="!calForm.id || cal(calForm.id)?.role === 'owner'"
-      @submit.prevent="
-        run(async () => {
-          await api('calendars', calForm);
-          await sync();
-          close();
-        })
-      "
-    >
-      <label>Name<input v-model="calForm.name" required /></label>
-      <label
-        >{{ t('Color', 'Farbe')
-        }}<input type="color" v-model="calForm.color"
-      /></label>
-      <button class="primary">{{ t('Save', 'Speichern') }}</button>
-    </form>
-    <details v-if="!calForm.id">
-      <summary>
-        {{ t('Public holidays & subscriptions', 'Feiertage und Abos') }}
-      </summary>
-      <form
-        @submit.prevent="
-          run(async () => {
-            await api('subscribe', { ...subscription, lang: prefs.lang });
-            subscription.url = '';
-            await sync();
-            close();
-          })
-        "
-      >
-        <select v-model="subscription.type">
-          <option value="holidays">
-            {{ t('Public holidays', 'Feiertage') }}
-          </option>
-          <option value="ics">WebCal / ICS</option>
-        </select>
-        <input v-model="subscription.name" placeholder="Name" required />
-        <template v-if="subscription.type === 'holidays'">
-          <label
-            >{{ t('Country code', 'Ländercode')
-            }}<input v-model="subscription.country" required maxlength="2"
-          /></label>
-          <label
-            >{{ t('Region code (optional)', 'Region (optional)')
-            }}<input
-              v-model="subscription.region"
-              placeholder="BE, BY, NW…"
-              list="regions"
-          /></label>
-          <datalist id="regions">
-            <option
-              v-for="r in 'BB BE BW BY HB HE HH MV NI NW RP SH SL SN ST TH'.split(
-                ' ',
-              )"
-              :value="r"
-            />
-          </datalist>
-          <small>date-holidays · CC BY-SA 4.0</small>
-        </template>
-        <input
-          v-else
-          v-model="subscription.url"
-          type="url"
-          required
-          placeholder="https://…/calendar.ics"
-        />
-        <button class="primary">{{ t('Subscribe', 'Abonnieren') }}</button>
-      </form>
-    </details>
-    <template v-if="calForm.id">
-      <template v-if="cal(calForm.id)?.source">
-        <p>
-          {{
-            cal(calForm.id)?.failed
-              ? t('Refresh failed', 'Aktualisieren fehlgeschlagen')
-              : t('Read only', 'Schreibgeschützt')
-          }}
-        </p>
-        <button
-          @click="
-            run(async () => {
-              await api('refresh', { id: calForm.id });
-              await sync();
-            })
-          "
-        >
-          {{ t('Refresh', 'Aktualisieren') }}
-        </button>
-        <button
-          @click="
-            run(async () => {
-              if (confirm(t('Remove subscription?', 'Abo entfernen?'))) {
-                await api('unsubscribe', { id: calForm.id });
-                await sync();
-                close();
-              }
-            })
-          "
-        >
-          {{ t('Unsubscribe', 'Abo entfernen') }}
-        </button></template
-      >
-      <a :href="'/api/v1/export?id=' + calForm.id">Export .ics</a>
-      <label v-if="cal(calForm.id)?.role !== 'viewer'"
-        >Import .ics<input type="file" accept=".ics" @change="importFile"
-      /></label>
-      <button v-if="imported.length" @click="importEvents">
-        Import {{ imported.length }}
-      </button>
-      <template v-if="cal(calForm.id)?.role === 'owner'">
-        <h3>{{ t('Share with a user', 'Mit Benutzer teilen') }}</h3>
-        <form
-          @submit.prevent="
-            run(async () => {
-              await api('share', { ...sharing, calendarId: calForm.id });
-              await refreshAccess();
-            })
-          "
-        >
-          <input
-            v-model="sharing.name"
-            required
-            :placeholder="t('Username', 'Benutzername')"
+  <h2>{{ t('Calendar', 'Kalender') }}</h2>
+  <form
+    v-if="!calForm.id || cal(calForm.id)?.role === 'owner'"
+    @submit.prevent="saveCalendar"
+  >
+    <label>Name<input v-model="calForm.name" required /></label>
+    <label
+      >{{ t('Color', 'Farbe') }}<input type="color" v-model="calForm.color"
+    /></label>
+    <button class="primary">{{ t('Save', 'Speichern') }}</button>
+  </form>
+  <details v-if="!calForm.id">
+    <summary>
+      {{ t('Public holidays & subscriptions', 'Feiertage und Abos') }}
+    </summary>
+    <form @submit.prevent="subscribe">
+      <select v-model="subscription.type">
+        <option value="holidays">
+          {{ t('Public holidays', 'Feiertage') }}
+        </option>
+        <option value="ics">WebCal / ICS</option>
+      </select>
+      <input v-model="subscription.name" placeholder="Name" required />
+      <template v-if="subscription.type === 'holidays'">
+        <label
+          >{{ t('Country code', 'Ländercode')
+          }}<input v-model="subscription.country" required maxlength="2"
+        /></label>
+        <label
+          >{{ t('Region code (optional)', 'Region (optional)')
+          }}<input
+            v-model="subscription.region"
+            placeholder="BE, BY, NW…"
+            list="regions"
+        /></label>
+        <datalist id="regions">
+          <option
+            v-for="r in 'BB BE BW BY HB HE HH MV NI NW RP SH SL SN ST TH'.split(
+              ' ',
+            )"
+            :value="r"
           />
-          <select v-model="sharing.role">
-            <option value="viewer">{{ t('Viewer', 'Lesen') }}</option>
-            <option value="editor">{{ t('Editor', 'Bearbeiten') }}</option>
-            <option value="remove">{{ t('Remove', 'Entfernen') }}</option>
-          </select>
-          <button class="primary">{{ t('Apply', 'Übernehmen') }}</button>
-        </form>
-        <p
-          v-for="m in accessList.members.filter(
-            (x) => x.cal === calForm.id,
-          )"
-        >
-          {{ m.name }} · {{ m.role }}
-        </p>
-        <h3>WebCal</h3>
-        <button
-          @click="
-            run(
-              async () =>
-                (secret = (await api('feeds', { calendarId: calForm.id }))
-                  .url),
-            )
-          "
-        >
-          {{
-            t(
-              'Create private subscription link',
-              'Privaten Abo-Link erstellen',
-            )
-          }}
-        </button>
-      </template></template
+        </datalist>
+        <small>date-holidays · CC BY-SA 4.0</small>
+      </template>
+      <input
+        v-else
+        v-model="subscription.url"
+        type="url"
+        required
+        placeholder="https://…/calendar.ics"
+      />
+      <button class="primary">{{ t('Subscribe', 'Abonnieren') }}</button>
+    </form>
+  </details>
+  <template v-if="calForm.id">
+    <template v-if="cal(calForm.id)?.source">
+      <p>
+        {{
+          cal(calForm.id)?.failed
+            ? t('Refresh failed', 'Aktualisieren fehlgeschlagen')
+            : t('Read only', 'Schreibgeschützt')
+        }}
+      </p>
+      <button @click="refreshSubscription">
+        {{ t('Refresh', 'Aktualisieren') }}
+      </button>
+      <button @click="unsubscribe">
+        {{ t('Unsubscribe', 'Abo entfernen') }}
+      </button></template
     >
+    <a :href="'/api/v1/export?id=' + calForm.id">Export .ics</a>
+    <label v-if="cal(calForm.id)?.role !== 'viewer'"
+      >Import .ics<input type="file" accept=".ics" @change="importFile"
+    /></label>
+    <button v-if="imported.length" @click="importEvents">
+      Import {{ imported.length }}
+    </button>
+    <template v-if="cal(calForm.id)?.role === 'owner'">
+      <h3>{{ t('Share with a user', 'Mit Benutzer teilen') }}</h3>
+      <form @submit.prevent="share">
+        <input
+          v-model="sharing.name"
+          required
+          :placeholder="t('Username', 'Benutzername')"
+        />
+        <select v-model="sharing.role">
+          <option value="viewer">{{ t('Viewer', 'Lesen') }}</option>
+          <option value="editor">{{ t('Editor', 'Bearbeiten') }}</option>
+          <option value="remove">{{ t('Remove', 'Entfernen') }}</option>
+        </select>
+        <button class="primary">{{ t('Apply', 'Übernehmen') }}</button>
+      </form>
+      <p
+        :key="m.name"
+        v-for="m in accessList.members.filter((x) => x.cal === calForm.id)"
+      >
+        {{ m.name }} · {{ m.role }}
+      </p>
+      <h3>WebCal</h3>
+      <button @click="createLink">
+        {{
+          t('Create private subscription link', 'Privaten Abo-Link erstellen')
+        }}
+      </button>
+    </template></template
+  >
   <output v-if="secret">{{ secret }}</output>
   <p v-if="error" role="alert">{{ error }}</p>
 </template>
