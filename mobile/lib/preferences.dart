@@ -22,9 +22,9 @@ class Preferences {
     }
     lastCheck = DateTime.now();
     try {
-      final data = await store.call('weather', current);
+      final daysForPlace = await store.forecast(current);
       if (place == current) {
-        days = data['days'] as Json;
+        days = daysForPlace;
         unavailable.value = false;
       }
     } catch (_) {

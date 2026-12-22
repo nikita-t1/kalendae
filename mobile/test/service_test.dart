@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:drift/native.dart';
@@ -21,10 +22,11 @@ void main() {
       final event = store.events.firstWhere(
         (e) => e['title'] == 'Climbing updated',
       );
-      final export = await store.request('export?id=${event['calendarId']}');
-      expect(export.headers['content-type'], startsWith('text/calendar'));
-      expect(export.body, contains('BEGIN:VCALENDAR'));
-      expect(export.body, contains('Climbing updated'));
+      final export = utf8.decode(
+        await store.exportCalendar(event['calendarId']),
+      );
+      expect(export, contains('BEGIN:VCALENDAR'));
+      expect(export, contains('Climbing updated'));
       store.token = '';
       await store.change('update', event, {'location': 'Boulder hall'});
       expect(store.pending, 1);
@@ -43,11 +45,7 @@ void main() {
       expect(saved['location'], 'Boulder hall');
       expect(saved['zone'], 'Europe/Berlin');
       store.token = token;
-      await store.call('profile', {
-        'displayName': 'Phone user',
-        'avatarColor': '#BE185D',
-      });
-      await store.sync();
+      await store.saveProfile('  Phone user  ', '#BE185D');
       expect(store.data!['user']['displayName'], 'Phone user');
       expect(store.data!['user']['avatarColor'], '#BE185D');
       await store.createCalendar('  Phone calendar  ', '#008577');

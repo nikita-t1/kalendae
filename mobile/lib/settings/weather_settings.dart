@@ -38,12 +38,12 @@ class _WeatherSettingsState extends State<WeatherSettings> {
       places = [];
     });
     try {
-      final response = await widget.store.call('weather', {
-        'city': city.text.trim(),
-        'language': Localizations.localeOf(context).languageCode,
-      });
+      final results = await widget.store.searchCities(
+        city.text,
+        Localizations.localeOf(context).languageCode,
+      );
       if (!mounted) return;
-      places = (response['places'] as List).cast<Json>();
+      places = results;
       empty = places.isEmpty;
     } catch (_) {
       failed = true;

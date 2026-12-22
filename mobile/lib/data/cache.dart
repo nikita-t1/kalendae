@@ -1,0 +1,80 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'json.dart';
+
+typedef PendingEdit = ({int sequence, Json operation});
+
+class Cache extends GeneratedDatabase {
+  Cache(super.e);
+
+  static Future<Cache> open() async {
+    final dir = await getApplicationSupportDirectory();
+    return Cache(NativeDatabase(File('${dir.path}/kalendae.sqlite')));
+  }
+
+  @override
+  int get schemaVersion => 1;
+  @override
+  Iterable<TableInfo<Table, dynamic>> get allTables => const [];
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await customStatement(
+        'create table snapshot (id integer primary key, payload text not null)',
+      );
+      await customStatement(
+        'create table jobs (seq integer primary key autoincrement, payload text not null)',
+      );
+    },
+  );
+  Future<void> put(Json data) => customStatement(
+    'insert or replace into snapshot values(1,?)',
+    [jsonEncode(data)],
+  );
+  Future<Json?> read() async {
+    final row = await customSelect(
+      'select payload from snapshot',
+    ).getSingleOrNull();
+    return row == null ? null : jsonDecode(row.read<String>('payload')) as Json;
+  }
+
+  // Changes made by another SQLite connection, including the headless engine.
+  Future<int> dataVersion() async => (await customSelect(
+    'PRAGMA data_version',
+  ).getSingle()).read<int>('data_version');
+
+  Future<List<PendingEdit>> jobs() async {
+    final rows = await customSelect('select * from jobs order by seq').get();
+    return [
+      for (final row in rows)
+        (
+          sequence: row.read<int>('seq'),
+          operation: jsonDecode(row.read<String>('payload')) as Json,
+        ),
+    ];
+  }
+
+  Future<void> clearSnapshot() => customStatement('delete from snapshot');
+
+  // Never replace another connection's newer snapshot. A skipped batch is
+  // safe to replay because its operation IDs remain in the queue.
+  Future<bool> reconcile(
+    Json snapshot,
+    List<int> completed,
+    int expectedVersion,
+  ) => transaction(() async {
+    if (await dataVersion() != expectedVersion) return false;
+    await put(snapshot);
+    for (final seq in completed) {
+      await customStatement('delete from jobs where seq=?', [seq]);
+    }
+    return true;
+  });
+
+  Future<void> append(Json op) =>
+      customStatement('insert into jobs(payload) values(?)', [jsonEncode(op)]);
+}

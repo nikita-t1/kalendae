@@ -21,11 +21,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
   Future<void> saveProfile() async {
     setState(() => saving = true);
     try {
-      await widget.store.call('profile', {
-        'displayName': displayName.text.trim(),
-        'avatarColor': avatarColor,
-      });
-      await widget.store.sync();
+      await widget.store.saveProfile(displayName.text, avatarColor);
       if (mounted) message('Profile saved', 'Profil gespeichert');
     } catch (_) {
       if (mounted) {
@@ -70,10 +66,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
       passwordStatus = '';
     });
     try {
-      await widget.store.call('password', {
-        'currentPassword': currentPassword.text,
-        'newPassword': next,
-      });
+      await widget.store.changePassword(currentPassword.text, next);
       if (!mounted) return;
       currentPassword.clear();
       newPassword.clear();

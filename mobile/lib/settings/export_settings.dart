@@ -17,22 +17,15 @@ class _ExportSettingsState extends State<ExportSettings> {
   Future<void> saveFile(Json calendar) async {
     setState(() => saving = true);
     try {
-      final result = await widget.store.request(
-        'export?id=${Uri.encodeQueryComponent(calendar['id'])}',
-      );
+      final bytes = await widget.store.exportCalendar(calendar['id']);
       if (!mounted) return;
-      if (!(result.headers['content-type'] ?? '').startsWith('text/calendar')) {
-        throw const FormatException();
-      }
       final name = calendar['name'].toString().replaceAll(
         RegExp(r'[^a-zA-Z0-9 _.-]'),
         '_',
       );
-      final saved = await const MethodChannel('kalendae/device')
-          .invokeMethod<bool>('export', {
-            'bytes': result.bodyBytes,
-            'name': '$name.ics',
-          });
+      final saved = await const MethodChannel(
+        'kalendae/device',
+      ).invokeMethod<bool>('export', {'bytes': bytes, 'name': '$name.ics'});
       if (mounted && saved == true) {
         message('Calendar saved', 'Kalender gespeichert');
       }

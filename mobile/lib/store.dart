@@ -1,87 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
-typedef Json = Map<String, dynamic>;
+import 'data/api.dart';
+import 'data/cache.dart';
+import 'data/json.dart';
 
-class Cache extends GeneratedDatabase {
-  Cache(super.e);
-  @override
-  int get schemaVersion => 1;
-  @override
-  Iterable<TableInfo<Table, dynamic>> get allTables => const [];
-  @override
-  MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
-      await customStatement(
-        'create table snapshot (id integer primary key, payload text not null)',
-      );
-      await customStatement(
-        'create table jobs (seq integer primary key autoincrement, payload text not null)',
-      );
-    },
-  );
-  Future<void> put(Json data) => customStatement(
-    'insert or replace into snapshot values(1,?)',
-    [jsonEncode(data)],
-  );
-  Future<Json?> read() async {
-    final row = await customSelect(
-      'select payload from snapshot',
-    ).getSingleOrNull();
-    return row == null ? null : jsonDecode(row.read<String>('payload')) as Json;
-  }
-
-  // Changes made by another SQLite connection, including the headless engine.
-  Future<int> dataVersion() async => (await customSelect(
-    'PRAGMA data_version',
-  ).getSingle()).read<int>('data_version');
-
-  Future<List<QueryRow>> jobs() =>
-      customSelect('select * from jobs order by seq').get();
-  Future<void> append(Json op) =>
-      customStatement('insert into jobs(payload) values(?)', [jsonEncode(op)]);
-}
-
-class RequestFailed implements Exception {
-  final int status;
-  final String message;
-  RequestFailed(this.status, this.message);
-  @override
-  String toString() => message;
-}
-
-Uri serverOrigin(String address, {bool allowLan = false}) {
-  final u = Uri.parse(address.trim());
-  final ip = InternetAddress.tryParse(u.host);
-  final local =
-      ip != null &&
-      ip.type == InternetAddressType.IPv4 &&
-      ip.address == u.host &&
-      RegExp(
-        r'^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)',
-      ).hasMatch(u.host);
-  if ((u.scheme != 'https' && !(allowLan && u.scheme == 'http' && local)) ||
-      u.host.isEmpty ||
-      u.userInfo.isNotEmpty ||
-      u.hasQuery ||
-      u.hasFragment ||
-      (u.path.isNotEmpty && u.path != '/') ||
-      u.port < 1 ||
-      u.port > 65535) {
-    throw const FormatException(
-      'Use HTTPS or enable HTTP for a private IPv4 address',
-    );
-  }
-  return u;
-}
+export 'data/api.dart' show RequestFailed, serverOrigin;
+export 'data/cache.dart' show Cache;
+export 'data/json.dart';
 
 class CalendarStore extends ChangeNotifier {
   final Cache db;
@@ -98,45 +28,16 @@ class CalendarStore extends ChangeNotifier {
   bool _retryable = false;
   CalendarStore(this.db, {bool background = false}) : _background = background;
   static Future<CalendarStore> open({bool background = false}) async {
-    final dir = await getApplicationSupportDirectory();
-    final s = CalendarStore(
-      Cache(NativeDatabase(File('${dir.path}/kalendae.sqlite'))),
-      background: background,
-    );
-    if (background) s._openedVersion = await s.db.dataVersion();
-    s.url = await s.storage.read(key: 'url') ?? '';
-    s.token = await s.storage.read(key: 'token') ?? '';
-    await s.refresh();
-    return s;
+    final store = CalendarStore(await Cache.open(), background: background);
+    if (background) store._openedVersion = await store.db.dataVersion();
+    store.url = await store.storage.read(key: 'url') ?? '';
+    store.token = await store.storage.read(key: 'token') ?? '';
+    await store.refresh();
+    return store;
   }
 
-  Future<http.Response> request(String path, [Json? payload]) async {
-    final origin = serverOrigin(url, allowLan: true);
-    final req =
-        http.Request(
-            payload == null ? 'GET' : 'POST',
-            Uri.parse('${origin.origin}/api/v1/$path'),
-          )
-          ..followRedirects = false
-          ..headers.addAll({
-            'X-Kalendae': 'android',
-            'Content-Type': 'application/json',
-            if (path != 'login' && token.isNotEmpty)
-              'Authorization': 'Bearer $token',
-          });
-    if (payload != null) req.bodyBytes = utf8.encode(jsonEncode(payload));
-    final response = await req
-        .send()
-        .then(http.Response.fromStream)
-        .timeout(const Duration(seconds: 12));
-    if (response.statusCode != 200) {
-      throw RequestFailed(
-        response.statusCode,
-        'HTTP ${response.statusCode} · $path',
-      );
-    }
-    return response;
-  }
+  Future<http.Response> request(String path, [Json? payload]) =>
+      sendRequest(path, url: url, token: token, payload: payload);
 
   Future<Json> call(String path, [Json? payload]) async {
     final response = await request(path, payload);
@@ -146,6 +47,50 @@ class CalendarStore extends ChangeNotifier {
   Future<void> createCalendar(String name, String color) async {
     await call('calendars', {'name': name.trim(), 'color': color});
     await sync();
+  }
+
+  Future<void> saveProfile(String displayName, String avatarColor) async {
+    await call('profile', {
+      'displayName': displayName.trim(),
+      'avatarColor': avatarColor,
+    });
+    await sync();
+  }
+
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    await call('password', {
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+    });
+  }
+
+  Future<List<Json>> searchCities(String city, String language) async {
+    final data = await call('weather', {
+      'city': city.trim(),
+      'language': language,
+    });
+    return (data['places'] as List).cast<Json>();
+  }
+
+  Future<Json> forecast(Json place) async {
+    final data = await call('weather', place);
+    return data['days'] as Json;
+  }
+
+  Future<void> dismissInbox(String revision) async {
+    await call('dismiss', {'rev': revision});
+    await sync();
+  }
+
+  Future<Uint8List> exportCalendar(String id) async {
+    final result = await request('export?id=${Uri.encodeQueryComponent(id)}');
+    if (!(result.headers['content-type'] ?? '').startsWith('text/calendar')) {
+      throw const FormatException();
+    }
+    return result.bodyBytes;
   }
 
   Future<void> login(
@@ -181,7 +126,7 @@ class CalendarStore extends ChangeNotifier {
         if (e.status != 401) rethrow;
       }
     }
-    await db.customStatement('delete from snapshot');
+    await db.clearSnapshot();
     await storage.deleteAll();
     token = '';
     data = null;
@@ -195,7 +140,7 @@ class CalendarStore extends ChangeNotifier {
     if (s != null) {
       final items = s['events'] as List;
       for (final row in jobs) {
-        final op = jsonDecode(row.read<String>('payload')) as Json;
+        final op = row.operation;
         final i = items.indexWhere((e) => e['id'] == op['id']);
         final old = i < 0 ? <String, dynamic>{} : items[i] as Json;
         final merged = <String, dynamic>{
@@ -258,7 +203,7 @@ class CalendarStore extends ChangeNotifier {
       final done = <int>[];
       var warning = '';
       for (final row in queue) {
-        final op = jsonDecode(row.read<String>('payload')) as Json;
+        final op = row.operation;
         try {
           await call('events', op);
         } on RequestFailed catch (e) {
@@ -267,21 +212,12 @@ class CalendarStore extends ChangeNotifier {
               ? 'Deleted event kept in Trash'
               : 'Calendar no longer writable';
         }
-        done.add(row.read<int>('seq'));
+        done.add(row.sequence);
       }
       final fresh = await call('state');
-      await db.transaction(() async {
-        // An overlapping writer may have reconciled this batch already.
-        // Leave its snapshot intact. Server receipts make replay safe.
-        if (await db.dataVersion() != version) {
-          if (!_background) rerun = true;
-          return;
-        }
-        await db.put(fresh);
-        for (final seq in done) {
-          await db.customStatement('delete from jobs where seq=?', [seq]);
-        }
-      });
+
+      final applied = await db.reconcile(fresh, done, version);
+      if (!applied && !_background) rerun = true;
       status = warning;
       await refresh();
       if (done.isNotEmpty && pending == 0) await scheduleRetry?.call(false);

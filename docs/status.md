@@ -188,3 +188,9 @@ Nuxt type checking and all three web test files passed with the extracted Vue co
 ## Flutter planner and settings extraction
 
 Flutter analysis and 19 host tests passed, including two new planner model cases for week layout, hidden calendars, search, Trash, ordering and exclusive end dates. The host command skipped the separate live API case by design. Phone installation and Android background scheduling were not exercised in this check.
+
+## Flutter data layer
+
+After extracting the HTTP transport and Drift cache, Flutter analysis, all 19 host tests and the separately seeded live Flutter case passed. The live test uses the same profile and calendar export methods as the UI. It checked the exported ICS, replayed an offline edit in a second store and created a calendar. No database migration was required.
+
+The debug APK for `lol.soymilk.kalendae` built with version `0.1.0-alpha.5-dev` and code 62253732. apksigner verified the prior local certificate, zipalign passed, and the packaged manifest lists SyncJob. No physical device installation, reboot or OS background scheduling test was run.

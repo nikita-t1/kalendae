@@ -159,8 +159,7 @@ class PlannerDrawer extends StatelessWidget {
               );
               if (ok == true && context.mounted) {
                 try {
-                  await store.call('dismiss', {'rev': inbox.first['rev']});
-                  await store.sync();
+                  await store.dismissInbox(inbox.first['rev']);
                 } catch (_) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(
