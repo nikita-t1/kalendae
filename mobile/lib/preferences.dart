@@ -137,7 +137,47 @@ class ReminderList extends StatelessWidget {
   }
 }
 
-enum Panel { appearance, calendar, events, weather, export, password, info }
+class ColorChoices extends StatelessWidget {
+  final String color;
+  final ValueChanged<String>? onChanged;
+  const ColorChoices(this.color, this.onChanged, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    String txt(String en, String de) => tr(context, en, de);
+    final colors = {
+      '#3F51B5': 'Indigo',
+      '#008577': txt('Teal', 'Petrol'),
+      '#C2410C': 'Orange',
+      '#BE185D': 'Pink',
+      '#7E22CE': txt('Purple', 'Violett'),
+    };
+    return Wrap(
+      children: [
+        for (final entry in colors.entries)
+          Semantics(
+            selected: color == entry.key,
+            child: IconButton(
+              tooltip: entry.value,
+              onPressed: onChanged == null ? null : () => onChanged!(entry.key),
+              icon: CircleAvatar(
+                radius: 15,
+                backgroundColor: calendarColor({'color': entry.key}),
+                child: color == entry.key
+                    ? const Icon(
+                        LucideIcons.check,
+                        size: 18,
+                        color: Colors.white,
+                      )
+                    : null,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+enum Panel { profile, appearance, calendar, events, weather, export, info }
 
 class SettingsPage extends StatefulWidget {
   final CalendarStore store;
@@ -178,6 +218,32 @@ class _SettingsPage extends State<SettingsPage> {
         );
       }
     });
+  }
+
+  Json get user => widget.store.data?['user'] as Json? ?? {};
+  late final displayName = TextEditingController(
+    text: user['displayName'] ?? '',
+  );
+  late String avatarColor = user['avatarColor'] ?? '#3F51B5';
+  Future<void> saveProfile() async {
+    setState(() => saving = true);
+    try {
+      await widget.store.call('profile', {
+        'displayName': displayName.text.trim(),
+        'avatarColor': avatarColor,
+      });
+      await widget.store.sync();
+      if (mounted) message('Profile saved', 'Profil gespeichert');
+    } catch (_) {
+      if (mounted) {
+        message(
+          'Could not save profile. Check your connection.',
+          'Profil konnte nicht gespeichert werden. Verbindung prüfen.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
   }
 
   final currentPassword = TextEditingController();
@@ -238,6 +304,7 @@ class _SettingsPage extends State<SettingsPage> {
   bool searching = false, failed = false, empty = false, saving = false;
   @override
   void dispose() {
+    if (widget.panel == Panel.profile) displayName.dispose();
     currentPassword.dispose();
     newPassword.dispose();
     confirmation.dispose();
@@ -338,6 +405,7 @@ class _SettingsPage extends State<SettingsPage> {
     String t(String en, String de) => tr(context, en, de);
     final panel = widget.panel;
     final menu = {
+      Panel.profile: (LucideIcons.userRound, t('Profile', 'Profil')),
       Panel.appearance: (
         LucideIcons.palette,
         t('Appearance & language', 'Design und Sprache'),
@@ -351,10 +419,6 @@ class _SettingsPage extends State<SettingsPage> {
       Panel.export: (
         LucideIcons.download,
         t('Export calendars', 'Kalender exportieren'),
-      ),
-      Panel.password: (
-        LucideIcons.lock,
-        t('Change password', 'Passwort ändern'),
       ),
       Panel.info: (LucideIcons.info, 'Info'),
     };
@@ -524,7 +588,54 @@ class _SettingsPage extends State<SettingsPage> {
                   onTap: () => saveFile(c),
                 ),
             ],
-            if (panel == Panel.password) ...[
+            if (panel == Panel.profile) ...[
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  backgroundColor: calendarColor({'color': avatarColor}),
+                  foregroundColor: Colors.white,
+                  child: Text(
+                    (displayName.text.trim().isEmpty
+                            ? (user['name'] as String? ?? '')
+                            : displayName.text.trim())
+                        .characters
+                        .take(1)
+                        .toString()
+                        .toUpperCase(),
+                  ),
+                ),
+                title: Text(user['name'] ?? ''),
+                subtitle: Text(
+                  user['admin'] == true
+                      ? 'Administrator'
+                      : t('Member', 'Mitglied'),
+                ),
+              ),
+              TextField(
+                controller: displayName,
+                enabled: !saving,
+                maxLength: 64,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: t('Display name', 'Anzeigename'),
+                  hintText: user['name'],
+                ),
+              ),
+              Text(t('Avatar color', 'Avatarfarbe')),
+              ColorChoices(
+                avatarColor,
+                saving ? null : (v) => setState(() => avatarColor = v),
+              ),
+              OutlinedButton(
+                onPressed: saving ? null : saveProfile,
+                child: Text(t('Save profile', 'Profil speichern')),
+              ),
+              const Divider(height: 32),
+              Text(
+                t('Change password', 'Passwort ändern'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+
               for (final (controller, label) in [
                 (currentPassword, t('Current password', 'Aktuelles Passwort')),
                 (

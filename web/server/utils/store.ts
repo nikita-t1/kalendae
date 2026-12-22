@@ -70,6 +70,15 @@ export async function init() {
  CREATE TABLE IF NOT EXISTS sources(cal uuid primary key references calendars, config jsonb not null, checked timestamptz default now(), failed boolean default false);
  CREATE TABLE IF NOT EXISTS inbox (recipient uuid references accounts, rev bigint references journal on delete cascade, primary key(recipient,rev));
  INSERT INTO migrations VALUES(1),(2),(3) ON CONFLICT DO NOTHING;
+ DO $profile$
+ BEGIN
+   IF NOT EXISTS (SELECT 1 FROM migrations WHERE v = 4) THEN
+     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT '';
+     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS avatar_color text NOT NULL DEFAULT '#3F51B5';
+     INSERT INTO migrations VALUES(4);
+   END IF;
+ END
+ $profile$;
  `),
     )
   })
@@ -186,7 +195,7 @@ export async function auth(e: H3Event, dav = false) {
     key &&
     (await one(
       db,
-      sql`select a.id,a.name,a.admin,s.key from sessions s join accounts a on a.id=s.user_id where s.key=${digest(key)} and s.kind=${kind} and s.expires>now() and not a.disabled`,
+      sql`select a.id,a.name,a.admin,a.display_name,a.avatar_color,s.key from sessions s join accounts a on a.id=s.user_id where s.key=${digest(key)} and s.kind=${kind} and s.expires>now() and not a.disabled`,
     ))
   if (!a || (dav && a.name !== name?.toLowerCase())) {
     if (dav)

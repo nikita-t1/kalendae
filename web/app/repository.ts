@@ -8,7 +8,7 @@ import {
 } from '../shared/calendar'
 
 type State = {
-  user: { id: string; name: string; admin: boolean }
+  user: { id: string; name: string; admin: boolean; displayName?: string; avatarColor?: string }
   calendars: Calendar[]
   events: Entry[]
   inbox: { rev: string; cal: string; removed: boolean; at: string }[]
@@ -130,11 +130,14 @@ export function newId(): string {
 }
 
 let rerun = false
+let retryTimer: ReturnType<typeof setTimeout> | undefined
+let retryDelay = 2000
 export async function sync() {
   if (syncing.value) {
     rerun = true
     return
   }
+  clearTimeout(retryTimer)
   syncing.value = true
   try {
     const reconcile = async () => {
@@ -192,9 +195,18 @@ export async function sync() {
     }
     if (navigator.locks) await navigator.locks.request('kalendae-sync', reconcile)
     else await reconcile()
+    retryDelay = 2000
   } catch (err: any) {
     if (err.status === 401) expired.value = true
     problem.value = err.status ? err.message : 'Offline'
+    // A tab opened offline can regain connectivity without an online event.
+    if (pending.value && !expired.value &&
+        (!err.status || err.status === 408 || err.status === 429 || err.status >= 500)) {
+      retryTimer = setTimeout(() => {
+        if (pending.value && !expired.value) void sync()
+      }, retryDelay)
+      retryDelay = Math.min(retryDelay * 2, 60000)
+    }
   } finally {
     syncing.value = false
     if (rerun) {

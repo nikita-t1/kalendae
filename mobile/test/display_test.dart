@@ -49,7 +49,8 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(home: Planner(store, restored, () {})));
     expect(find.text('Wk'), findsOneWidget);
-    expect(find.text('☀ 7°'), findsOneWidget);
+    expect(find.text('☀ 7°'), findsNothing);
+    expect(find.textContaining('Berlin'), findsNothing);
     expect(find.textContaining('7° / -1°C'), findsOneWidget);
     restored.setPlace(null);
     await restored.forecast(store);

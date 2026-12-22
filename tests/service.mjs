@@ -43,6 +43,7 @@ const api = async (path, data, token, status) => {
 if (process.argv[2] === 'restart') {
   const { token } = await api('login', { ...creds, mobile: true })
   assert.equal((await api('events', null, token))[0].title, 'Climbing updated')
+  assert.equal((await api('state', null, token)).user.displayName, 'Alex Example')
   console.log('Restart persistence passed')
   process.exit(0)
 }
@@ -51,6 +52,16 @@ await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN })
 await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN }, null, 409)
 const { token, id } = await api('login', { ...creds, mobile: true })
 const calendarId = (await api('state', null, token)).calendars[0].id
+const profile = { displayName: '  Alex Example  ', avatarColor: '#008577', admin: false }
+await api('profile', profile, null, 401)
+await api('profile', { ...profile, displayName: 'x'.repeat(65) }, token, 400)
+await api('profile', { ...profile, avatarColor: 'wrong' }, token, 400)
+await api('profile', profile, token)
+const account = (await api('state', null, token)).user
+assert.equal(account.displayName, 'Alex Example')
+assert.equal(account.avatarColor, '#008577')
+assert.equal(account.name, creds.name)
+assert.equal(account.admin, true)
 const event = {
   opId: crypto.randomUUID(),
   id: crypto.randomUUID(),
@@ -131,6 +142,7 @@ await api('share', { calendarId, name: 'sam', role: 'viewer' }, token)
 await api('events', change('update'), sam, 403)
 await api('events', change('delete'), token)
 await api('events', change('update'), token, 410)
+assert.equal((await api('state', null, sam)).user.displayName, '')
 const notifications = (await api('state', null, sam)).inbox
 assert.equal(notifications.length, 1)
 assert.ok(notifications[0].removed)

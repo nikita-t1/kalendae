@@ -164,8 +164,18 @@ try {
   const settings = p.locator('.preferences')
   const menu = (name) =>
     settings.locator('nav').getByRole('button', { name, exact: true }).click()
+  await menu('Profile')
+  await settings.getByLabel('Display name').fill('Alex Mobile')
+  await settings.getByLabel('Avatar color').selectOption('#7E22CE')
+  await settings.getByRole('button', { name: 'Save profile' }).click()
+  await settings.getByText('Profile saved').waitFor()
+  await p.locator('.settings-page header').getByText('Alex Mobile').waitFor()
+  await settings.getByLabel('Current password').waitFor()
   await menu('Info')
   await settings.getByText('AGPL-3.0-or-later').waitFor()
+  if (process.env.KALENDAE_REVISION) {
+    await settings.getByText(process.env.KALENDAE_REVISION).waitFor()
+  }
   await menu('Export calendars')
   const expectedName = await settings
     .locator('a[download]')
@@ -207,7 +217,8 @@ try {
   await p.setViewportSize({ width: 360, height: 720 })
   await p.getByRole('button', { name: 'Toggle week' }).click()
   assert.deepEqual(await p.locator('.week-number').allTextContents(), ['52'])
-  assert.equal(await p.locator('.weather').count(), 1)
+  assert.equal(await p.locator('.weather').count(), 0)
+  assert.doesNotMatch(await p.locator('.day-weather').innerText(), /Berlin/)
   await p.getByRole('button', { name: 'Toggle week' }).click()
   await p.setViewportSize({ width: 1440, height: 940 })
   await p.getByRole('button', { name: 'Settings', exact: true }).click()

@@ -1,3 +1,6 @@
+import java.time.Duration
+import java.time.Instant
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -34,6 +37,15 @@ android {
 
             // Supply release signing outside the repository.
         }
+    }
+}
+
+// Give successive local debug APKs increasing codes without changing release numbering.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val epoch = Instant.parse("2025-01-01T00:00:00Z")
+        val code = Duration.between(epoch, Instant.now()).seconds.toInt()
+        variant.outputs.forEach { it.versionCode.set(code) }
     }
 }
 

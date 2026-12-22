@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'preferences.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,15 +8,50 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'store.dart';
 import 'dates.dart';
 import 'editor.dart';
+import 'create_calendar.dart';
 import 'reminders.dart';
 
 const indigo = Color(0xff3f51b5);
 const orange = Color(0xffff9800);
 const appMark = AssetImage('assets/kalendae.png');
+@pragma('vm:entry-point')
+Future<void> backgroundSync() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var retry = true;
+  try {
+    final store = await CalendarStore.open(background: true);
+    try {
+      retry = await store.drainOutbox();
+    } finally {
+      await store.db.close();
+    }
+  } catch (_) {
+    // Storage may still be locked after a restart.
+    retry = true;
+  }
+  await const MethodChannel('kalendae/outbox').invokeMethod('finished', retry);
+}
+
+Future<void> scheduleSync(bool pending) async {
+  try {
+    final accepted = await const MethodChannel(
+      'kalendae/device',
+    ).invokeMethod<bool>(pending ? 'scheduleSync' : 'cancelSync');
+    if (accepted != true) debugPrint('Android declined background sync');
+  } on MissingPluginException {
+    debugPrint('Android background scheduling unavailable');
+  } on PlatformException {
+    // A scheduler failure must never prevent an already saved edit syncing.
+    debugPrint('Android background scheduling unavailable');
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tz.initializeTimeZones();
   final store = await CalendarStore.open();
+  store.scheduleRetry = scheduleSync;
+  if (store.pending > 0) await scheduleSync(true);
   final alerts = Reminders();
   await alerts.init();
   store.addListener(() => alerts.refresh(store.events));
@@ -318,6 +354,7 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
   }
 
   Widget drawer() {
+    final user = s.data?['user'];
     final inbox = (s.data?['inbox'] as List? ?? []).cast<Json>();
     final theme = Theme.of(context);
     return NavigationDrawer(
@@ -368,9 +405,11 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('kalendae', style: theme.textTheme.titleLarge),
-                  if (s.data?['user']?['name'] != null)
+                  if (user?['name'] != null)
                     Text(
-                      s.data!['user']['name'],
+                      (user['displayName'] as String? ?? '').isEmpty
+                          ? user['name']
+                          : user['displayName'],
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium,
@@ -461,11 +500,25 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
         const Divider(indent: 24, endIndent: 24),
         Padding(
           padding: const EdgeInsets.fromLTRB(28, 12, 16, 6),
-          child: Text(
-            txt('My calendars', 'Meine Kalender'),
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  txt('My calendars', 'Meine Kalender'),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: txt('Add calendar', 'Kalender hinzufügen'),
+                icon: const Icon(LucideIcons.plus),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => CreateCalendar(s),
+                ),
+              ),
+            ],
           ),
         ),
         for (final c in s.calendars)
@@ -617,7 +670,7 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
       ),
     );
     final rowHeight = ((MediaQuery.sizeOf(context).height - 350) / weeks).clamp(
-      weather.isEmpty ? 35.0 : 46.0,
+      35.0,
       56.0,
     );
     Widget monthGrid(DateTime focus) {
@@ -674,7 +727,6 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
                           ...List.generate(7, (i) {
                             final d = date(start, w * 7 + i),
                                 chosen = d == focus;
-                            final reading = weather[iso(d)];
                             return Expanded(
                               child: Semantics(
                                 selected: chosen,
@@ -717,23 +769,6 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
                                             ),
                                           ),
                                         ),
-                                        if (weather.isNotEmpty)
-                                          SizedBox(
-                                            height: 11,
-                                            child: reading == null
-                                                ? null
-                                                : FittedBox(
-                                                    fit: BoxFit.scaleDown,
-                                                    child: Text(
-                                                      "${reading['icon']} ${reading['high']}°",
-                                                      style: const TextStyle(
-                                                        color: Colors.white,
-                                                        fontSize: 10,
-                                                        height: 1,
-                                                      ),
-                                                    ),
-                                                  ),
-                                          ),
                                         SizedBox(
                                           height: 6,
                                           child: Row(
@@ -809,7 +844,7 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
           ),
           if (selectedWeather != null)
             Text(
-              "${widget.prefs.place?['name']} · ${selectedWeather['icon']} ${selectedWeather['high']}° / ${selectedWeather['low']}°C · Open-Meteo",
+              "${selectedWeather['icon']} ${selectedWeather['high']}° / ${selectedWeather['low']}°C · Open-Meteo",
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall,

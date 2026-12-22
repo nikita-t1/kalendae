@@ -11,6 +11,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 
+class ProfileStore extends CalendarStore {
+  ProfileStore(super.db);
+  Json? saved;
+  @override
+  Future<Json> call(String path, [Json? payload]) async {
+    expect(path, 'profile');
+    saved = payload;
+    return {'ok': true};
+  }
+}
+
 void main() {
   tz.initializeTimeZones();
   test('ISO week transitions on Sunday and Monday grids', () {
@@ -30,6 +41,33 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('profile saves a name and color without changing sign-in', (
+    tester,
+  ) async {
+    final s = ProfileStore(Cache(NativeDatabase.memory()))
+      ..data = {
+        'user': {
+          'name': 'alex',
+          'displayName': 'Old',
+          'avatarColor': '#3F51B5',
+        },
+      };
+    addTearDown(s.db.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsPage(s, Preferences(), () {}, panel: Panel.profile),
+      ),
+    );
+    expect(find.text('Old'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '  Alex Example  ');
+    await tester.tap(find.byTooltip('Teal'));
+    await tester.pump();
+    await tester.tap(find.text('Save profile'));
+    await tester.pumpAndSettle();
+    expect(s.saved, {'displayName': 'Alex Example', 'avatarColor': '#008577'});
+    expect(find.text('Profile saved'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'alex'), findsOneWidget);
+  });
   testWidgets('open the separate settings page from the drawer', (
     tester,
   ) async {
@@ -50,13 +88,17 @@ void main() {
     expect(find.text('Start week on Sunday'), findsOneWidget);
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Change password'));
+    await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     final fields = find.byType(TextField);
-    expect(fields, findsNWidgets(3));
-    await tester.enterText(fields.at(0), 'old-test-password');
-    await tester.enterText(fields.at(1), 'new-test-password');
-    await tester.enterText(fields.at(2), 'mistyped');
+    expect(fields, findsNWidgets(4));
+    expect(find.text('Display name'), findsOneWidget);
+    expect(find.text('Avatar color'), findsOneWidget);
+    await tester.enterText(fields.at(1), 'old-test-password');
+    await tester.enterText(fields.at(2), 'new-test-password');
+    await tester.enterText(fields.at(3), 'mistyped');
+    await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(find.text('Passwords do not match'), findsOneWidget);

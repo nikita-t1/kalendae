@@ -892,11 +892,6 @@ a {
   border-top: 1px solid var(--line);
   background: var(--canvas);
 }
-.weather {
-  font-size: 12px;
-  white-space: nowrap;
-  line-height: 1.2;
-}
 .day-weather {
   font-size: 13px;
   color: var(--muted);
@@ -907,13 +902,6 @@ a {
   .cell .number {
     display: inline-flex;
     vertical-align: middle;
-  }
-  .weather {
-    float: right;
-    margin-top: 6px;
-  }
-  .forecasting .chips {
-    clear: both;
   }
 }
 .preferences h2 {
@@ -1007,13 +995,6 @@ a {
   }
   .month.numbered {
     grid-template-columns: 23px repeat(7, minmax(0, 1fr));
-  }
-  .month.forecasting {
-    grid-template-rows: 24px repeat(var(--weeks), 50px);
-    padding-bottom: 6px;
-  }
-  .weather {
-    font-size: 10px;
   }
   .preferences {
     padding: 10px;

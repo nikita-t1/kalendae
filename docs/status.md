@@ -148,3 +148,29 @@ Based on 923d87f. Flutter 3.50.3 analysis and ten host tests passed, including a
 Based on 055d070. The focused calendar suite passed all four cases, including bidirectional drag tracking, animated settling, cancellation, selected-week visibility and horizontal paging. Dart analysis of the changed files passed. The full run passed 11 tests, skipped the optional live service test and failed the new busy-day case because its fixture lacked a calendar name. The fixture was corrected. Approval review timed out on reruns, and the isolated Flutter runner could not bind a loopback socket. The corrected busy-day test, full suite, updated APK and device behavior remain unverified.
 
 Follow-up on 04309c8: the standalone busy-day test passed with the corrected fixture. All 12 local cases have now passed across the runs. Flutter analysis passed. A standalone debug APK build succeeded, and apksigner verification and zipalign checks passed. The optional live API test and physical device checks were not run.
+
+## 22 December 2026 · Calendar creation, weather and build metadata
+
+Based on 7875b7f. Web type check, Node tests, launcher and Compose checks passed. A temporary production build contained the fresh UTC build time and short Git revision. A native launcher simulation with stubbed npm and PostgreSQL built on the first run, reused the same revision, then rebuilt after the revision changed. Dart analysis of lib and test passed.
+
+Automatic approval review timed out twice for the Docker integration suite, Flutter host command and debug build. The sandbox blocks Flutter SDK writes and loopback test sockets. The existing APK was inspected before the changes (lol.soymilk.kalendae, code 5). The new debug code, signature comparison, physical upgrade, live Flutter calendar creation and browser assertions still need verification.
+
+All 13 non-live Flutter cases passed across direct flutter_tester runs using a temporary SDK copy and a socket-free test_api runner. This includes the new drawer creation, blank name, color, failed save and retry case and the selected-day forecast check. The sign-in asset case initially timed out, then required APP_NAME when UNIT_TEST_ASSETS was supplied. It passed with both Flutter test environment variables set. The handoff manifest passed.
+
+## 22 December 2026 · Android background sync and shared profile
+
+Working tree based on 7875b7f, including the pending calendar changes. Web type check, three Node test files, launcher checks, JavaScript syntax checks, production Nuxt build in an isolated directory and handoff manifest passed. A disposable embedded PostgreSQL cluster in single-user mode ran the previous schema, inserted a fixture account, applied the new schema twice and preserved the original username, edited display name and avatar color with migration version 4. No live preview was modified.
+
+Dart analysis passed. All 17 non-live Flutter tests passed across direct flutter_tester runs with a socket-free runner. Updated the settings test to account for the fourth field, scroll to the password button and identify the username tile separately from the input hint. Tests covered profile submission, wrong password confirmation, schedule on queue insertion, same-operation retry after HTTP 503, retained edits after 401/403/410, and a competing SQLite writer. Drift warned about two instances in that last test, which deliberately uses separate connections. SyncJob.java and MainActivity.kt compiled separately against Android 36 and the local Flutter embedding after adding the AndroidX lifecycle dependency to the standalone Kotlin classpath.
+
+Automatic approval review timed out on the Docker and debug APK commands including user-approved retries. The Android package on disk predates these changes. Real Android scheduling, battery restrictions, reboot, upgrade and background Flutter plugin registration remain unverified. On a disposable account, create an offline event, press Home, restore network access and verify on the web that the event appears once before reopening Android.
+
+The native loopback test fallback also timed out in approval review before starting. The new API, live Flutter and Playwright integration cases remain unrun.
+
+## 22 December 2026 · Manual approval verification
+
+On codex/calendar-updates based on 7875b7f, the standard Flutter analyzer and 17 host tests passed. The separately seeded live Flutter case passed against disposable Docker PostgreSQL, including offline replay, profile update and calendar creation. The alpha.5-dev debug APK built for lol.soymilk.kalendae with code 62240313. apksigner verified the same certificate as the prior local code 5 build, zipalign passed, and the packaged manifest contains SyncJob.
+
+The first two Chromium runs timed out after reopening a tab offline. Diagnostics showed navigator.onLine true without an online event. Added a 2–60 second backoff for pending web writes after transient failures. Web type check, Node tests and a fresh Docker production build passed. Full HTTP, DAV, profile, password, restart persistence, live Flutter, LAN browser simulation and Chromium offline reopen/reconnect, profile, weather, settings and recurrence checks passed on rerun. The restart health check recovered after a connection reset. The disposable project was removed. Actual Android installation, process death, background scheduling and reboot on a phone remain untested.
+
+The user confirmed that sync worked on reconnect. Process termination and reboot were not separately verified.

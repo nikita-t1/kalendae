@@ -16,6 +16,11 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kalendae/device")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "cancelSync" -> {
+                        SyncJob.cancel(applicationContext)
+                        result.success(true)
+                    }
+                    "scheduleSync" -> result.success(SyncJob.schedule(applicationContext))
                     "timeZone" -> result.success(TimeZone.getDefault().id)
                     "export" -> {
                         val bytes = call.argument<ByteArray>("bytes")

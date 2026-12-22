@@ -1,7 +1,12 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   ssr: false,
-  runtimeConfig: { public: { builtAt: new Date().toISOString() } },
+  runtimeConfig: {
+    public: {
+      builtAt: new Date().toISOString(),
+      revision: process.env.KALENDAE_REVISION || '',
+    },
+  },
   devtools: { enabled: false },
   telemetry: false,
   app: {

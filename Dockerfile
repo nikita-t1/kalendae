@@ -4,6 +4,7 @@ ENV NUXT_TELEMETRY_DISABLED=1
 COPY web/package*.json ./
 RUN npm ci --no-audit --no-fund --ignore-scripts
 COPY web/ ./
+ARG KALENDAE_REVISION
 RUN npm run build
 
 FROM docker.io/library/node:24-bookworm-slim

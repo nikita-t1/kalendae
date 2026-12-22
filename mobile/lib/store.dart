@@ -39,6 +39,11 @@ class Cache extends GeneratedDatabase {
     return row == null ? null : jsonDecode(row.read<String>('payload')) as Json;
   }
 
+  // Changes made by another SQLite connection, including the headless engine.
+  Future<int> dataVersion() async => (await customSelect(
+    'PRAGMA data_version',
+  ).getSingle()).read<int>('data_version');
+
   Future<List<QueryRow>> jobs() =>
       customSelect('select * from jobs order by seq').get();
   Future<void> append(Json op) =>
@@ -87,12 +92,18 @@ class CalendarStore extends ChangeNotifier {
   int pending = 0;
   List<Json> get calendars => (data?['calendars'] as List? ?? []).cast<Json>();
   List<Json> get events => (data?['events'] as List? ?? []).cast<Json>();
-  CalendarStore(this.db);
-  static Future<CalendarStore> open() async {
+  Future<void> Function(bool pending)? scheduleRetry;
+  final bool _background;
+  int? _openedVersion;
+  bool _retryable = false;
+  CalendarStore(this.db, {bool background = false}) : _background = background;
+  static Future<CalendarStore> open({bool background = false}) async {
     final dir = await getApplicationSupportDirectory();
     final s = CalendarStore(
       Cache(NativeDatabase(File('${dir.path}/kalendae.sqlite'))),
+      background: background,
     );
+    if (background) s._openedVersion = await s.db.dataVersion();
     s.url = await s.storage.read(key: 'url') ?? '';
     s.token = await s.storage.read(key: 'token') ?? '';
     await s.refresh();
@@ -130,6 +141,11 @@ class CalendarStore extends ChangeNotifier {
   Future<Json> call(String path, [Json? payload]) async {
     final response = await request(path, payload);
     return jsonDecode(utf8.decode(response.bodyBytes)) as Json;
+  }
+
+  Future<void> createCalendar(String name, String color) async {
+    await call('calendars', {'name': name.trim(), 'color': color});
+    await sync();
   }
 
   Future<void> login(
@@ -210,8 +226,17 @@ class CalendarStore extends ChangeNotifier {
       'calendarId': event['calendarId'],
       'changes': ?fields,
     });
+    await scheduleRetry?.call(true);
     await refresh();
     unawaited(sync());
+  }
+
+  // Android retries transient failures. Authentication and rejected edits
+  // require the foreground UI, which owns user-facing conflict messages.
+  Future<bool> drainOutbox() async {
+    if (token.isEmpty || pending == 0) return false;
+    await sync();
+    return pending > 0 && _retryable;
   }
 
   Future<void> sync() async {
@@ -221,16 +246,23 @@ class CalendarStore extends ChangeNotifier {
       return;
     }
     syncing = true;
+    _retryable = true;
     notifyListeners();
     try {
+      final version = _openedVersion ?? await db.dataVersion();
+      final queue = await db.jobs();
+      if (queue.isEmpty && pending != 0) await refresh();
+      if (_background && (queue.isEmpty || await db.dataVersion() != version)) {
+        return;
+      }
       final done = <int>[];
       var warning = '';
-      for (final row in await db.jobs()) {
+      for (final row in queue) {
         final op = jsonDecode(row.read<String>('payload')) as Json;
         try {
           await call('events', op);
         } on RequestFailed catch (e) {
-          if (![403, 404, 410].contains(e.status)) rethrow;
+          if (_background || ![403, 404, 410].contains(e.status)) rethrow;
           warning = e.status == 410
               ? 'Deleted event kept in Trash'
               : 'Calendar no longer writable';
@@ -239,6 +271,12 @@ class CalendarStore extends ChangeNotifier {
       }
       final fresh = await call('state');
       await db.transaction(() async {
+        // An overlapping writer may have reconciled this batch already.
+        // Leave its snapshot intact. Server receipts make replay safe.
+        if (await db.dataVersion() != version) {
+          if (!_background) rerun = true;
+          return;
+        }
         await db.put(fresh);
         for (final seq in done) {
           await db.customStatement('delete from jobs where seq=?', [seq]);
@@ -246,7 +284,9 @@ class CalendarStore extends ChangeNotifier {
       });
       status = warning;
       await refresh();
+      if (done.isNotEmpty && pending == 0) await scheduleRetry?.call(false);
     } on RequestFailed catch (e) {
+      _retryable = e.status == 408 || e.status == 429 || e.status >= 500;
       status = e.status == 401 ? 'Sign in again' : e.message;
     } catch (_) {
       status = 'Offline';

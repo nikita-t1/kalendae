@@ -11,13 +11,17 @@ Diese Vorabversion ist für Testdaten gedacht. Die Debug-APK wurde erfolgreich g
 
 ## Kalenderansicht und Einstellungen
 
-Im Browser steht die zweite Navigation links neben dem gewählten Bereich. Auf schmalen Bildschirmen nutzt du die Auswahlliste. Unter Android öffnet jeder Eintrag eine eigene Seite. Die Einstellungen gelten auf dem jeweiligen Gerät.
+Im Browser steht die zweite Navigation links neben dem gewählten Bereich. Auf schmalen Bildschirmen nutzt du die Auswahlliste. Unter Android öffnet jeder Eintrag eine eigene Seite. Die Anzeigeeinstellungen gelten auf dem jeweiligen Gerät.
+
+- **Profil** zeigt Benutzernamen und Rolle. Anzeigename und Avatarfarbe gelten auf allen Geräten. Ein leerer Anzeigename zeigt wieder den Benutzernamen an. Über **Passwort ändern** legst du online ein neues Passwort fest.
 
 - **Kalenderansicht** zeigt auf Wunsch die Kalenderwoche als KW an. Maßgeblich ist der Donnerstag der Zeile. Das gilt auch bei Wochenbeginn am Sonntag.
 - **Neue Termine** legt Kalender, Beginn, Dauer und Erinnerungen fest. Die Anzeigezeitzone im Browser ändert die Gerätezeitzone für neue Termine nicht.
-- **Wetter** ist zunächst ausgeschaltet. Suche nach Ort oder Postleitzahl und wähle einen Treffer aus. Der Server sendet Suchbegriff und Sprache sowie für die Vorhersage gerundete Ortskoordinaten an Open-Meteo. Im Kalender erscheinen für bis zu 16 Tage Symbol und Höchstwert, in der Tagesansicht auch der Tiefstwert in °C. Mit **Ausschalten** entfernst du den Ort.
+- **Wetter** ist zunächst ausgeschaltet. Suche nach Ort oder Postleitzahl und wähle einen Treffer aus. Der Server sendet Suchbegriff und Sprache sowie für die Vorhersage gerundete Ortskoordinaten an Open-Meteo. Für bis zu 16 Tage siehst du über den Terminen des ausgewählten Tages Symbol, Höchst- und Tiefstwert in °C. Mit **Ausschalten** entfernst du den Ort.
 - **Kalender exportieren** speichert einen Kalender als ICS-Datei. Warte zuerst auf den Abgleich. Der Export enthält den Serverstand ohne Papierkorb. Android fragt nach dem Speicherort. Bereits gespeicherte Dateien bleiben nach dem Entzug einer Freigabe lesbar.
 - **Info** zeigt Version, Server, Lizenz und Kurzanleitung. [Beispiel für die Einstellungen](screenshots/prefs.png)
+
+Bei offline gespeicherten Terminen plant Android einen Abgleich im Hintergrund, sobald wieder eine Verbindung möglich ist. Der Energiesparmodus kann den Abgleich verzögern.
 
 ## Android im lokalen Testnetz
 

@@ -21,7 +21,12 @@ cat > ip <<'IP'
 echo "default via 192.168.1.1 dev eth0 src ${TEST_ADDRESS:-192.168.1.50} metric 100"
 echo 'default via 10.1.2.1 dev wlan0 src 10.1.2.3 metric 600'
 IP
-chmod +x docker ip
+cat > git <<'GIT'
+#!/usr/bin/env bash
+[[ "$*" == "rev-parse --short HEAD" ]] || exit 1
+echo abc1234
+GIT
+chmod +x docker ip git
 for address in 0.0.0.0 127.0.0.1 8.8.8.8 172.32.0.1 10.1.2.256 192.168.01.2 localhost '10.1.2.3:1234'; do
   if bash start-local.sh --lan "$address" >/dev/null 2>&1; then
     echo "Unexpectedly accepted $address" >&2
@@ -45,6 +50,7 @@ host = sys.argv[1]
 services = json.load(open('config.json'))['services']
 assert not services['postgres'].get('ports')
 app = services['kalendae']
+assert app['build']['args']['KALENDAE_REVISION'] == 'abc1234'
 port, = app['ports']
 assert port['host_ip'] == host and str(port['published']) == '3000' and port['target'] == 3000
 assert app['environment']['APP_URL'] == f'http://{host}:3000'

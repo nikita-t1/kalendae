@@ -2,7 +2,10 @@
 name: kalendae-local
 services:
   kalendae:
-    build: .
+    build:
+      context: .
+      args:
+        KALENDAE_REVISION: ${KALENDAE_REVISION:-}
     init: true
     ports:
       - "${KALENDAE_LOCAL_HOST:-127.0.0.1}:3000:3000"

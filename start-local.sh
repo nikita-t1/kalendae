@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
+KALENDAE_REVISION=$(git rev-parse --short HEAD 2>/dev/null || true)
+export KALENDAE_REVISION
 state="$PWD/.kalendae-local"
 usage() {
   echo 'Usage: bash start-local.sh [--native|--docker] [--lan [PRIVATE_IPV4]]' >&2
@@ -95,8 +97,10 @@ if [[ ! -x "$pg/native/bin/pg_ctl" || ! -e "$pg/native/lib/libicudata.so.60" ]];
   npm ci --prefix deploy/local --ignore-scripts --no-audit --no-fund
   node "$pg/scripts/hydrate-symlinks.js"
 fi
-if [[ ! -s web/.output/server/index.mjs ]]; then
+marker=web/.output/.kalendae-revision
+if [[ ! -s web/.output/server/index.mjs || ! -f "$marker" || $(<"$marker") != "$KALENDAE_REVISION" ]]; then
   (cd web && npm ci --ignore-scripts --no-audit --no-fund && npm run build)
+  printf '%s\n' "$KALENDAE_REVISION" > "$marker"
 fi
 # Always isolate preview data from DATABASE_URL or libpq settings in the caller's shell.
 unset DATABASE_URL PGHOSTADDR PGSERVICE PGSERVICEFILE PGOPTIONS PGSSLMODE

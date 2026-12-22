@@ -82,7 +82,10 @@ export default defineEventHandler(async (e) => {
       case 'GET state':
         return db.transaction(
           async (q) => ({
-            user: { id: u.id, name: u.name, admin: u.admin },
+            user: {
+              id: u.id, name: u.name, admin: u.admin,
+              displayName: u.display_name, avatarColor: u.avatar_color,
+            },
             calendars: await calendars(q, u.id),
             events: await snapshot(q, u.id),
             inbox: await many(
@@ -203,6 +206,14 @@ export default defineEventHandler(async (e) => {
           sql`delete from sessions where key=${key} and user_id=${u.id}`,
         )
         return { ok: true }
+      }
+      case 'POST profile': {
+        const name = z.string().trim().max(64).regex(/^[^\x00-\x1f\x7f]*$/u).parse(b.displayName)
+        const avatar = z.enum(['#3F51B5', '#008577', '#C2410C', '#BE185D', '#7E22CE']).parse(b.avatarColor)
+        return await write(async (q) => {
+          await q.execute(sql`update accounts set display_name=${name}, avatar_color=${avatar} where id=${u.id}`)
+          return { ok: true }
+        })
       }
       case 'POST password':
         return await changePassword(e, u, b)

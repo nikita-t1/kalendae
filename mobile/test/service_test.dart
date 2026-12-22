@@ -32,16 +32,30 @@ void main() {
         store.events.firstWhere((e) => e['id'] == event['id'])['pending'],
         true,
       );
-      final second = CalendarStore(db)
+      final second = CalendarStore(db, background: true)
         ..url = origin
         ..token = token;
       await second.refresh();
-      await second.sync();
+      expect(await second.drainOutbox(), isFalse);
       expect(second.status, isEmpty);
       expect(second.pending, 0);
       final saved = second.events.firstWhere((e) => e['id'] == event['id']);
       expect(saved['location'], 'Boulder hall');
       expect(saved['zone'], 'Europe/Berlin');
+      store.token = token;
+      await store.call('profile', {
+        'displayName': 'Phone user',
+        'avatarColor': '#BE185D',
+      });
+      await store.sync();
+      expect(store.data!['user']['displayName'], 'Phone user');
+      expect(store.data!['user']['avatarColor'], '#BE185D');
+      await store.createCalendar('  Phone calendar  ', '#008577');
+      final created = store.calendars.singleWhere(
+        (c) => c['name'] == 'Phone calendar',
+      );
+      expect(created['color'], '#008577');
+      expect(created['role'], 'owner');
       await second.call('logout', {});
     },
     skip: origin == null

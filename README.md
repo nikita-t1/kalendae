@@ -34,7 +34,7 @@ To inspect the bundle independently, use `git clone -b main "$bundle" kalendae-r
 On the web, open **Settings** in the sidebar. Choose a section from the second column or the selector on smaller screens. On Android, open **Settings** in the drawer and tap a category. Use Back to return to the menu.
 
 - **Calendar view** lets you show ISO week numbers. The number refers to the week containing the row’s Thursday, including when Sunday appears first.
-- **Weather** lets you search for a place and choose a result. The grid shows a symbol and high in °C for up to 16 days. Select a day for its low. Dates follow the selected city's time zone. Choose **Turn off** to clear the place. Each client remembers its own choice.
+- **Weather** lets you search for a place and choose a result. Select a day within the 16-day forecast to see its symbol, high and low in °C above the events. Dates follow the selected city's time zone. Choose **Turn off** to clear the place. Each client remembers its own choice.
 - **Export calendars** downloads a calendar as an iCalendar file. Sync your changes first. Exports contain the last server version and exclude trash. Android asks where to save the file.
 - **Info** shows the version, server, licensing and a quick guide.
 
@@ -56,7 +56,9 @@ For a separately managed server, set `APP_URL` to the exact private HTTP origin 
 
 ## Passwords
 
-On the web choose **Settings → Notifications & access → Change password**. On Android choose **Settings → Change password**. Enter the current password and confirm a new password of 12–256 characters. This requires a connection. Other web and mobile sessions are signed out. CalDAV app passwords and feed links stay active.
+On Android and the web, open **Settings → Profile**. Your display name and avatar color sync across devices. Clear the display name to show your username again. Your username for login and sharing stays the same.
+
+Under **Change password**, enter the current password and confirm a new password of 12–256 characters. This requires a connection. Other web and mobile sessions are signed out. CalDAV app passwords and feed links stay active.
 
 Forgot your password? Follow [Docker preview recovery](docs/operations.md#recover-a-forgotten-password-in-the-docker-preview) to reset it without losing calendars.
 
@@ -80,7 +82,7 @@ Use a Bash shell with Docker Compose v2, or a regular user account on Linux x86-
 bash start-local.sh
 ~~~
 
-1. The first run downloads dependencies and builds Nuxt. The launcher prefers Docker Compose if installed. To choose a mode explicitly, use `bash start-local.sh --native` or `bash start-local.sh --docker`.
+1. The first run downloads dependencies and builds Nuxt. Restart the launcher after changing commits to rebuild the preview. Settings → Info shows the build time and short Git revision when available. The launcher prefers Docker Compose if installed. To choose a mode explicitly, use `bash start-local.sh --native` or `bash start-local.sh --docker`.
 2. Wait until Nuxt is listening, then open [http://127.0.0.1:3000](http://127.0.0.1:3000) **on that computer**. Keep the same address for login and edits. The app checks the browser origin.
 3. On the first visit paste the setup token printed by the launcher and choose a username and a password of at least 12 characters. Use synthetic data for this alpha. Create a test event with **New event**.
 4. Use Ctrl+C to stop the server. Run the same command in the same folder to restart. Each mode keeps a separate database. Use the same mode for subsequent runs.

@@ -20,6 +20,7 @@ import {
   Palette,
   CalendarPlus,
   ShieldCheck,
+  UserRound,
   Users,
   Search,
   Menu,
@@ -101,6 +102,7 @@ const {
 } = useWeather(prefs);
 const panel = ref('appearance');
 const panels = computed(() => [
+  { id: 'profile', icon: UserRound, label: t('Profile', 'Profil') },
   {
     id: 'appearance',
     icon: Palette,
@@ -129,7 +131,7 @@ const panels = computed(() => [
   { id: 'info', icon: Info, label: 'Info' },
 ]);
 const server = location.origin;
-const buildDate = useRuntimeConfig().public.builtAt;
+const { builtAt: buildDate, revision } = useRuntimeConfig().public;
 const now = () => D.now().setZone(prefs.zone);
 const selected = shallowRef<D>(now().startOf('day')),
   day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')));
@@ -300,6 +302,26 @@ async function run(fn: () => Promise<any>) {
   }
 }
 const passwordMessage = ref('');
+const profileMessage = ref('');
+const displayName = ref('');
+const avatarColor = ref('#3F51B5');
+const avatarColors = computed(() => ({
+  '#3F51B5': 'Indigo', '#008577': t('Teal', 'Petrol'), '#C2410C': 'Orange',
+  '#BE185D': 'Pink', '#7E22CE': t('Purple', 'Violett'),
+}));
+watch([view, panel, () => state.value?.user.id], () => {
+  displayName.value = state.value?.user.displayName || '';
+  avatarColor.value = state.value?.user.avatarColor || '#3F51B5';
+  passwordMessage.value = profileMessage.value = '';
+});
+function saveProfile() {
+  profileMessage.value = '';
+  void run(async () => {
+    await api('profile', { displayName: displayName.value.trim(), avatarColor: avatarColor.value });
+    await sync();
+    profileMessage.value = t('Profile saved', 'Profil gespeichert');
+  });
+}
 function submitPassword(event: Event) {
   const form = event.currentTarget as HTMLFormElement;
   const fields = new FormData(form);
@@ -739,7 +761,7 @@ onMounted(async () => {
           :aria-label="labels.settings"
           :title="labels.settings"
         >
-          <b class="avatar">{{ state.user.name[0]?.toUpperCase() }}</b><span>{{
+          <b class="avatar" :style="{ backgroundColor: state.user.avatarColor, color: state.user.avatarColor ? 'white' : undefined }">{{ Array.from(state.user.displayName || state.user.name)[0]?.toUpperCase() }}</b><span>{{
             labels.settings
           }}</span
           ><Settings />
@@ -752,7 +774,7 @@ onMounted(async () => {
           <ArrowLeft />
         </button>
         <h1>{{ labels.settings }}</h1>
-        <span>{{ state.user.name }}</span>
+        <span>{{ state.user.displayName || state.user.name }}</span>
       </header>
       <main class="preferences">
         <nav :aria-label="labels.settings">
@@ -774,6 +796,41 @@ onMounted(async () => {
             {{ item.label }}
           </option>
         </select>
+        <section v-if="panel === 'profile'">
+          <h2><UserRound />{{ t('Profile', 'Profil') }}</h2>
+          <div class="row">
+            <b class="avatar" :style="{ backgroundColor: avatarColor, color: 'white' }">{{ Array.from(displayName.trim() || state.user.name)[0]?.toUpperCase() }}</b>
+            <span>{{ state.user.name }} · {{ state.user.admin ? t('Administrator', 'Administrator') : t('Member', 'Mitglied') }}</span>
+          </div>
+          <form @submit.prevent="saveProfile" @input="profileMessage = ''">
+            <label>{{ t('Display name', 'Anzeigename') }}
+              <input v-model="displayName" maxlength="64" :placeholder="state.user.name" :disabled="busy" autocomplete="nickname" />
+            </label>
+            <label>{{ t('Avatar color', 'Avatarfarbe') }}
+              <select v-model="avatarColor" :disabled="busy">
+                <option v-for="(label, hex) in avatarColors" :value="hex">{{ label }}</option>
+              </select>
+            </label>
+            <button :disabled="busy">{{ t('Save profile', 'Profil speichern') }}</button>
+            <output v-if="profileMessage">{{ profileMessage }}</output>
+          </form>
+          <p v-if="error" role="alert">{{ error }}</p>
+          <h3>{{ t('Change password', 'Passwort ändern') }}</h3>
+          <form @submit.prevent="submitPassword" @input="passwordMessage = ''">
+            <label>{{ t('Current password', 'Aktuelles Passwort') }}
+              <input type="password" name="currentPassword" autocomplete="current-password" required maxlength="256" />
+            </label>
+            <label>{{ t('New password (12–256 characters)', 'Neues Passwort (12–256 Zeichen)') }}
+              <input type="password" name="newPassword" autocomplete="new-password" required minlength="12" maxlength="256" />
+            </label>
+            <label>{{ t('Confirm new password', 'Neues Passwort bestätigen') }}
+              <input type="password" name="confirmPassword" autocomplete="new-password" required maxlength="256" />
+            </label>
+            <small>{{ t('Other browsers and phones will be signed out. App passwords stay active.', 'Andere Browser und Geräte werden abgemeldet. App-Passwörter bleiben gültig.') }}</small>
+            <button :disabled="busy">{{ t('Change password', 'Passwort ändern') }}</button>
+            <output v-if="passwordMessage">{{ passwordMessage }}</output>
+          </form>
+        </section>
         <section v-if="panel === 'appearance'">
           <h2>
             <Palette />{{ t('Appearance & region', 'Darstellung und Region') }}
@@ -909,21 +966,6 @@ onMounted(async () => {
             }}
             · {{ prefs.alerts ? t('On', 'An') : t('Off', 'Aus') }}
           </button>
-          <h3>{{ t('Change password', 'Passwort ändern') }}</h3>
-          <form @submit.prevent="submitPassword" @input="passwordMessage = ''">
-            <label>{{ t('Current password', 'Aktuelles Passwort') }}
-              <input type="password" name="currentPassword" autocomplete="current-password" required maxlength="256" />
-            </label>
-            <label>{{ t('New password (12–256 characters)', 'Neues Passwort (12–256 Zeichen)') }}
-              <input type="password" name="newPassword" autocomplete="new-password" required minlength="12" maxlength="256" />
-            </label>
-            <label>{{ t('Confirm new password', 'Neues Passwort bestätigen') }}
-              <input type="password" name="confirmPassword" autocomplete="new-password" required maxlength="256" />
-            </label>
-            <small>{{ t('Other browsers and phones will be signed out. App passwords stay active.', 'Andere Browser und Geräte werden abgemeldet. App-Passwörter bleiben gültig.') }}</small>
-            <button :disabled="busy">{{ t('Change password', 'Passwort ändern') }}</button>
-            <output v-if="passwordMessage">{{ passwordMessage }}</output>
-          </form>
           <h3>Thunderbird · CalDAV</h3>
           <button
             @click="
@@ -1064,7 +1106,10 @@ onMounted(async () => {
           <div class="row data-row">Version <code>0.1.0-alpha.5-dev</code></div>
           <div class="row data-row">
             {{ t('Built', 'Erstellt am') }}
-            <span>{{ new Date(buildDate).toLocaleString(prefs.lang) }}</span>
+            <span>
+              {{ new Date(buildDate).toLocaleString(prefs.lang) }}
+              <code v-if="revision"> · {{ revision }}</code>
+            </span>
           </div>
           <div class="row data-row">
             Server <span>{{ server }}</span>
@@ -1188,7 +1233,7 @@ onMounted(async () => {
       <div v-else class="content">
         <section
           class="month"
-          :class="{ numbered: prefs.weekNumbers, forecasting: prefs.place }"
+          :class="{ numbered: prefs.weekNumbers }"
           @touchstart.passive="begin"
           @touchend="swipe($event, 'month')"
           :style="{ '--weeks': days.length / 7 }"
@@ -1221,10 +1266,6 @@ onMounted(async () => {
               >
                 {{ d.day }}
               </button>
-              <span class="weather" v-if="forecast[d.toISODate()!]"
-                >{{ forecast[d.toISODate()!]!.icon }}
-                {{ forecast[d.toISODate()!]!.high }}°</span
-              >
               <div class="chips">
                 <button
                   v-for="o in on(d).slice(0, prefs.chipCount)"
@@ -1269,7 +1310,7 @@ onMounted(async () => {
             </button>
           </div>
           <div class="day-weather" v-if="forecast[day.toISODate()!]">
-            {{ prefs.place?.name }} · {{ forecast[day.toISODate()!]!.icon }}
+            {{ forecast[day.toISODate()!]!.icon }}
             {{ forecast[day.toISODate()!]!.high }}° /
             {{ forecast[day.toISODate()!]!.low }}°C ·
             <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"

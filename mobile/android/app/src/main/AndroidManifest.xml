@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Dynamic LAN IPs are restricted by serverOrigin in store.dart. -->
@@ -7,6 +8,8 @@
         android:label="kalendae"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <service android:name=".SyncJob" android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="true"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>

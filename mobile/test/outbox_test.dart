@@ -1,0 +1,104 @@
+import 'dart:io';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kalendae/store.dart';
+
+class Worker extends CalendarStore {
+  Worker(super.db) : super(background: true) {
+    token = 'fixture';
+  }
+  final submitted = <Json>[];
+  int? failure;
+  Future<void> Function()? beforePull;
+
+  @override
+  Future<Json> call(String path, [Json? payload]) async {
+    if (path == 'events') {
+      submitted.add(payload!);
+      if (failure != null) throw RequestFailed(failure!, 'HTTP $failure');
+      return {};
+    }
+    expect(path, 'state');
+    await beforePull?.call();
+    return {'events': [], 'version': 'server'};
+  }
+}
+
+void main() {
+  test(
+    'offline save schedules work, transient retry reuses IDs and clears the queue',
+    () async {
+      final db = Cache(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.put({'events': []});
+      final scheduled = <bool>[];
+      final app = CalendarStore(db)
+        ..scheduleRetry = (pending) async {
+          expect(await db.jobs(), isNotEmpty);
+          scheduled.add(pending);
+        };
+      await app.change(
+        'create',
+        {'calendarId': 'one'},
+        {'title': 'Saved offline'},
+      );
+      expect(scheduled, [true]);
+      final worker = Worker(db)..failure = 503;
+      await worker.refresh();
+      expect(await worker.drainOutbox(), isTrue);
+      expect(await db.jobs(), hasLength(1));
+      worker.failure = null;
+      expect(await worker.drainOutbox(), isFalse);
+      expect(worker.submitted[0], worker.submitted[1]);
+      expect(worker.submitted[1]['changes']['title'], 'Saved offline');
+      expect(await db.jobs(), isEmpty);
+      expect((await db.read())!['version'], 'server');
+      expect(await worker.drainOutbox(), isFalse);
+      expect(worker.submitted, hasLength(2));
+    },
+  );
+
+  test(
+    'background sign-in and permission errors retain edits for the user',
+    () async {
+      final db = Cache(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.put({'events': []});
+      await db.append({'id': 'offline', 'kind': 'create'});
+      final worker = Worker(db);
+      await worker.refresh();
+      for (final code in [401, 403, 410]) {
+        worker.failure = code;
+        expect(await worker.drainOutbox(), isFalse);
+        expect(await db.jobs(), hasLength(1));
+      }
+    },
+  );
+
+  test(
+    'a background pull cannot overwrite another connection’s newer snapshot',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('kalendae-sync-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/test.sqlite');
+      final db = Cache(NativeDatabase(file));
+      addTearDown(db.close);
+      await db.put({'events': []});
+      await db.append({'id': 'first', 'kind': 'create'});
+      final worker = Worker(db);
+      await worker.refresh();
+      worker.beforePull = () async {
+        final app = Cache(NativeDatabase(file));
+        try {
+          await app.put({'events': [], 'version': 'newer'});
+          await app.append({'id': 'second', 'kind': 'create'});
+        } finally {
+          await app.close();
+        }
+      };
+      expect(await worker.drainOutbox(), isTrue);
+      expect((await db.read())!['version'], 'newer');
+      expect(await db.jobs(), hasLength(2));
+    },
+  );
+}
