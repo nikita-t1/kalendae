@@ -146,3 +146,5 @@ Based on 923d87f. Flutter 3.50.3 analysis and ten host tests passed, including a
 ## Interactive Android agenda panel
 
 Based on 055d070. The focused calendar suite passed all four cases, including bidirectional drag tracking, animated settling, cancellation, selected-week visibility and horizontal paging. Dart analysis of the changed files passed. The full run passed 11 tests, skipped the optional live service test and failed the new busy-day case because its fixture lacked a calendar name. The fixture was corrected. Approval review timed out on reruns, and the isolated Flutter runner could not bind a loopback socket. The corrected busy-day test, full suite, updated APK and device behavior remain unverified.
+
+Follow-up on 04309c8: the standalone busy-day test passed with the corrected fixture. All 12 local cases have now passed across the runs. Flutter analysis passed. A standalone debug APK build succeeded, and apksigner verification and zipalign checks passed. The optional live API test and physical device checks were not run.
