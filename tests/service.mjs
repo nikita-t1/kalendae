@@ -65,6 +65,7 @@ await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN })
 await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN }, null, 409)
 const { token, id } = await api('login', { ...creds, mobile: true })
 const calendarId = (await api('state', null, token)).calendars[0].id
+await api('missing-endpoint', null, token, 404)
 const profile = { displayName: '  Alex Example  ', avatarColor: '#008577', admin: false }
 await api('profile', profile, null, 401)
 await api('profile', { ...profile, displayName: 'x'.repeat(65) }, token, 400)

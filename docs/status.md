@@ -178,3 +178,7 @@ The user confirmed that sync worked on reconnect. Process termination and reboot
 ## Nitro route refactor
 
 Starting at 47f518e on codex/framework-refactor, Nuxt type checking and all three web test files passed after resolving missing imports and validating UUID inputs. Production Docker, disposable PostgreSQL service and restart, DAV, live Flutter and both Chromium suites passed. The restart probe needed one retry. Added coverage for no-store, authentication, content type, malformed JSON and a mismatched origin with the Android header.
+
+## API fallback and Vue component extraction
+
+After 51e7d7c, the production integration suite also checked an authenticated unknown API path returns HTTP 404. The fallback handles no business endpoints. The service and restart, DAV, live Flutter and Chromium suites passed. The restart health check needed one retry.
