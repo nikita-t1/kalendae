@@ -3,7 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kalendae/dates.dart';
-import 'package:kalendae/main.dart';
+import 'package:kalendae/planner/planner.dart';
 import 'package:kalendae/preferences.dart';
 import 'package:kalendae/store.dart';
 import 'package:material_ui/material_ui.dart';

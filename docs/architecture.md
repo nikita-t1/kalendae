@@ -70,3 +70,7 @@ The process cache holds at most 256 entries. A result is reusable for one hour. 
 ## Web view ownership
 
 `web/app/app.vue` coordinates routing, selection and dialogs. Components own their form drafts and report actions to their parent. The settings view selects individual panels from `components/settings`. The app provides one preferences context to those descendants. Composables group agenda queries, access management, browser notifications and calendar lookups. The repository remains responsible for snapshots and offline replay.
+
+## Flutter view ownership
+
+`mobile/lib/main.dart` contains startup and the Android background entry point. The app widget owns lifecycle refresh and theme selection. The planner owns selection, page controllers and collapse animation. Its model handles appointment queries, search and week layout. Grid, agenda and drawer widgets receive the data and callbacks they use. Settings pages share the serialized preference writer, while profile, export and weather panels own their transient state.

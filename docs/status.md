@@ -184,3 +184,7 @@ Starting at 47f518e on codex/framework-refactor, Nuxt type checking and all thre
 After 51e7d7c, the production integration suite also checked an authenticated unknown API path returns HTTP 404. The fallback handles no business endpoints. The service and restart, DAV, live Flutter and Chromium suites passed. The restart health check needed one retry.
 
 Nuxt type checking and all three web test files passed with the extracted Vue components and composables. The same production run exercised the new sign-in, calendar creation, profile, weather, event editor and offline flows in Chromium. The service worker shell version changed to refresh the client bundle.
+
+## Flutter planner and settings extraction
+
+Flutter analysis and 19 host tests passed, including two new planner model cases for week layout, hidden calendars, search, Trash, ordering and exclusive end dates. The host command skipped the separate live API case by design. Phone installation and Android background scheduling were not exercised in this check.

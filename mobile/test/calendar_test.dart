@@ -2,7 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kalendae/dates.dart';
 import 'package:kalendae/store.dart';
-import 'package:kalendae/main.dart';
+import 'package:kalendae/app.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:material_ui/material_ui.dart';
 
