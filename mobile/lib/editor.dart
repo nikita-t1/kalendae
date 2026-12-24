@@ -5,6 +5,7 @@ import 'dates.dart';
 import 'preferences.dart';
 import 'ui.dart';
 import 'widgets/choices.dart';
+import 'widgets/event_art.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'store.dart';
@@ -210,6 +211,20 @@ class _Editor extends State<Editor> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(20),
         children: [
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: values['title']!,
+            builder: (_, value, _) {
+              final image = eventArt(value.text);
+              if (image == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: AspectRatio(
+                  aspectRatio: 10 / 3,
+                  child: EventArt(image, banner: true),
+                ),
+              );
+            },
+          ),
           if (error.isNotEmpty)
             Text(error, style: const TextStyle(color: Colors.red)),
           field('title', t('Title', 'Titel')),

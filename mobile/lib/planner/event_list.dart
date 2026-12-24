@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../store.dart';
 import '../ui.dart';
+import '../widgets/event_art.dart';
 import 'planner_model.dart';
 
 void showEventList(
@@ -51,7 +52,9 @@ void showEventList(
                     ListTile(
                       title: Text(e['title']),
                       subtitle: Text(e['start']),
-                      trailing: trash ? const Icon(LucideIcons.undo2) : null,
+                      trailing: trash
+                          ? const Icon(LucideIcons.undo2)
+                          : EventArt.thumbnail(e['title']),
                       enabled: !trash || model.calendar(e)['role'] != 'viewer',
                       onTap: () {
                         Navigator.pop(ctx);

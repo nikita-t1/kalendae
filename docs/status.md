@@ -202,3 +202,9 @@ Moved multi-step sign-in, subscription, sharing, history, session and inbox acti
 ## Web stylesheet organization
 
 The production and Chromium runs above used the new stylesheet imports and service worker shell version 10. Concatenating the ten files in import order reproduced the previous stylesheet byte for byte. The local launcher and Compose binding checks and all eight handoff manifest entries passed.
+
+## Keyword-based event illustrations
+
+From 1fdb19d, added 25 original illustrations with 146 English and German title keywords. Nuxt type checking, four web test files, the Docker production build, PostgreSQL, DAV, restart persistence, LAN sign-in and Chromium passed. The restart probe recovered after a connection reset. Verified the train banner offline and the pending row image after reopening offline. Reviewed desktop and narrow browser screenshots.
+
+Flutter analysis, 21 host tests and the separately seeded live Flutter sync case passed. The alpha.5-dev debug APK (62453586) contains all 25 WebP assets. zipalign and apksigner passed and the signing certificate matched the previous build. Handoff checksums passed. No physical phone installation or manual device check was performed.

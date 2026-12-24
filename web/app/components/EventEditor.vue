@@ -116,6 +116,7 @@ function showHistory() {
     <h2>
       {{ original ? t('Event', 'Termin') : t('New event', 'Neuer Termin') }}
     </h2>
+    <EventArt :title="draft.title" banner />
     <fieldset
       :disabled="!!original && cal(original.calendarId).role === 'viewer'"
     >

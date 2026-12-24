@@ -1,5 +1,5 @@
 // The install step caches the shell and its versioned assets. No user responses are cached.
-const cacheName = 'kalendae-shell-10';
+const cacheName = 'kalendae-shell-11';
 const publicAssets = [
   '/app.webmanifest',
   '/icon.svg',
@@ -36,9 +36,9 @@ self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
       await Promise.all(
-        ['kalendae-shell-1', 'kalendae-shell-2', 'kalendae-shell-3', 'kalendae-shell-4', 'kalendae-shell-5', 'kalendae-shell-6', 'kalendae-shell-7', 'kalendae-shell-8'].map((key) =>
-          caches.delete(key),
-        ),
+        (await caches.keys())
+          .filter((key) => /^kalendae-shell-\d+$/.test(key) && key !== cacheName)
+          .map((key) => caches.delete(key)),
       );
       await self.clients.claim();
     })(),

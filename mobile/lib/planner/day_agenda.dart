@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dates.dart';
 import '../store.dart';
 import '../ui.dart';
+import '../widgets/event_art.dart';
 import 'planner_model.dart';
 
 class DayAgenda extends StatelessWidget {
@@ -104,12 +105,17 @@ class DayAgenda extends StatelessWidget {
                         ),
                       ),
                       title: Text(e['title']),
+                      trailing: EventArt.thumbnail(e['title']),
                       subtitle: e['pending'] == true
                           ? Row(
                               children: [
                                 const Icon(LucideIcons.cloudUpload, size: 16),
                                 const SizedBox(width: 5),
-                                Text(txt('Pending sync', 'Ausstehend')),
+                                Flexible(
+                                  child: Text(
+                                    txt('Pending sync', 'Ausstehend'),
+                                  ),
+                                ),
                               ],
                             )
                           : null,

@@ -1,0 +1,198 @@
+{
+  "coffee": [
+    "coffee",
+    "kaffee",
+    "kaffeepause",
+    "café",
+    "cafe",
+    "espresso",
+    "cappuccino",
+    "latte"
+  ],
+  "lunch": [
+    "lunch",
+    "mittagessen",
+    "mittagspause",
+    "brunch",
+    "burger"
+  ],
+  "breakfast": [
+    "breakfast",
+    "frühstück",
+    "fruehstueck",
+    "frühstücken"
+  ],
+  "dinner": [
+    "dinner",
+    "abendessen",
+    "restaurant",
+    "essen",
+    "supper"
+  ],
+  "bbq": [
+    "bbq",
+    "barbecue",
+    "grill",
+    "grillen",
+    "grillparty"
+  ],
+  "pizza": [
+    "pizza",
+    "pizzeria"
+  ],
+  "birthday": [
+    "birthday",
+    "geburtstag",
+    "geburtstagsfeier",
+    "geburtstagsparty",
+    "bday"
+  ],
+  "party": [
+    "party",
+    "feier",
+    "festival",
+    "silvester"
+  ],
+  "wedding": [
+    "wedding",
+    "hochzeit",
+    "hochzeitstag",
+    "trauung",
+    "anniversary"
+  ],
+  "movie": [
+    "movie",
+    "movies",
+    "cinema",
+    "kino",
+    "kinoabend",
+    "film",
+    "filmabend"
+  ],
+  "concert": [
+    "concert",
+    "konzert",
+    "music",
+    "musik",
+    "band",
+    "rehearsal",
+    "probe"
+  ],
+  "meeting": [
+    "meeting",
+    "besprechung",
+    "konferenz",
+    "conference",
+    "call",
+    "standup",
+    "zoom",
+    "teams"
+  ],
+  "doctor": [
+    "doctor",
+    "arzt",
+    "arzttermin",
+    "hausarzt",
+    "clinic",
+    "hospital",
+    "krankenhaus",
+    "checkup",
+    "impfung"
+  ],
+  "dentist": [
+    "dentist",
+    "zahnarzt",
+    "zahnarzttermin",
+    "zahnreinigung"
+  ],
+  "gym": [
+    "gym",
+    "fitness",
+    "training",
+    "workout",
+    "sport",
+    "fitnessstudio",
+    "krafttraining"
+  ],
+  "cycling": [
+    "cycling",
+    "bike",
+    "biking",
+    "fahrrad",
+    "radtour",
+    "fahrradtour",
+    "radfahren"
+  ],
+  "hiking": [
+    "hiking",
+    "hike",
+    "wandern",
+    "wanderung",
+    "climbing",
+    "klettern",
+    "bouldern",
+    "bouldering"
+  ],
+  "swimming": [
+    "swimming",
+    "swim",
+    "schwimmen",
+    "schwimmbad",
+    "pool"
+  ],
+  "football": [
+    "football",
+    "soccer",
+    "fußball",
+    "fussball",
+    "fußballtraining"
+  ],
+  "flight": [
+    "flight",
+    "flying",
+    "flug",
+    "flughafen",
+    "airport",
+    "fliegen"
+  ],
+  "train": [
+    "train",
+    "zug",
+    "bahn",
+    "zugfahrt",
+    "bahnfahrt",
+    "railway"
+  ],
+  "holiday": [
+    "holiday",
+    "vacation",
+    "urlaub",
+    "ferien",
+    "beach",
+    "strand"
+  ],
+  "shopping": [
+    "shopping",
+    "einkaufen",
+    "einkauf",
+    "groceries",
+    "supermarkt"
+  ],
+  "book": [
+    "book",
+    "reading",
+    "library",
+    "lesen",
+    "buch",
+    "bibliothek",
+    "buchclub",
+    "study",
+    "lernen"
+  ],
+  "yoga": [
+    "yoga",
+    "pilates",
+    "meditation",
+    "meditieren"
+  ]
+}

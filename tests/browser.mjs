@@ -94,6 +94,7 @@ try {
   await p.reload()
   await p.getByText('Lunch with Sam', { exact: true }).last().waitFor()
   assert.equal(await p.locator('.card').count(), 3)
+  assert.equal(await p.locator('.card img').count(), 3)
   await p.getByRole('button', { name: 'Next day' }).click()
   await p.getByText('No events for this day').waitFor()
   await p.getByRole('button', { name: 'Previous day' }).click()
@@ -104,6 +105,7 @@ try {
   await context.setOffline(true)
   await p.locator('.fab').click()
   await p.locator('dialog input[required]').first().fill('Train ride')
+  await p.locator('dialog img').evaluate((img) => img.decode())
   await p.getByRole('button', { name: 'Save', exact: true }).click()
   await p.waitForSelector('.card em')
   await p.close()
@@ -112,6 +114,7 @@ try {
   await p.setViewportSize({ width: 390, height: 844 })
   await p.goto(process.env.APP_URL, { waitUntil: 'domcontentloaded' })
   await p.waitForSelector('.card em')
+  await p.locator('.card:has(em) img').evaluate((img) => img.decode())
   const icons = await p.evaluate(async () => {
     const manifest = await (
       await fetch(document.querySelector('link[rel=manifest]').href)

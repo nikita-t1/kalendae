@@ -304,6 +304,7 @@ function dismissInbox() {
             {{ o.day ? t('All day', 'Ganztägig') : time(o.a) }}
             <strong>{{ o.title }}</strong
             ><CloudUpload v-if="o.pending" />
+            <EventArt :title="o.title" />
           </button>
           <p v-if="!instances.length">
             {{ t('No matching events', 'Keine Termine') }}

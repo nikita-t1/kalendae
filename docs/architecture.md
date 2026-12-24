@@ -76,3 +76,9 @@ The process cache holds at most 256 entries. A result is reusable for one hour. 
 `mobile/lib/main.dart` contains startup and the Android background entry point. The app widget owns lifecycle refresh and theme selection. The planner owns selection, page controllers and collapse animation. Its model handles appointment queries, search and week layout. Grid, agenda and drawer widgets receive the data and callbacks they use. Settings pages share the serialized preference writer, while profile, export and weather panels own their transient state.
 
 The store coordinates login, foreground refresh, background replay and user actions. The HTTP transport and origin checks live in `mobile/lib/data/api.dart`. The Drift cache in `mobile/lib/data/cache.dart` returns ordered edits and atomically reconciles completed sequences with the new snapshot if the database version still matches. Neither foreground nor headless sync maintains a separate SQL implementation.
+
+## Event illustrations
+
+The first matching whole word in the event title selects a decorative thumbnail and editor banner. Matching is case-insensitive across both languages. Notes and locations are ignored. No image selection is sent to the server or written into ICS. The PWA includes the images in its client bundle and Flutter uses local assets.
+
+Edit `web/app/event-art.json` and the corresponding WebP files under `web/app/assets/event-art/`, then run `node scripts/sync-event-art.mjs` from the repository root to update Flutter. The web tests check both catalogs and copies. [Preview all 25 illustrations](screenshots/event-art.png).

@@ -156,6 +156,7 @@ const begin = (e: TouchEvent) => {
         :style="{ '--color': cal(o.calendarId).color }"
         @click="emit('edit', o)"
       >
+        <EventArt :title="o.title" />
         <time class="phone">{{
           o.day ? t('All day', 'Ganztägig') : time(o.a)
         }}</time>
