@@ -88,10 +88,16 @@ void main() {
       await db.append({'id': 'offline', 'kind': 'create'});
       final worker = Worker(db);
       await worker.refresh();
-      for (final code in [401, 403, 410]) {
+      for (final code in [401, 403, 410, 413]) {
+        final job = (await db.jobs()).single;
+        await db.resolve(job.sequence, job.operation..remove('_error'));
         worker.failure = code;
         expect(await worker.drainOutbox(), isFalse);
         expect(await db.jobs(), hasLength(1));
+        expect(
+          (await db.jobs()).single.operation['_error'],
+          code == 401 ? null : code,
+        );
       }
     },
   );

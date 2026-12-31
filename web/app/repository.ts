@@ -220,10 +220,9 @@ export async function sync() {
       const jobs = await queue.where('owner').equals(fresh.user.id).toArray()
       const done: number[] = []
       const failures: FailedEdit[] = []
-      let warning = ''
       const blocked = new Set<string>()
       for (const job of jobs) {
-        if (job.error && job.error !== 424) {
+        if (job.error && (job.error !== 424 || !job.op)) {
           if (job.op) blocked.add(job.op.id)
           failures.push(job)
           continue
@@ -235,8 +234,6 @@ export async function sync() {
         ) {
           blocked.add(job.op.id)
           failures.push({ ...job, error: 403 })
-          warning =
-            'Calendar access changed. Local edits could not be uploaded.'
           continue
         }
         if (blocked.has(job.op.id)) {
@@ -253,15 +250,9 @@ export async function sync() {
             typeof err.status === 'number'
           ))
             throw err
-          if (err.status === 410) {
-            blocked.add(job.op.id)
-            failures.push({ ...job, error: 410 })
-            warning = 'Deleted event kept in Trash.'
-            continue
-          }
-          if (![403, 404, 409, 422, 400].includes(err.status)) throw err
+          if (![400, 403, 404, 409, 410, 413, 422].includes(err.status))
+            throw err
           failures.push({ ...job, error: err.status })
-          warning = err.message
           blocked.add(job.op.id)
         }
       }
@@ -272,13 +263,15 @@ export async function sync() {
         await snap.put(newId(), 'generation')
         await snap.put(latest, 'active')
         for (const job of failures) {
-          if (!latest.calendars.some((c) => c.id === job.op?.calendarId))
+          if (!latest.calendars.some((c) => c.id === job.op?.calendarId)) {
             delete job.op
+            job.error = 403
+          }
           await queue.put(job)
         }
         await queue.bulkDelete(done)
       })
-      problem.value = failures.length ? 'Review unsent edits' : warning
+      problem.value = failures.length ? 'Review unsent edits' : ''
       await refresh()
     }
     if (navigator.locks)

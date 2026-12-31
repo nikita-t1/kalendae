@@ -343,7 +343,7 @@ class CalendarStore extends ChangeNotifier {
         try {
           await api.mutate(op);
         } on RequestFailed catch (e) {
-          if (![400, 403, 404, 409, 410, 422].contains(e.status)) rethrow;
+          if (![400, 403, 404, 409, 410, 413, 422].contains(e.status)) rethrow;
           failed[row.sequence] = {...op, '_error': e.status};
           if (id != null) blocked.add(id);
           continue;
