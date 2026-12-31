@@ -33,7 +33,7 @@ To inspect the bundle independently, use `git clone -b main "$bundle" kalendae-r
 
 Choose **Skip and use offline** on first launch. Create calendars and events on this device. **Settings → Connect to server** opens sign-in later. Connecting switches to the account snapshot. Device calendars stay on the phone and reappear after sign-out. Clearing app data or uninstalling removes device-only calendars.
 
-The expanded month always shows six weeks. Swipe the lower panel horizontally to change days. **Agenda & search** includes recurring occurrences and pages by year. The pencil beside an owned calendar changes its name and color. Signed-in users can manage holiday calendars, subscriptions, other sessions and CalDAV app passwords in Settings.
+The expanded month always shows six weeks. Swipe up on the dates for the next month or down for the previous one. Horizontal swipes also work. Swipe the lower panel horizontally to change days. **Agenda & search** includes recurring occurrences and pages by year. The pencil beside an owned calendar changes its name and color. Signed-in users can manage holiday calendars, subscriptions, other sessions and CalDAV app passwords in Settings.
 
 ## Calendar display and export
 

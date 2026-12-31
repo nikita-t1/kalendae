@@ -9,6 +9,7 @@ import '../ui.dart';
 import 'day_agenda.dart';
 import 'event_list.dart';
 import 'month_grid.dart';
+import 'period_pager.dart';
 import 'planner_drawer.dart';
 import 'planner_model.dart';
 
@@ -21,7 +22,7 @@ class Planner extends StatefulWidget {
   State<Planner> createState() => _Planner();
 }
 
-class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
+class _Planner extends State<Planner> with TickerProviderStateMixin {
   CalendarStore get store => widget.store;
   DateTime selected = date(DateTime.now());
   final hidden = <String>{};
@@ -44,14 +45,40 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
   DateFormat fmt(String pattern) =>
       DateFormat(pattern, Localizations.localeOf(context).languageCode);
   static const centerPage = 100000;
-  final months = PageController(initialPage: centerPage, keepPage: false);
   final days = PageController(initialPage: centerPage, keepPage: false);
-  int monthPage = centerPage, dayPage = centerPage;
+  int dayPage = centerPage;
+  // Keep the intended day when paging through a shorter month or reversing a drag.
+  late int preferredDay = selected.day;
+  late final agendaEntrance = AnimationController(vsync: this, value: 1);
+  late final agendaMotion = agendaEntrance.drive(
+    CurveTween(curve: Curves.easeOutCubic),
+  );
+
+  void selectDate(DateTime day) {
+    setState(() {
+      selected = day;
+      preferredDay = day.day;
+    });
+  }
+
+  void stepPeriod(int delta) {
+    setState(() {
+      selected = period(delta);
+      if (compact) preferredDay = selected.day;
+    });
+    if (motion == Duration.zero) {
+      agendaEntrance.value = 1;
+    } else {
+      agendaEntrance
+        ..duration = motion
+        ..forward(from: 0);
+    }
+  }
 
   @override
   void dispose() {
+    agendaEntrance.dispose();
     collapse.dispose();
-    months.dispose();
     days.dispose();
     super.dispose();
   }
@@ -59,7 +86,7 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
   DateTime period(int n) {
     if (compact) return date(selected, 7 * n);
     final last = DateTime(selected.year, selected.month + n + 1, 0);
-    return DateTime(last.year, last.month, selected.day.clamp(1, last.day));
+    return DateTime(last.year, last.month, preferredDay.clamp(1, last.day));
   }
 
   Duration get motion => MediaQuery.disableAnimationsOf(context)
@@ -154,7 +181,7 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
             ),
           IconButton(
             icon: const Icon(LucideIcons.calendarCheck),
-            onPressed: () => setState(() => selected = date(DateTime.now())),
+            onPressed: () => selectDate(date(DateTime.now())),
             tooltip: strings(context).msgToday,
           ),
           IconButton(
@@ -167,29 +194,34 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
         top: false,
         child: Column(
           children: [
-            AnimatedBuilder(
-              animation: collapse,
-              builder: (_, grid) => SizedBox(
-                height:
-                    rowHeight * (1 + (weeks - 1) * (1 - collapse.value)) +
-                    28 +
-                    MediaQuery.textScalerOf(context).scale(12) * 1.5,
-                child: grid,
-              ),
-              child: PageView.builder(
-                controller: months,
-                onPageChanged: (page) => setState(() {
-                  selected = period(page - monthPage);
-                  monthPage = page;
-                }),
-                itemBuilder: (_, page) => MonthGrid(
-                  model: model,
-                  focus: period(page - monthPage),
-                  collapse: collapse,
-                  motion: motion,
-                  rowHeight: rowHeight,
-                  onSelect: (d) => setState(() => selected = d),
-                  onCreate: (d) => edit(null, d),
+            WeekdayHeader(model),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 14),
+              child: AnimatedBuilder(
+                animation: collapse,
+                builder: (_, grid) => SizedBox(
+                  height: rowHeight * (1 + (weeks - 1) * (1 - collapse.value)),
+                  child: grid,
+                ),
+                child: PeriodPager(
+                  axis: Axis.horizontal,
+                  onStep: stepPeriod,
+                  builder: (across) {
+                    Widget grid(int offset) => MonthGrid(
+                      model: model,
+                      focus: period(offset),
+                      motion: motion,
+                      rowHeight: rowHeight,
+                      onSelect: selectDate,
+                      onCreate: (d) => edit(null, d),
+                    );
+                    if (compact) return grid(across);
+                    return PeriodPager(
+                      axis: Axis.vertical,
+                      onStep: stepPeriod,
+                      builder: (vertical) => grid(across + vertical),
+                    );
+                  },
                 ),
               ),
             ),
@@ -223,6 +255,7 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
                     controller: days,
                     onPageChanged: (page) => setState(() {
                       selected = date(selected, page - dayPage);
+                      preferredDay = selected.day;
                       dayPage = page;
                     }),
                     itemBuilder: (_, page) => Column(
@@ -259,11 +292,24 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
                           ),
                         ),
                         Expanded(
-                          child: DayAgenda(
-                            model: model,
-                            focus: date(selected, page - dayPage),
-                            move: move,
-                            edit: edit,
+                          child: FadeTransition(
+                            opacity: agendaMotion.drive(
+                              Tween(begin: .35, end: 1.0),
+                            ),
+                            child: SlideTransition(
+                              position: agendaMotion.drive(
+                                Tween(
+                                  begin: const Offset(0, .035),
+                                  end: Offset.zero,
+                                ),
+                              ),
+                              child: DayAgenda(
+                                model: model,
+                                focus: date(selected, page - dayPage),
+                                move: move,
+                                edit: edit,
+                              ),
+                            ),
                           ),
                         ),
                       ],

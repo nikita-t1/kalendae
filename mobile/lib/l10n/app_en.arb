@@ -137,7 +137,7 @@
   "msgStartWeekOnSunday": "Start week on Sunday",
   "msgSubscribe": "Subscribe",
   "msgSubscriptions": "Subscriptions",
-  "msgSwipeTheCalendarToChangeMonthsTapThe": "Swipe the calendar to change months. Tap the divider for a week. Long-press a date to create an event.",
+  "msgSwipeTheCalendarToChangeMonthsTapThe": "Swipe up or down for another month. Tap the divider for a week. Long-press a date to create an event.",
   "msgSyncNow": "Sync now",
   "msgTeal": "Teal",
   "msgThisAndFutureOccurrences": "This and future occurrences",

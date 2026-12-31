@@ -4,12 +4,51 @@ import '../dates.dart';
 import '../ui.dart';
 import 'planner_model.dart';
 
+Widget _weekLabel(String text) => SizedBox(
+  width: 24,
+  child: Center(
+    child: Text(
+      text,
+      style: const TextStyle(color: Colors.white70, fontSize: 11),
+    ),
+  ),
+);
+
+class WeekdayHeader extends StatelessWidget {
+  const WeekdayHeader(this.model, {super.key});
+  final PlannerModel model;
+  @override
+  Widget build(BuildContext context) {
+    DateFormat fmt(String pattern) =>
+        DateFormat(pattern, Localizations.localeOf(context).languageCode);
+
+    final monday = DateTime(2024, 1, 1);
+    final start = date(monday, -model.offset(monday));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+      child: Row(
+        children: [
+          if (model.prefs.weekNumbers) _weekLabel(strings(context).msgWk),
+          for (var i = 0; i < 7; i++)
+            Expanded(
+              child: Center(
+                child: Text(
+                  fmt('E').format(date(start, i)).toUpperCase(),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class MonthGrid extends StatelessWidget {
   const MonthGrid({
     super.key,
     required this.model,
     required this.focus,
-    required this.collapse,
     required this.motion,
     required this.rowHeight,
     required this.onSelect,
@@ -17,7 +56,6 @@ class MonthGrid extends StatelessWidget {
   });
   final PlannerModel model;
   final DateTime focus;
-  final Animation<double> collapse;
   final Duration motion;
   final double rowHeight;
   final ValueChanged<DateTime> onSelect;
@@ -25,93 +63,48 @@ class MonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    DateFormat fmt(String pattern) =>
-        DateFormat(pattern, Localizations.localeOf(context).languageCode);
-    Widget weekLabel(String text) => SizedBox(
-      width: 24,
-      child: Center(
-        child: Text(
-          text,
-          style: const TextStyle(color: Colors.white70, fontSize: 11),
-        ),
-      ),
-    );
     final base = DateTime(focus.year, focus.month);
     final selectedRow = (model.offset(base) + focus.day - 1) ~/ 7;
     final start = date(base, -model.offset(base));
     const weeks = PlannerModel.weeks;
     final appointments = model.inRange(start, weeks * 7);
-    return OverflowBox(
-      alignment: Alignment.topCenter,
-      minHeight: 0,
-      maxHeight: double.infinity,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 6, 10, 14),
+
+    // The pager clips each month separately. During collapse, only the
+    // selected week remains visible inside the changing viewport.
+    return ClipRect(
+      child: OverflowBox(
+        alignment: Alignment(0, 2 * selectedRow / (weeks - 1) - 1),
+        minHeight: rowHeight * weeks,
+        maxHeight: rowHeight * weeks,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                if (model.prefs.weekNumbers) weekLabel(strings(context).msgWk),
-                for (var i = 0; i < 7; i++)
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        fmt('E').format(date(start, i)).toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            // Collapse around the selected row while the weekday labels stay put.
-            AnimatedBuilder(
-              animation: collapse,
-              builder: (_, child) => ClipRect(
-                child: Align(
-                  alignment: Alignment(0, 2 * selectedRow / (weeks - 1) - 1),
-                  heightFactor: 1 - collapse.value * (weeks - 1) / weeks,
-                  child: child,
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            for (var w = 0; w < weeks; w++)
+              Row(
                 children: [
-                  for (var w = 0; w < weeks; w++)
-                    Row(
-                      children: [
-                        if (model.prefs.weekNumbers)
-                          weekLabel(weekOfRow(date(start, w * 7)).toString()),
-                        ...List.generate(7, (i) {
-                          final day = date(start, w * 7 + i);
-                          return Expanded(
-                            child: _DayCell(
-                              day: day,
-                              focus: focus,
-                              rowHeight: rowHeight,
-                              motion: motion,
-                              onTap: () => onSelect(day),
-                              onLongPress: () => onCreate(day),
-                              markers: [
-                                if (model.prefs.dots)
-                                  for (final a
-                                      in appointments
-                                          .where((x) => x.on(day))
-                                          .take(3))
-                                    calendarColor(model.calendar(a.event)),
-                              ],
-                            ),
-                          );
-                        }),
-                      ],
-                    ),
+                  if (model.prefs.weekNumbers)
+                    _weekLabel(weekOfRow(date(start, w * 7)).toString()),
+                  ...List.generate(7, (i) {
+                    final day = date(start, w * 7 + i);
+                    return Expanded(
+                      child: _DayCell(
+                        day: day,
+                        focus: focus,
+                        rowHeight: rowHeight,
+                        motion: motion,
+                        onTap: () => onSelect(day),
+                        onLongPress: () => onCreate(day),
+                        markers: [
+                          if (model.prefs.dots)
+                            for (final a
+                                in appointments.where((x) => x.on(day)).take(3))
+                              calendarColor(model.calendar(a.event)),
+                        ],
+                      ),
+                    );
+                  }),
                 ],
               ),
-            ),
           ],
         ),
       ),

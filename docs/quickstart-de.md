@@ -37,7 +37,7 @@ Lege das Testkonto zuerst am Rechner mit `bash start-local.sh` an. Warte auf den
 
 ## Termine und Freigaben
 
-- Wähle oben einen Tag aus. Darunter erscheinen seine Termine oder ein Hinweis auf einen freien Tag. Wische auf dem Telefon im unteren Bereich nach links oder rechts, um den Tag zu wechseln. Im oberen Bereich wechselst du den Monat.
+- Wähle oben einen Tag aus. Darunter erscheinen seine Termine oder ein Hinweis auf einen freien Tag. Wische auf dem Telefon im unteren Bereich nach links oder rechts, um den Tag zu wechseln. Wische im oberen Bereich nach oben für den nächsten Monat oder nach unten für den vorherigen. Auch seitliches Wischen funktioniert.
 - Lege einen Testtermin über das Plus an. Die App verwendet automatisch die Zeitzone deines Geräts. Wähle eine Wiederholung aus der Liste und markiere die gewünschten Erinnerungen. Für einen Teil der Serie wählst du **Diese und folgende Termine** und das Datum einer späteren Wiederholung. Zum Verschieben der ganzen Serie wählst du den Zielkalender aus. Für beide Aktionen brauchst du im Serverkonto eine Verbindung und einen aktuellen Datenstand. Gelöschte Termine kannst du 30 Tage lang aus dem Papierkorb zurückholen.
 - Öffne die Kalenderoptionen im Browser, um einen Kalender zu teilen. Die andere Person kann je nach Freigabe lesen oder bearbeiten. Für Berliner Feiertage wähle DE als Land und BE als Region.
 - Im Serverkonto kannst du nach dem ersten erfolgreichen Abgleich offline arbeiten. Ein Wolkensymbol kennzeichnet noch ausstehende Änderungen. Warte vor dem Löschen von App-Daten auf den Abgleich. Erinnerungen im Browser brauchen ein geöffnetes Fenster und die entsprechende Berechtigung.
