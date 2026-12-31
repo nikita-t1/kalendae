@@ -1,3 +1,4 @@
+import 'widgets/rule_builder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rrule/rrule.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -329,8 +330,14 @@ class _Editor extends State<Editor> {
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
                 : const Duration(milliseconds: 220),
+
             child: rule == 'custom' || !rules.containsKey(rule)
-                ? field('rule', t('iCalendar rule', 'iCalendar-Regel'))
+                ? Column(
+                    children: [
+                      if (!readOnly) RuleBuilder(values['rule']!),
+                      field('rule', t('iCalendar rule', 'iCalendar-Regel')),
+                    ],
+                  )
                 : const SizedBox.shrink(),
           ),
           if (existing &&

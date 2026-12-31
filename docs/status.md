@@ -256,3 +256,7 @@ B2. Web and Android can change future dates from a later occurrence. Uses an ato
 ## move events between writable calendars
 
 B3. Both editors can move a whole event and retain its UID. Online moves require a current revision and write access on both sides. The source remains in trash. Device moves stay local. Web unit tests, typecheck, Flutter analysis and host tests passed. Live replay assertions added for the integration run.
+
+## add visual weekly and ordinal monthly rule builders
+
+B4. Expand Custom rule to pick an interval, weekdays or a position such as last Friday. Replace rule explicitly before saving. Raw RRULE remains editable. Nuxt typecheck, unit tests, Flutter analysis and host tests passed.

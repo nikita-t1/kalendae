@@ -178,6 +178,7 @@ function showHistory() {
           </option>
         </select>
       </label>
+      <RuleBuilder v-if="customRule" v-model="draft.rule" />
       <label v-if="customRule"
         >{{ t('iCalendar rule', 'iCalendar-Regel')
         }}<input
