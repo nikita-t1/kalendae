@@ -29,6 +29,12 @@ After reviewing the incoming commits, run `git merge --ff-only FETCH_HEAD` on yo
 
 To inspect the bundle independently, use `git clone -b main "$bundle" kalendae-review` from a folder where that directory does not already exist. That new clone points at the bundle. Keep the original checkout for normal development.
 
+## Starting on Android without a server
+
+Choose **Skip and use offline** on first launch. Create calendars and events on this device. **Settings → Connect to server** opens sign-in later. Connecting switches to the account snapshot. Device calendars stay on the phone and reappear after sign-out. Clearing app data or uninstalling removes device-only calendars.
+
+The expanded month always shows six weeks. Swipe the lower panel horizontally to change days. **Agenda & search** includes recurring occurrences and pages by year. The pencil beside an owned calendar changes its name and color. Signed-in users can manage holiday calendars, subscriptions, other sessions and CalDAV app passwords in Settings.
+
 ## Calendar display and export
 
 On the web, open **Settings** in the sidebar. Choose a section from the second column or the selector on smaller screens. On Android, open **Settings** in the drawer and tap a category. Use Back to return to the menu.
@@ -66,7 +72,7 @@ Forgot your password? Follow [Docker preview recovery](docs/operations.md#recove
 
 Open **Settings** from the sidebar or the Android drawer. Appearance, language, week start, clock format, calendar, start hour, duration and default reminder selections stay on this device. On the web, weekday and clock choices are under Appearance & region. On Android they are under Calendar view. The web app also lets you choose a startup view, maximum visible entries per day cell, weekend shading, location visibility and display time zone. Android can hide event dots.
 
-Calendar, Agenda, Trash and Settings always use the English paths `/calendar`, `/agenda`, `/trash` and `/settings`. Changing the interface language leaves the address and browser history unchanged. Replace old German bookmarks with these paths. Bookmark any view after the initial sign-in. New timed events use the device time zone. An existing event keeps its original zone when edited.
+Calendar, Agenda, Trash and Settings always use the English paths `/calendar`, `/agenda`, `/trash` and `/settings`. Administrators can open [Administration](docs/screenshots/admin.png) at `/admin` to create, disable and re-enable members. Disabling ends their sessions. Changing the interface language leaves the address and browser history unchanged. Replace old German bookmarks with these paths. Bookmark any view after the initial sign-in. New timed events use the device time zone. An existing event keeps its original zone when edited.
 
 The [selected 1B icon](web/public/icon.svg) uses a blue face and two fanned pages. Its white “21” is fixed. The same artwork appears in the browser, installed web app, Android launcher, sign-in screen and navigation drawer.
 
@@ -125,7 +131,7 @@ The server initializes tables under a transaction lock. For an existing PostgreS
 - Use the plus beside My calendars to create another calendar or expand Public holidays & subscriptions. For Berlin use DE and BE. The holiday generator loads last year through two years ahead. WebCal sources refresh approximately every six hours. External feeds require public IPv4 HTTPS on port 443 without redirection. The server keeps the last successful import on failure.
 - In web Settings, choose Appearance & region for language and display zone, Notifications & access for sessions, or Household for admin account creation. Select the controls by a calendar to share it with an existing user, change its color, import/export ICS or create a private read-only link. Treat the link like a password. A VPN-only URL requires that subscribers can reach it.
 - Select a day, press N to create an event, or use Ctrl/Cmd+K to search the next twelve months starting at the selected day. Swipe the phone's top panel for months and the agenda for days. The divider switches week and month. New events use the first writable calendar unless another is selected. End dates for all-day events are exclusive.
-- Choose a repeat interval from the dropdown and check one or more reminders. The custom repeat option accepts iCalendar rules such as FREQ=WEEKLY;INTERVAL=2 or FREQ=MONTHLY;BYDAY=-1FR. Editing a repeating event currently changes the series. Use Trash to recover a deletion for 30 days. A late write to a deleted event does not resurrect it.
+- Choose a repeat interval from the dropdown and check one or more reminders. The custom repeat option accepts iCalendar rules such as FREQ=WEEKLY;INTERVAL=2 or FREQ=MONTHLY;BYDAY=-1FR. Changes apply to the whole series by default. Choose **This and future occurrences** and a later occurrence date to split a series. Use the calendar picker to move an entire event. On connected accounts both operations require a current server revision and a network connection. A move leaves the source in Trash. Use Trash to recover a deletion for 30 days. A late write to a deleted event does not resurrect it.
 - After an initial online visit, use a browser supporting service workers, IndexedDB and Web Locks. A pending cloud marks unsent changes. Let it clear before removing app data. The local queue only survives while the browser keeps site storage. Browser reminders require permission and the app to remain open.
 - In Thunderbird create a network calendar, enter your username, the base origin and the app password shown once under Settings → Notifications & access. Test automatic discovery first. A diagnostic path is /dav/. Report client version and sanitized request paths if discovery fails. This preview supports event resources only. Create calendars through the web app.
 - For the native Android build follow [mobile instructions](mobile/README.md). Use the HTTPS origin and local account password for normal sign-in. See [local Android testing](#local-android-testing) for the private HTTP exception. Settings and calendar administration are most complete on the web.

@@ -2,12 +2,18 @@
 
 Diese Vorabversion ist für Testdaten gedacht. Die Debug-APK wurde erfolgreich gebaut und der lokale Docker-Betrieb geprüft. Der Test auf einem Android-Gerät und der gemeinsame Betrieb mit SWAG und Thunderbird stehen noch aus.
 
-## Erster Start
+## Android ohne Server
+
+Wähle beim ersten Start **Überspringen und offline nutzen**. Auf dem Gerät kannst du sofort Kalender und Termine anlegen. Über **Einstellungen → Mit Server verbinden** wechselst du später zum Serverkonto. Deine lokalen Termine werden dabei nicht hochgeladen. Nach der Abmeldung siehst du sie wieder. Bei der Deinstallation oder beim Löschen der App-Daten gehen lokale Kalender verloren.
+
+Die Monatsansicht zeigt immer sechs Wochen. In **Agenda und Suche** kannst du auch einzelne Wiederholungen nach Jahr durchsuchen. Über den Stift neben einem eigenen Kalender änderst du Namen und Farbe.
+
+## Erster Start mit Server
 
 1. Richte eine eigene HTTPS-Adresse für kalendae ein. Die [Installationsanleitung](../README.md) beschreibt Docker Compose, das vorhandene SWAG-Netzwerk und die benötigten Umgebungsvariablen.
 2. Öffne die Adresse im Browser. Lege mit dem einmaligen Einrichtungsschlüssel ein lokales Konto an. Das Passwort muss mindestens zwölf Zeichen lang sein.
 3. Entferne den Einrichtungsschlüssel aus der Konfiguration und erstelle den Anwendungscontainer neu. Dein Konto liegt in PostgreSQL.
-4. Öffne die Einstellungen unten links oder über das Menü auf dem Smartphone. Wähle die Sprache. Im Browser findest du die Anzeigezeitzone unter **Darstellung und Region**. Als Administrator kannst du unter **Haushalt** ein zweites Konto anlegen. Jeder Kalender ist zunächst privat.
+4. Öffne die Einstellungen unten links oder über das Menü auf dem Smartphone. Wähle die Sprache. Im Browser findest du die Anzeigezeitzone unter **Darstellung und Region**. Als Administrator kannst du unter **Verwaltung** im Browser Konten anlegen, deaktivieren und wieder aktivieren. Jeder Kalender ist zunächst privat.
 
 ## Kalenderansicht und Einstellungen
 
@@ -32,9 +38,9 @@ Lege das Testkonto zuerst am Rechner mit `bash start-local.sh` an. Warte auf den
 ## Termine und Freigaben
 
 - Wähle oben einen Tag aus. Darunter erscheinen seine Termine oder ein Hinweis auf einen freien Tag. Wische auf dem Telefon im unteren Bereich nach links oder rechts, um den Tag zu wechseln. Im oberen Bereich wechselst du den Monat.
-- Lege einen Testtermin über das Plus an. Die App verwendet automatisch die Zeitzone deines Geräts. Wähle eine Wiederholung aus der Liste und markiere die gewünschten Erinnerungen. Änderungen an einer Terminserie gelten momentan für die gesamte Serie. Gelöschte Termine kannst du 30 Tage lang aus dem Papierkorb zurückholen.
+- Lege einen Testtermin über das Plus an. Die App verwendet automatisch die Zeitzone deines Geräts. Wähle eine Wiederholung aus der Liste und markiere die gewünschten Erinnerungen. Für einen Teil der Serie wählst du **Diese und folgende Termine** und das Datum einer späteren Wiederholung. Zum Verschieben der ganzen Serie wählst du den Zielkalender aus. Für beide Aktionen brauchst du im Serverkonto eine Verbindung und einen aktuellen Datenstand. Gelöschte Termine kannst du 30 Tage lang aus dem Papierkorb zurückholen.
 - Öffne die Kalenderoptionen im Browser, um einen Kalender zu teilen. Die andere Person kann je nach Freigabe lesen oder bearbeiten. Für Berliner Feiertage wähle DE als Land und BE als Region.
-- Nach dem ersten erfolgreichen Abgleich kannst du offline arbeiten. Ein Wolkensymbol kennzeichnet noch ausstehende Änderungen. Warte vor dem Löschen von App-Daten auf den Abgleich. Erinnerungen im Browser brauchen ein geöffnetes Fenster und die entsprechende Berechtigung.
+- Im Serverkonto kannst du nach dem ersten erfolgreichen Abgleich offline arbeiten. Ein Wolkensymbol kennzeichnet noch ausstehende Änderungen. Warte vor dem Löschen von App-Daten auf den Abgleich. Erinnerungen im Browser brauchen ein geöffnetes Fenster und die entsprechende Berechtigung.
 - Erstelle für Thunderbird im Browser unter **Einstellungen → Hinweise und Zugriff** ein eigenes App-Passwort. Wähle dort einen Kalender im Netzwerk und verwende die HTTPS-Adresse, den Benutzernamen und das App-Passwort. Ein WebCal-Link erlaubt nur das Lesen. Behandle ihn wie ein Passwort.
 
 Die [Testübersicht](status.md) nennt die noch offenen Punkte. Bewahre deinen bisherigen Kalender und seine Sicherung auf.

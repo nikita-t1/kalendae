@@ -1,5 +1,17 @@
 # Development tests and operations
 
+## Regenerating clients and translations
+
+Edit `web/public/openapi.json` with its corresponding method-specific Nitro route. From the repository root, run the following with web dependencies installed and Dart and Flutter on PATH.
+
+~~~bash
+(cd web && npm run generate:api)
+node scripts/generate-mobile.mjs
+(cd mobile && flutter gen-l10n)
+~~~
+
+Commit the generated TypeScript and Dart API clients. Flutter regenerates its localization helpers from `mobile/lib/l10n/app_*.arb` during the build. Vue messages live in `web/app/locales/`. Use `npm run format` in `web/` to format application code before linting.
+
 ## Reproduce the checks
 
 Use a fresh throwaway database. The test scripts create users, write and delete events, generate credentials and revoke shares. Run only on a loopback test origin with no personal data. The scripts intentionally use known credentials. Keep a test server bound to 127.0.0.1.
@@ -16,7 +28,7 @@ export APP_URL=http://127.0.0.1:38731
 export HOST=127.0.0.1 PORT=38731 NITRO_HOST=127.0.0.1 NITRO_PORT=38731
 export SETUP_TOKEN="$(openssl rand -hex 32)"
 mkdir -p test-output
-(cd web && npm ci --ignore-scripts && npm run check && npm test && npm run build)
+(cd web && npm ci --ignore-scripts && npm run check && npm run lint && npm test && npm run build)
 npm ci --prefix tests --ignore-scripts
 tests/node_modules/.bin/playwright install chromium
 ~~~

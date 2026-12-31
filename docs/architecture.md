@@ -25,7 +25,9 @@ REST handlers live in `web/server/api/v1/`. Other routes, middleware and shared 
 
 ## Source and build decisions
 
-- The Nuxt web UI uses Vue composition functions, refs and plain CSS to keep the state and layout in a small set of files. This alpha uses npm and committed lockfiles. Pinia, Tailwind and generated OpenAPI clients from the brief have not been introduced. The client API adapters are handwritten. Their executable examples and fixtures belong in the contract tests when the schema is published.
+- Nuxt uses Vue feature components, a Pinia preference store, Vue I18n and a mix of Tailwind utilities and existing CSS. Flutter uses ARB catalogs with generated localizations. Both ship English and German.
+- The [OpenAPI document](../web/public/openapi.json) defines the REST operations. Generated TypeScript and Dart clients call the existing transports. Some callers still use the transports directly. Dart uses JSON maps for wire payloads. The [operations guide](operations.md) describes regeneration.
+- Nitro handlers delegate to services in `web/server/services/` and shared utilities. The [Drizzle schema](../web/server/database/schema.ts) describes the database and relations.
 - The server uses Drizzle with parameterized SQL and an initial idempotent schema in web/server/utils/store.ts. Existing installations require tested, forward-only versioned migrations before schema changes. The migration markers alone do not provide an upgrade path.
 - web/shared/calendar.ts handles ICS and calendar calculations for the browser and server using ical.js and Luxon. The build prepares zone definitions with web/zones.mjs. Flutter has separate date logic in mobile/lib/dates.dart. Test both against the same recurrence examples.
 - web/app/repository.ts and mobile/lib/store.dart own local synchronization. web/public/sw.js caches the browser shell. Recheck shell cache versioning on every asset release. The service worker does not cache authenticated HTTP responses.
@@ -39,6 +41,7 @@ All entries below are relative to `/api/v1/`. Each endpoint and HTTP method has 
 | Method and path | Behavior |
 |---|---|
 | GET setup, POST setup, POST login | Check setup state, create the first admin once, establish a browser or mobile session |
+| GET admin, POST admin | Admin-only member list and access changes. Disabling a member revokes sessions including app passwords. |
 | GET state | Repeatable-read snapshot of the account, visible calendars, retained events including Trash and up to 50 inbox changes |
 | GET events, POST events | Active resources and create, update, delete or restore mutations |
 | GET history?id=… | Prior resource versions for editors and owners |
@@ -57,9 +60,15 @@ Use the [HTTP test](../tests/service.mjs) for example requests. The browser impo
 
 - Each resource has a stable UUID, calendar, href, UID, revision, full ICS and parsed JSON. Href and UID are unique within a calendar. The server journal supplies revisions. DAV ETags combine ID and revision. The user-specific DAV hierarchy is under `/dav/principals/` and `/dav/calendars/`. Collection sync reports changed resources and deletions using revision tokens. Query expansion is for VEVENT.
 - The receipt key is the actor and operation ID. A matching replay returns the current resource even after a later edit. Never generate a fresh operation ID for a retry. The event writer preserves the previous active ICS in history and writes inbox rows for other participants. Cleanup runs at startup and hourly. After 30 days it drops old inbox/history entries and blanks expired deleted content while retaining identifiers.
-- Web uses a Dexie snapshot and owner-scoped queue with Web Locks across tabs, an online listener and visible-page sync every minute. Flutter uses one snapshot and ordered jobs, a resume hook and two-minute app timer. A persisted Android JobScheduler job runs the same queue replay in a headless Flutter engine when network access returns. It reads secure storage at runtime. The job carries no token or event data. SQLite data_version guards against overlapping writes from another connection. Background failures retain pending edits, and HTTP 408, 429, server errors and transport failures trigger backoff. The web can hold subsequent changes for a resource after a conflict. Flutter can stop replay on a validation error. Both may remove unsuccessful jobs for deleted or inaccessible resources with warnings. See [status](status.md) before altering recovery.
-- Preferences are device-local. Browser preferences use a user-specific localStorage key. Android stores them in secure storage. Device timezone and display timezone are distinct. Dates without times use exclusive ends. Changing language keeps the four English navigation paths and history stable.
+- Web uses a Dexie snapshot and owner-scoped queue with Web Locks across tabs, an online listener and visible-page sync every minute. Flutter uses a server snapshot and ordered jobs, a resume hook and two-minute app timer. A persisted Android JobScheduler job runs the same queue replay in a headless Flutter engine when network access returns. It reads secure storage at runtime. The job carries no token or event data. SQLite data_version guards against overlapping writes from another connection. Background failures retain pending edits, and HTTP 408, 429, server errors and transport failures trigger backoff. The web can hold subsequent changes for a resource after a conflict. Flutter can stop replay on a validation error. Both may remove unsuccessful jobs for deleted or inaccessible resources with warnings. See [status](status.md) before altering recovery.
+- Preferences are device-local. Browser preferences use a user-specific localStorage key. Android stores them in secure storage. Device timezone and display timezone are distinct. Dates without times use exclusive ends. Changing language keeps the English navigation paths and history stable.
 - Browser export uses the response's UTF-8 filename with an ASCII fallback. Flutter validates the MIME type and passes bytes through the `kalendae/device` method channel to Kotlin. Android chooses the destination with `ACTION_CREATE_DOCUMENT`. Cancellation and write errors are separate outcomes.
+
+### Device-only and connected edits
+
+Flutter reserves SQLite snapshot 2 for device-only changes. Snapshot 1 and the outbox belong to the connected account. Server login switches views without uploading the local snapshot. Signing out clears the server snapshot and secure storage, including saved preferences.
+
+Connected moves and series splits use a direct update with `expectedRev`. The client requires pending operations to finish first. A move checks editor access on both sides, writes the destination with the same UID and moves the original into Trash in one transaction. A split retains the earlier UID, allocates a new future UID and divides the recurrence count. Exclusions and detached events follow the original recurrence date. Splitting on an exception, changing the time or pattern of a series with overrides, or splitting unsupported imported rules can fail validation. Device-only moves and splits are SQLite transactions.
 
 ## Forecast data flow
 
@@ -69,7 +78,7 @@ The process cache holds at most 256 entries. A result is reusable for one hour. 
 
 ## Web view ownership
 
-`web/app/app.vue` coordinates routing, selection and dialogs. Components own their form drafts and report actions to their parent. The settings view selects individual panels from `components/settings`. The app provides one preferences context to those descendants. Composables group agenda queries, access management, browser notifications and calendar lookups. The repository remains responsible for snapshots and offline replay.
+`web/app/app.vue` coordinates routing, selection and dialogs. Components own their form drafts and report actions to their parent. The settings view selects individual panels from `web/app/features/settings`. The app provides one preferences context to those descendants. Composables group agenda queries, access management, browser notifications and calendar lookups. The repository remains responsible for snapshots and offline replay.
 
 ## Flutter view ownership
 
@@ -79,6 +88,6 @@ The store coordinates login, foreground refresh, background replay and user acti
 
 ## Event illustrations
 
-The first matching whole word in the event title selects a decorative thumbnail and editor banner. Matching is case-insensitive across both languages. Notes and locations are ignored. No image selection is sent to the server or written into ICS. The PWA includes the images in its client bundle and Flutter uses local assets.
+The 92 illustrations cover 617 English and German keywords. The first matching whole word in the event title selects a decorative thumbnail and editor banner. Matching is case-insensitive across both languages. Notes and locations are ignored. No image selection is sent to the server or written into ICS. The PWA includes the images in its client bundle and Flutter uses local assets.
 
 Edit `web/app/event-art.json` and the corresponding WebP files under `web/app/assets/event-art/`, then run `node scripts/sync-event-art.mjs` from the repository root to update Flutter. The web tests check both catalogs and copies. [Preview the illustrations](screenshots/event-art.png).

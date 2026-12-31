@@ -1,6 +1,6 @@
 # kalendae · 0.1.0-alpha.5-dev
 
-**21 December 2026 · Unreleased**. The last release tag is `v0.1.0-alpha.4`.
+**31 December 2026 · Unreleased**. The last release tag is `v0.1.0-alpha.4`.
 
 ## Account password changes and recovery
 
@@ -340,3 +340,7 @@ B2 follow-up. Future edits now partition EXDATE and detached events by original 
 ## verify visual rules and denied calendar moves
 
 The Android widget test applies multiple weekdays and an ordinal month. Chromium creates a last-Friday rule in German. A live move to an inaccessible calendar leaves the original revision unchanged. Flutter analysis, 26 host tests and all isolated integration suites passed.
+
+## record offline usage, admin controls and verification results
+
+31 December 2026. Node 26.15.1 lint, formatting, Nuxt typecheck, 13 web tests, production build and both client regenerations passed. Flutter analysis and 26 host cases passed. The optional live case passed separately with disposable loopback PostgreSQL, REST, DAV, restart, LAN sign-in and bilingual Chromium. Launcher and Compose binding checks and all handoff checksums passed. The admin screenshot uses synthetic accounts. The debug APK 0.1.0-alpha.5-dev code 63047931 passed signature and alignment checks, matches the earlier local certificate, enables predictive back and includes 92 illustrations. No physical phone, live SWAG, Thunderbird or full Compose deployment was tested in this run. npm reported 12 moderate and 2 high dependency findings during install. No automatic dependency fixes were applied.
