@@ -14,7 +14,7 @@ class CreateCalendar extends StatefulWidget {
 
 class _CreateCalendarState extends State<CreateCalendar> {
   late String name = widget.calendar?['name'] ?? '',
-      color = widget.calendar?['color'] ?? '#3F51B5';
+      color = widget.calendar?['color'] ?? Palette.brand;
   bool busy = false, failed = false;
 
   Future<void> save() async {

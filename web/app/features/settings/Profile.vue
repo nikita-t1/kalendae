@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import palette from '~~/shared/design.json'
 import { UserRound } from 'lucide-vue-next'
 import { api, sync, state } from '~/repository'
 const { t } = usePreferences()
@@ -6,19 +7,19 @@ const { busy, error, run } = useAction()
 const passwordMessage = ref('')
 const profileMessage = ref('')
 const displayName = ref('')
-const avatarColor = ref('#3F51B5')
+const avatarColor = ref(palette.brand)
 const avatarColors = computed(() => ({
-  '#3F51B5': 'Indigo',
-  '#008577': t('msgTeal'),
-  '#C2410C': 'Orange',
-  '#BE185D': 'Pink',
-  '#7E22CE': t('msgPurple'),
+  [palette.brand]: 'Indigo',
+  [palette.teal]: t('msgTeal'),
+  [palette.rust]: 'Orange',
+  [palette.pink]: 'Pink',
+  [palette.purple]: t('msgPurple'),
 }))
 watch(
   () => state.value?.user.id,
   () => {
     displayName.value = state.value?.user.displayName || ''
-    avatarColor.value = state.value?.user.avatarColor || '#3F51B5'
+    avatarColor.value = state.value?.user.avatarColor || palette.brand
     passwordMessage.value = profileMessage.value = ''
   },
   { immediate: true },

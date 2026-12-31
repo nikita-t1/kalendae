@@ -17,7 +17,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
   late final displayName = TextEditingController(
     text: user['displayName'] ?? '',
   );
-  late String avatarColor = user['avatarColor'] ?? '#3F51B5';
+  late String avatarColor = user['avatarColor'] ?? Palette.brand;
   Future<void> saveProfile() async {
     setState(() => saving = true);
     try {

@@ -1,3 +1,4 @@
+import palette from './shared/design.json'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
@@ -16,7 +17,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: 'kalendae',
-      meta: [{ name: 'theme-color', content: '#3F51B5' }],
+      meta: [{ name: 'theme-color', content: palette.brand }],
       link: [
         { rel: 'manifest', href: '/app.webmanifest' },
         { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' },

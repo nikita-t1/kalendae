@@ -2,6 +2,7 @@
 @import 'tailwindcss/utilities.css' source('./');
 
 /* Keep the cascade in this order across desktop and phone layouts. */
+@import './styles/palette.css';
 @import './styles/base.css';
 @import './styles/shell.css';
 @import './styles/calendar.css';

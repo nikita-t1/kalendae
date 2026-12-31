@@ -59,11 +59,11 @@ class ColorChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = {
-      '#3F51B5': 'Indigo',
-      '#008577': strings(context).msgTeal,
-      '#C2410C': 'Orange',
-      '#BE185D': 'Pink',
-      '#7E22CE': strings(context).msgPurple,
+      Palette.brand: 'Indigo',
+      Palette.teal: strings(context).msgTeal,
+      Palette.rust: 'Orange',
+      Palette.pink: 'Pink',
+      Palette.purple: strings(context).msgPurple,
     };
     return Wrap(
       children: [

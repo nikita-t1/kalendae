@@ -404,3 +404,7 @@ M5. Migration 7 records sign-ins, failed password logins for known accounts, log
 ## reuse native dialogs and form controls
 
 L7. Nuxt components share modal dismissal, labelled fields, busy submit buttons and status or alert semantics. The calendar, inbox, event and session dialogs retain native focus management. Web tests and typecheck passed.
+
+## share brand and avatar design tokens
+
+L8. The Nuxt and Flutter brand, accent and avatar colors come from web/shared/design.json. Regenerate with node scripts/generate-design.mjs and verify with --check. Preserve platform-specific theme surfaces and layout. Web tests, typecheck, Flutter analysis and host tests passed.

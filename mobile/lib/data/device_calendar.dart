@@ -1,3 +1,4 @@
+import '../palette.dart';
 import 'package:uuid/uuid.dart';
 import 'cache.dart';
 import 'json.dart';
@@ -12,7 +13,7 @@ class DeviceCalendar {
     if (await read() != null) return;
     await db.put({
       'deviceOnly': true,
-      'calendars': [calendar(name, '#3F51B5')],
+      'calendars': [calendar(name, Palette.brand)],
       'events': [],
     }, id: 2);
   });
