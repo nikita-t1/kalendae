@@ -5,11 +5,21 @@ import '../store.dart';
 import '../login.dart';
 import '../ui.dart';
 import '../widgets/choices.dart';
+import 'subscriptions.dart';
 import 'export_settings.dart';
 import 'profile_settings.dart';
 import 'weather_settings.dart';
 
-enum Panel { profile, appearance, calendar, events, weather, export, info }
+enum Panel {
+  subscriptions,
+  profile,
+  appearance,
+  calendar,
+  events,
+  weather,
+  export,
+  info,
+}
 
 class SettingsPage extends StatefulWidget {
   final CalendarStore store;
@@ -94,6 +104,11 @@ class _SettingsPage extends State<SettingsPage> {
         Panel.export: (
           LucideIcons.download,
           t('Export calendars', 'Kalender exportieren'),
+        ),
+      if (!widget.store.deviceOnly)
+        Panel.subscriptions: (
+          LucideIcons.calendarDays,
+          t('Subscriptions', 'Abonnements'),
         ),
       Panel.info: (LucideIcons.info, 'Info'),
     };
@@ -209,6 +224,7 @@ class _SettingsPage extends State<SettingsPage> {
               ReminderList(p.reminders, (v) => apply(() => p.reminders = v)),
             ],
 
+            if (panel == Panel.subscriptions) Subscriptions(widget.store),
             if (panel == Panel.profile) ProfileSettings(store: widget.store),
             if (panel == Panel.weather)
               WeatherSettings(store: widget.store, prefs: p, apply: apply),

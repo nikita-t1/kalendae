@@ -264,3 +264,7 @@ B4. Expand Custom rule to pick an interval, weekdays or a position such as last 
 ## edit owned calendar names and colors
 
 C1. Pencil actions in the drawer reuse the creation form for server and device calendars. Flutter analysis and host tests passed.
+
+## manage external calendar subscriptions
+
+C5. Connected users can add HTTPS ICS URLs, refresh and confirm removal in Settings. Flutter analysis and host tests passed.
