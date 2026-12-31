@@ -224,3 +224,7 @@ Skip login to work in a separate SQLite snapshot. Settings offers server login. 
 ## keep the expanded calendar at six rows
 
 The grid uses 42 cells for either week start. Dart analysis and Flutter host tests passed.
+
+## swipe the entire agenda including its handle
+
+Horizontal drags use the day pager across the lower sheet. Flutter analysis and host tests cover a populated row, return via handle, vertical scrolling and empty days.

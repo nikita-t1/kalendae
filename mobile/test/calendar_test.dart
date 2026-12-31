@@ -125,6 +125,12 @@ void main() {
     final handle = find.byKey(const ValueKey('agenda-handle'));
     final before = tester.getTopLeft(handle);
     expect(find.text('Event 0').hitTestable(), findsOneWidget);
+    await tester.drag(find.text('Event 0'), const Offset(-260, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('No events for this day'), findsOneWidget);
+    await tester.drag(handle, const Offset(260, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Event 0').hitTestable(), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -230));
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(handle), before);

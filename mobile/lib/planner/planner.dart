@@ -215,55 +215,55 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
                     top: Radius.circular(20),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      Semantics(
-                        button: true,
-                        label: compact
-                            ? txt('Show month', 'Monat anzeigen')
-                            : txt('Show week', 'Woche anzeigen'),
-                        child: GestureDetector(
-                          key: const ValueKey('agenda-handle'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => settleAgenda(!compact),
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 32,
-                            child: Center(
-                              child: AnimatedBuilder(
-                                animation: collapse,
-                                builder: (_, child) => SizedBox(
-                                  width: 40 + 16 * collapse.value,
-                                  height: 4,
-                                  child: child,
-                                ),
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(4),
-                                    color: theme.colorScheme.outlineVariant,
+                  child: PageView.builder(
+                    controller: days,
+                    onPageChanged: (page) => setState(() {
+                      selected = date(selected, page - dayPage);
+                      dayPage = page;
+                    }),
+                    itemBuilder: (_, page) => Column(
+                      children: [
+                        Semantics(
+                          button: true,
+                          label: compact
+                              ? txt('Show month', 'Monat anzeigen')
+                              : txt('Show week', 'Woche anzeigen'),
+                          child: GestureDetector(
+                            key: const ValueKey('agenda-handle'),
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => settleAgenda(!compact),
+                            child: SizedBox(
+                              width: double.infinity,
+                              height: 32,
+                              child: Center(
+                                child: AnimatedBuilder(
+                                  animation: collapse,
+                                  builder: (_, child) => SizedBox(
+                                    width: 40 + 16 * collapse.value,
+                                    height: 4,
+                                    child: child,
+                                  ),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(4),
+                                      color: theme.colorScheme.outlineVariant,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: PageView.builder(
-                          controller: days,
-                          onPageChanged: (page) => setState(() {
-                            selected = date(selected, page - dayPage);
-                            dayPage = page;
-                          }),
-                          itemBuilder: (_, page) => DayAgenda(
+                        Expanded(
+                          child: DayAgenda(
                             model: model,
                             focus: date(selected, page - dayPage),
                             move: move,
                             edit: edit,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
