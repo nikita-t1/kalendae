@@ -41,7 +41,6 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
     }
   }
 
-  String txt(String en, String de) => tr(context, en, de);
   DateFormat fmt(String pattern) =>
       DateFormat(pattern, Localizations.localeOf(context).languageCode);
   static const centerPage = 100000;
@@ -150,13 +149,13 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
               icon: const Icon(LucideIcons.cloudUpload),
               onPressed: store.sync,
               tooltip: store.status.isEmpty
-                  ? txt('Pending sync', 'Ausstehend')
+                  ? strings(context).msgPendingSync
                   : store.status,
             ),
           IconButton(
             icon: const Icon(LucideIcons.calendarCheck),
             onPressed: () => setState(() => selected = date(DateTime.now())),
-            tooltip: txt('Today', 'Heute'),
+            tooltip: strings(context).msgToday,
           ),
           IconButton(
             icon: const Icon(LucideIcons.search),
@@ -231,8 +230,8 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
                         Semantics(
                           button: true,
                           label: compact
-                              ? txt('Show month', 'Monat anzeigen')
-                              : txt('Show week', 'Woche anzeigen'),
+                              ? strings(context).msgShowMonth
+                              : strings(context).msgShowWeek,
                           child: GestureDetector(
                             key: const ValueKey('agenda-handle'),
                             behavior: HitTestBehavior.opaque,
@@ -277,7 +276,7 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: txt('New event', 'Neuer Termin'),
+        tooltip: strings(context).msgNewEvent,
         backgroundColor: orange,
         elevation: 1,
         foregroundColor: Colors.black,

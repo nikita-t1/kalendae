@@ -80,7 +80,7 @@ function refreshSubscription() {
 
 function unsubscribe() {
   return run(async () => {
-    if (!confirm(t('Remove subscription?', 'Abo entfernen?'))) return
+    if (!confirm(t('msgRemoveSubscription'))) return
     await api('unsubscribe', { id: calForm.id })
     await sync()
     close()
@@ -103,36 +103,36 @@ function createLink() {
 </script>
 
 <template>
-  <h2>{{ t('Calendar', 'Kalender') }}</h2>
+  <h2>{{ t('msgCalendar') }}</h2>
   <form
     v-if="!calForm.id || cal(calForm.id)?.role === 'owner'"
     @submit.prevent="saveCalendar"
   >
     <label>Name<input v-model="calForm.name" required /></label>
     <label
-      >{{ t('Color', 'Farbe') }}<input type="color" v-model="calForm.color"
+      >{{ t('msgColor') }}<input type="color" v-model="calForm.color"
     /></label>
-    <button class="primary">{{ t('Save', 'Speichern') }}</button>
+    <button class="primary">{{ t('msgSave') }}</button>
   </form>
   <details v-if="!calForm.id">
     <summary>
-      {{ t('Public holidays & subscriptions', 'Feiertage und Abos') }}
+      {{ t('msgPublicHolidaysSubscriptions') }}
     </summary>
     <form @submit.prevent="subscribe">
       <select v-model="subscription.type">
         <option value="holidays">
-          {{ t('Public holidays', 'Feiertage') }}
+          {{ t('msgPublicHolidays') }}
         </option>
         <option value="ics">WebCal / ICS</option>
       </select>
       <input v-model="subscription.name" placeholder="Name" required />
       <template v-if="subscription.type === 'holidays'">
         <label
-          >{{ t('Country code', 'Ländercode')
+          >{{ t('msgCountryCode')
           }}<input v-model="subscription.country" required maxlength="2"
         /></label>
         <label
-          >{{ t('Region code (optional)', 'Region (optional)')
+          >{{ t('msgRegionCodeOptional')
           }}<input
             v-model="subscription.region"
             placeholder="BE, BY, NW…"
@@ -156,23 +156,19 @@ function createLink() {
         required
         placeholder="https://…/calendar.ics"
       />
-      <button class="primary">{{ t('Subscribe', 'Abonnieren') }}</button>
+      <button class="primary">{{ t('msgSubscribe') }}</button>
     </form>
   </details>
   <template v-if="calForm.id">
     <template v-if="cal(calForm.id)?.source">
       <p>
-        {{
-          cal(calForm.id)?.failed
-            ? t('Refresh failed', 'Aktualisieren fehlgeschlagen')
-            : t('Read only', 'Schreibgeschützt')
-        }}
+        {{ cal(calForm.id)?.failed ? t('msgRefreshFailed') : t('msgReadOnly') }}
       </p>
       <button @click="refreshSubscription">
-        {{ t('Refresh', 'Aktualisieren') }}
+        {{ t('msgRefresh') }}
       </button>
       <button @click="unsubscribe">
-        {{ t('Unsubscribe', 'Abo entfernen') }}
+        {{ t('msgUnsubscribe') }}
       </button></template
     >
     <a :href="'/api/v1/export?id=' + calForm.id">Export .ics</a>
@@ -183,19 +179,19 @@ function createLink() {
       Import {{ imported.length }}
     </button>
     <template v-if="cal(calForm.id)?.role === 'owner'">
-      <h3>{{ t('Share with a user', 'Mit Benutzer teilen') }}</h3>
+      <h3>{{ t('msgShareWithAUser') }}</h3>
       <form @submit.prevent="share">
         <input
           v-model="sharing.name"
           required
-          :placeholder="t('Username', 'Benutzername')"
+          :placeholder="t('msgUsername')"
         />
         <select v-model="sharing.role">
-          <option value="viewer">{{ t('Viewer', 'Lesen') }}</option>
-          <option value="editor">{{ t('Editor', 'Bearbeiten') }}</option>
-          <option value="remove">{{ t('Remove', 'Entfernen') }}</option>
+          <option value="viewer">{{ t('msgViewer') }}</option>
+          <option value="editor">{{ t('msgEditor') }}</option>
+          <option value="remove">{{ t('msgRemove') }}</option>
         </select>
-        <button class="primary">{{ t('Apply', 'Übernehmen') }}</button>
+        <button class="primary">{{ t('msgApply') }}</button>
       </form>
       <p
         :key="m.name"
@@ -205,9 +201,7 @@ function createLink() {
       </p>
       <h3>WebCal</h3>
       <button @click="createLink">
-        {{
-          t('Create private subscription link', 'Privaten Abo-Link erstellen')
-        }}
+        {{ t('msgCreatePrivateSubscriptionLink') }}
       </button>
     </template></template
   >

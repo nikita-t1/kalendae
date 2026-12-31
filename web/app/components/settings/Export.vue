@@ -6,14 +6,9 @@ const { calendarList } = useCalendars()
 
 <template>
   <section>
-    <h2><Download />{{ t('Export calendars', 'Kalender exportieren') }}</h2>
+    <h2><Download />{{ t('msgExportCalendars') }}</h2>
     <p>
-      {{
-        t(
-          'Download the last synced version as an iCalendar file.',
-          'Letzten synchronisierten Stand als iCalendar-Datei herunterladen.',
-        )
-      }}
+      {{ t('msgDownloadTheLastSyncedVersionAsAnICalendar') }}
     </p>
     <div class="row data-row" v-for="c in calendarList" :key="c.id">
       <span>{{ c.name }}</span>

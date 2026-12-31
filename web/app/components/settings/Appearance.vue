@@ -5,30 +5,30 @@ const { prefs, t } = usePreferences()
 
 <template>
   <section>
-    <h2><Palette />{{ t('Appearance & region', 'Darstellung und Region') }}</h2>
+    <h2><Palette />{{ t('msgAppearanceRegion') }}</h2>
     <div class="pair">
       <label
-        >{{ t('Language', 'Sprache')
+        >{{ t('msgLanguage')
         }}<select v-model="prefs.lang">
           <option value="en">English</option>
           <option value="de">Deutsch</option>
         </select></label
       >
       <label
-        >{{ t('Appearance', 'Design')
+        >{{ t('msgAppearance')
         }}<select v-model="prefs.theme">
           <option value="system">System</option>
-          <option value="light">{{ t('Light', 'Hell') }}</option>
-          <option value="dark">{{ t('Dark', 'Dunkel') }}</option>
+          <option value="light">{{ t('msgLight') }}</option>
+          <option value="dark">{{ t('msgDark') }}</option>
           <option value="amoled">AMOLED</option>
         </select></label
       >
     </div>
     <label
-      >{{ t('Display time zone', 'Anzeigezeitzone')
+      >{{ t('msgDisplayTimeZone')
       }}<select v-model="prefs.zone">
         <option value="local">
-          {{ t('Device time zone', 'Gerätezeitzone') }}
+          {{ t('msgDeviceTimeZone') }}
         </option>
         <option
           :key="z"
@@ -40,12 +40,12 @@ const { prefs, t } = usePreferences()
     >
     <label class="line"
       ><input type="checkbox" v-model="prefs.sun" />{{
-        t('Start week on Sunday', 'Wochenbeginn Sonntag')
+        t('msgStartWeekOnSunday')
       }}</label
     >
     <label class="line"
       ><input type="checkbox" v-model="prefs.ampm" />{{
-        t('12-hour clock', '12-Stunden-Format')
+        t('msg12HourClock')
       }}</label
     >
   </section>

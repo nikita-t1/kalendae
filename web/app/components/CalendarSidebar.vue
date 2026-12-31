@@ -43,16 +43,16 @@ function toggleCalendar(id: string) {
     <button
       class="primary new"
       @click="emit('create')"
-      :title="t('New event', 'Neuer Termin')"
+      :title="t('msgNewEvent')"
     >
-      <Plus /><span>{{ t('New event', 'Neuer Termin') }}</span
+      <Plus /><span>{{ t('msgNewEvent') }}</span
       ><kbd>N</kbd>
     </button>
     <button
       v-for="(label, k) in {
-        calendar: t('Calendar', 'Kalender'),
-        agenda: t('Agenda', 'Terminliste'),
-        trash: t('Trash', 'Papierkorb'),
+        calendar: t('msgCalendar'),
+        agenda: t('msgAgenda'),
+        trash: t('msgTrash'),
       }"
       :key="k"
       :aria-current="view === k ? 'page' : undefined"
@@ -71,7 +71,7 @@ function toggleCalendar(id: string) {
       /><span>{{ label }}</span>
     </button>
     <button class="group" @click="emit('manage')" aria-label="Add calendar">
-      <span>{{ t('My calendars', 'Meine Kalender') }}</span><Plus />
+      <span>{{ t('msgMyCalendars') }}</span><Plus />
     </button>
     <div v-for="c in calendarList" :key="c.id" class="row">
       <button
@@ -88,7 +88,7 @@ function toggleCalendar(id: string) {
       </button>
       <button
         class="more"
-        :title="t('Edit calendar', 'Kalender bearbeiten')"
+        :title="t('msgEditCalendar')"
         @click="emit('manage', c)"
       >
         <Settings2 />
@@ -96,20 +96,18 @@ function toggleCalendar(id: string) {
     </div>
     <footer>
       <button v-if="state.inbox?.length" @click="emit('inbox')">
-        <Bell /><span
-          >{{ t('Changes', 'Änderungen') }} · {{ state.inbox.length }}</span
-        >
+        <Bell /><span>{{ t('msgChanges') }} · {{ state.inbox.length }}</span>
       </button>
-      <button @click="sync()" :title="problem || t('Sync', 'Abgleichen')">
+      <button @click="sync()" :title="problem || t('msgSync')">
         <component
           :is="problem ? CloudOff : pending ? CloudUpload : CloudCheck"
         /><span>{{
           problem ||
           (pending
-            ? pending + ' ' + t('pending', 'ausstehend')
+            ? pending + ' ' + t('msgPending')
             : syncing
-              ? t('Syncing', 'Abgleich')
-              : t('All synced', 'Synchronisiert'))
+              ? t('msgSyncing')
+              : t('msgAllSynced'))
         }}</span>
       </button>
       <button
@@ -117,7 +115,7 @@ function toggleCalendar(id: string) {
         class="collapse"
         aria-label="Toggle sidebar"
       >
-        <PanelLeft /><span>{{ t('Collapse', 'Einklappen') }}</span>
+        <PanelLeft /><span>{{ t('msgCollapse') }}</span>
       </button>
       <button
         @click="emit('navigate', 'settings')"

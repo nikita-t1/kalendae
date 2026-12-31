@@ -41,15 +41,14 @@ class _CreateCalendarState extends State<CreateCalendar> {
 
   @override
   Widget build(BuildContext context) {
-    String txt(String en, String de) => tr(context, en, de);
     return PopScope(
       canPop: !busy,
       child: AlertDialog(
         scrollable: true,
         title: Text(
           widget.calendar != null
-              ? txt('Edit calendar', 'Kalender bearbeiten')
-              : txt('Add calendar', 'Kalender hinzufügen'),
+              ? strings(context).msgEditCalendar
+              : strings(context).msgAddCalendar,
         ),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,19 +59,18 @@ class _CreateCalendarState extends State<CreateCalendar> {
               enabled: !busy,
               maxLength: 100,
               decoration: InputDecoration(
-                labelText: txt('Calendar name', 'Kalendername'),
+                labelText: strings(context).msgCalendarName,
               ),
               onChanged: (v) => setState(() => name = v),
               onFieldSubmitted: (_) => save(),
             ),
-            Text(txt('Color', 'Farbe')),
+            Text(strings(context).msgColor),
             ColorChoices(color, busy ? null : (v) => setState(() => color = v)),
             if (failed)
               Text(
-                txt(
-                  'Could not confirm changes. Check your connection and calendars.',
-                  'Änderung nicht bestätigt. Prüfe Verbindung und Kalender.',
-                ),
+                strings(
+                  context,
+                ).msgCouldNotConfirmChangesCheckYourConnectionAnd,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
           ],
@@ -80,7 +78,7 @@ class _CreateCalendarState extends State<CreateCalendar> {
         actions: [
           TextButton(
             onPressed: busy ? null : () => Navigator.pop(context),
-            child: Text(txt('Cancel', 'Abbrechen')),
+            child: Text(strings(context).msgCancel),
           ),
           FilledButton(
             onPressed: busy || name.trim().isEmpty ? null : save,
@@ -91,8 +89,8 @@ class _CreateCalendarState extends State<CreateCalendar> {
                   )
                 : Text(
                     widget.calendar != null
-                        ? txt('Save', 'Speichern')
-                        : txt('Create', 'Erstellen'),
+                        ? strings(context).msgSave
+                        : strings(context).msgCreate,
                   ),
           ),
         ],

@@ -63,23 +63,17 @@ class _WeatherSettingsState extends State<WeatherSettings> {
 
   @override
   Widget build(BuildContext context) {
-    String t(String en, String de) => tr(context, en, de);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          t(
-            'For a 16-day forecast in °C, your server sends the search and city coordinates to Open-Meteo (open-meteo.com).',
-            'Für die 16-Tage-Vorhersage in °C sendet dein Server Suchbegriff und Ortskoordinaten an Open-Meteo (open-meteo.com).',
-          ),
-        ),
+        Text(strings(context).msgForA16DayForecastInCYour),
         if (p.place != null)
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(p.place!['name']),
             trailing: TextButton(
               onPressed: () => choosePlace(null),
-              child: Text(t('Turn off', 'Ausschalten')),
+              child: Text(strings(context).msgTurnOff),
             ),
           ),
         const SizedBox(height: 12),
@@ -89,20 +83,20 @@ class _WeatherSettingsState extends State<WeatherSettings> {
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => searchCity(),
           decoration: InputDecoration(
-            labelText: t('City or postal code', 'Ort oder Postleitzahl'),
+            labelText: strings(context).msgCityOrPostalCode,
             suffixIcon: IconButton(
-              tooltip: t('Search', 'Suchen'),
+              tooltip: strings(context).msgSearchAlt,
               onPressed: searching ? null : searchCity,
               icon: const Icon(LucideIcons.search),
             ),
           ),
         ),
         if (searching) const LinearProgressIndicator(),
-        if (empty) Text(t('No places found', 'Keine Orte gefunden')),
+        if (empty) Text(strings(context).msgNoPlacesFound),
         ValueListenableBuilder(
           valueListenable: p.unavailable,
           builder: (_, offline, _) => failed || offline
-              ? Text(t('Weather unavailable', 'Wetter nicht verfügbar'))
+              ? Text(strings(context).msgWeatherUnavailable)
               : const SizedBox(),
         ),
         for (final place in places)

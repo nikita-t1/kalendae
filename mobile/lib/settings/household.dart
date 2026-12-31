@@ -1,3 +1,4 @@
+import '../ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../store.dart';
 import 'server_action.dart';
@@ -47,7 +48,7 @@ class _Household extends State<Household> with ServerAction {
       TextField(
         enabled: !busy,
         controller: name,
-        decoration: InputDecoration(labelText: t('Username', 'Benutzername')),
+        decoration: InputDecoration(labelText: strings(context).msgUsername),
       ),
       TextField(
         enabled: !busy,
@@ -55,11 +56,11 @@ class _Household extends State<Household> with ServerAction {
         obscureText: true,
         enableSuggestions: false,
         autocorrect: false,
-        decoration: InputDecoration(labelText: t('Password', 'Passwort')),
+        decoration: InputDecoration(labelText: strings(context).msgPassword),
       ),
       FilledButton(
         onPressed: busy ? null : () => run(create),
-        child: Text(t('Create user', 'Benutzer anlegen')),
+        child: Text(strings(context).msgCreateUser),
       ),
       if (busy) const LinearProgressIndicator(),
       for (final user in users)
@@ -68,14 +69,14 @@ class _Household extends State<Household> with ServerAction {
         else
           SwitchListTile(
             title: Text(user['name']),
-            subtitle: Text(t('Account active', 'Konto aktiv')),
+            subtitle: Text(strings(context).msgAccountActive),
             value: user['disabled'] != true,
             onChanged: busy
                 ? null
                 : (v) => run(() async {
                     if (!v &&
                         !await confirm(
-                          "${t('Remove sign-in access', 'Zugang entfernen')} · ${user['name']}?",
+                          "${strings(context).msgRemoveSignInAccess} · ${user['name']}?",
                         )) {
                       return;
                     }

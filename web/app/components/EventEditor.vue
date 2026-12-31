@@ -19,13 +19,13 @@ const original = shallowRef(props.entry)
 const versions = ref<{ rev: string; at: string }[]>([])
 
 const repeatRules = computed<Record<string, string>>(() => ({
-  '': t('Does not repeat', 'Keine Wiederholung'),
-  'FREQ=DAILY': t('Daily', 'Täglich'),
-  'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR': t('Every weekday', 'Montag bis Freitag'),
-  'FREQ=WEEKLY': t('Weekly', 'Wöchentlich'),
-  'FREQ=WEEKLY;INTERVAL=2': t('Every two weeks', 'Alle zwei Wochen'),
-  'FREQ=MONTHLY': t('Monthly', 'Monatlich'),
-  'FREQ=YEARLY': t('Yearly', 'Jährlich'),
+  '': t('msgDoesNotRepeat'),
+  'FREQ=DAILY': t('msgDaily'),
+  'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR': t('msgEveryWeekday'),
+  'FREQ=WEEKLY': t('msgWeekly'),
+  'FREQ=WEEKLY;INTERVAL=2': t('msgEveryTwoWeeks'),
+  'FREQ=MONTHLY': t('msgMonthly'),
+  'FREQ=YEARLY': t('msgYearly'),
 }))
 const iso = (d: D) => d.toFormat("yyyy-MM-dd'T'HH:mm")
 function initialDraft() {
@@ -93,7 +93,7 @@ function save() {
       ),
     )
     if (x && (future.value || x.calendarId !== d.calendarId)) {
-      if (pending.value) throw Error(t('Sync first', 'Zuerst synchronisieren'))
+      if (pending.value) throw Error(t('msgSyncFirst'))
       await client.mutate({
         id: x.id,
         calendarId: x.calendarId,
@@ -131,18 +131,18 @@ function showHistory() {
 <template>
   <form @submit.prevent="save">
     <h2>
-      {{ original ? t('Event', 'Termin') : t('New event', 'Neuer Termin') }}
+      {{ original ? t('msgEvent') : t('msgNewEvent') }}
     </h2>
     <EventArt :title="draft.title" banner />
     <fieldset
       :disabled="!!original && cal(original.calendarId).role === 'viewer'"
     >
       <label
-        >{{ t('Title', 'Titel')
+        >{{ t('msgTitle')
         }}<input required v-model="draft.title" autofocus maxlength="500"
       /></label>
       <label
-        >{{ t('Calendar', 'Kalender')
+        >{{ t('msgCalendar')
         }}<select v-model="draft.calendarId" :disabled="future">
           <option
             :key="c.id"
@@ -157,19 +157,18 @@ function showHistory() {
       >
       <label class="line"
         ><input type="checkbox" v-model="allDay" @change="toggleDay" />{{
-          t('All day', 'Ganztägig')
+          t('msgAllDay')
         }}</label
       >
       <div class="pair">
         <label
-          >{{ t('Start', 'Beginn')
+          >{{ t('msgStart')
           }}<input
             required
             v-model="draft.start"
             :type="allDay ? 'date' : 'datetime-local'" /></label
         ><label
-          >{{
-            allDay ? t('End (exclusive)', 'Ende (exklusiv)') : t('End', 'Ende')
+          >{{ allDay ? t('msgEndExclusive') : t('msgEnd')
           }}<input
             required
             v-model="draft.end"
@@ -177,7 +176,7 @@ function showHistory() {
         /></label>
       </div>
       <label
-        >{{ t('Repeat', 'Wiederholung') }}
+        >{{ t('msgRepeat') }}
         <select v-model="repeat">
           <option
             v-for="(label, rule) in repeatRules"
@@ -187,13 +186,13 @@ function showHistory() {
             {{ label }}
           </option>
           <option value="custom">
-            {{ t('Custom rule', 'Eigene Regel') }}
+            {{ t('msgCustomRule') }}
           </option>
         </select>
       </label>
       <RuleBuilder v-if="customRule" v-model="draft.rule" />
       <label v-if="customRule"
-        >{{ t('iCalendar rule', 'iCalendar-Regel')
+        >{{ t('msgICalendarRule')
         }}<input
           v-model="draft.rule"
           required
@@ -204,38 +203,29 @@ function showHistory() {
       >
         <label class="line"
           ><input type="checkbox" v-model="future" />{{
-            t('This and future occurrences', 'Diese und folgende Termine')
+            t('msgThisAndFutureOccurrences')
           }}</label
         >
         <label v-if="future"
-          >{{
-            t(
-              'From a later occurrence (series dates above)',
-              'Ab einem späteren Termin (Seriendaten oben)',
-            )
+          >{{ t('msgFromALaterOccurrenceSeriesDatesAbove')
           }}<input type="date" required v-model="boundary"
         /></label>
       </template>
       <small v-if="original?.rule && !future">{{
-        t(
-          'Changes apply to the entire series.',
-          'Änderungen gelten für die gesamte Serie.',
-        )
+        t('msgChangesApplyToTheEntireSeries')
       }}</small>
       <ReminderList :lang="prefs.lang" v-model="draft.reminders" />
+      <label>{{ t('msgLocation') }}<input v-model="draft.location" /></label>
       <label
-        >{{ t('Location', 'Ort') }}<input v-model="draft.location"
-      /></label>
-      <label
-        >{{ t('Notes', 'Notizen') }}<textarea v-model="draft.notes"></textarea>
+        >{{ t('msgNotes') }}<textarea v-model="draft.notes"></textarea>
       </label>
       <label>URL<input type="url" v-model="draft.url" /></label>
       <div class="row">
         <button class="primary" :disabled="busy">
-          {{ t('Save', 'Speichern') }}
+          {{ t('msgSave') }}
         </button>
         <button v-if="original" type="button" @click="original = undefined">
-          <Copy />{{ t('Duplicate', 'Duplizieren') }}
+          <Copy />{{ t('msgDuplicate') }}
         </button>
         <button
           v-if="original"
@@ -243,11 +233,11 @@ function showHistory() {
           class="danger"
           @click="emit('change', original, 'delete')"
         >
-          <Trash2 />{{ t('Delete', 'Löschen') }}
+          <Trash2 />{{ t('msgDelete') }}
         </button>
       </div>
       <button v-if="original" type="button" @click="showHistory">
-        {{ t('Show history', 'Verlauf') }}
+        {{ t('msgShowHistory') }}
       </button>
       <button
         type="button"
@@ -255,7 +245,7 @@ function showHistory() {
         :key="v.rev"
         @click="emit('change', original!, 'restore', v.rev)"
       >
-        {{ t('Restore', 'Wiederherstellen') }}
+        {{ t('msgRestore') }}
         {{ new Date(v.at).toLocaleString() }}
       </button>
     </fieldset>

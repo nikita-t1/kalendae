@@ -12,7 +12,6 @@ void showEventList(
   required void Function(Json, DateTime) edit,
   required int year,
 }) {
-  String txt(String en, String de) => tr(context, en, de);
   var term = '';
   showModalBottomSheet(
     context: context,
@@ -41,8 +40,8 @@ void showEventList(
                   trash ? LucideIcons.trash2 : LucideIcons.search,
                 ),
                 labelText: trash
-                    ? txt('Trash', 'Papierkorb')
-                    : txt('Search', 'Suche'),
+                    ? strings(context).msgTrash
+                    : strings(context).msgSearch,
               ),
               onChanged: (v) => update(() => term = v),
             ),
@@ -66,9 +65,7 @@ void showEventList(
                   builder: (context) {
                     final rows = model.agenda(year, term);
                     if (rows.isEmpty) {
-                      return Center(
-                        child: Text(txt('No events', 'Keine Termine')),
-                      );
+                      return Center(child: Text(strings(context).msgNoEvents));
                     }
                     final local = MaterialLocalizations.of(context);
                     return ListView.builder(

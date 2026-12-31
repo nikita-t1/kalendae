@@ -52,15 +52,7 @@ class _SettingsPage extends State<SettingsPage> {
     writes = writes.then((_) => prefs.save(store)).catchError((Object error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              tr(
-                context,
-                'Could not save preferences',
-                'Einstellungen konnten nicht gespeichert werden',
-              ),
-            ),
-          ),
+          SnackBar(content: Text(strings(context).msgCouldNotSavePreferences)),
         );
       }
     });
@@ -88,44 +80,43 @@ class _SettingsPage extends State<SettingsPage> {
   );
   @override
   Widget build(BuildContext context) {
-    String t(String en, String de) => tr(context, en, de);
     final panel = widget.panel;
     final menu = {
       if (!widget.store.deviceOnly)
-        Panel.profile: (LucideIcons.userRound, t('Profile', 'Profil')),
+        Panel.profile: (LucideIcons.userRound, strings(context).msgProfile),
       Panel.appearance: (
         LucideIcons.palette,
-        t('Appearance & language', 'Design und Sprache'),
+        strings(context).msgAppearanceLanguage,
       ),
       Panel.calendar: (
         LucideIcons.calendarDays,
-        t('Calendar view', 'Kalenderansicht'),
+        strings(context).msgCalendarView,
       ),
-      Panel.events: (LucideIcons.calendarPlus, t('New events', 'Neue Termine')),
+      Panel.events: (LucideIcons.calendarPlus, strings(context).msgNewEvents),
       if (!widget.store.deviceOnly)
-        Panel.weather: (LucideIcons.cloudSun, t('Weather', 'Wetter')),
+        Panel.weather: (LucideIcons.cloudSun, strings(context).msgWeather),
       if (!widget.store.deviceOnly)
         Panel.export: (
           LucideIcons.download,
-          t('Export calendars', 'Kalender exportieren'),
+          strings(context).msgExportCalendars,
         ),
       if (!widget.store.deviceOnly)
         Panel.subscriptions: (
           LucideIcons.calendarDays,
-          t('Subscriptions', 'Abonnements'),
+          strings(context).msgSubscriptions,
         ),
       if (!widget.store.deviceOnly)
         Panel.sessions: (
           LucideIcons.shield,
-          t('Sessions & app passwords', 'Sitzungen und App-Passwörter'),
+          strings(context).msgSessionsAppPasswords,
         ),
       if (!widget.store.deviceOnly &&
           widget.store.data?['user']?['admin'] == true)
-        Panel.household: (LucideIcons.users, t('Household', 'Haushalt')),
+        Panel.household: (LucideIcons.users, strings(context).msgHousehold),
       Panel.info: (LucideIcons.info, 'Info'),
     };
     final calendars = {
-      '': t('First writable calendar', 'Erster bearbeitbarer Kalender'),
+      '': strings(context).msgFirstWritableCalendar,
       for (final c in widget.store.calendars)
         if (c['role'] != 'viewer') c['id'] as String: c['name'] as String,
     };
@@ -135,7 +126,7 @@ class _SettingsPage extends State<SettingsPage> {
           icon: const Icon(LucideIcons.arrowLeft),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(menu[panel]?.$2 ?? t('Settings', 'Einstellungen')),
+        title: Text(menu[panel]?.$2 ?? strings(context).msgSettings),
       ),
       body: SafeArea(
         child: ListView(
@@ -144,7 +135,7 @@ class _SettingsPage extends State<SettingsPage> {
             if (panel == null && widget.store.deviceOnly)
               ListTile(
                 leading: const Icon(LucideIcons.cloud),
-                title: Text(t('Connect to server', 'Mit Server verbinden')),
+                title: Text(strings(context).msgConnectToServer),
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => Login(widget.store)),
@@ -178,13 +169,13 @@ class _SettingsPage extends State<SettingsPage> {
                   ),
                 ),
             if (panel == Panel.appearance) ...[
-              choice(t('Appearance', 'Design'), p.theme, {
+              choice(strings(context).msgAppearance, p.theme, {
                 'system': 'System',
-                'dark': t('Dark', 'Dunkel'),
-                'light': t('Light', 'Hell'),
+                'dark': strings(context).msgDark,
+                'light': strings(context).msgLight,
                 'AMOLED': 'AMOLED',
               }, (v) => p.theme = v),
-              choice(t('Language', 'Sprache'), p.lang, {
+              choice(strings(context).msgLanguage, p.lang, {
                 'system': 'System',
                 'en': 'English',
                 'de': 'Deutsch',
@@ -193,43 +184,41 @@ class _SettingsPage extends State<SettingsPage> {
             if (panel == Panel.calendar) ...[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(
-                  t('Show ISO week numbers', 'Kalenderwochen anzeigen (ISO)'),
-                ),
+                title: Text(strings(context).msgShowISOWeekNumbers),
                 value: p.weekNumbers,
                 onChanged: (v) => apply(() => p.weekNumbers = v),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(t('Start week on Sunday', 'Wochenbeginn Sonntag')),
+                title: Text(strings(context).msgStartWeekOnSunday),
                 value: p.sunday,
                 onChanged: (v) => apply(() => p.sunday = v),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(t('12-hour clock', '12-Stunden-Format')),
+                title: Text(strings(context).msg12HourClock),
                 value: p.ampm,
                 onChanged: (v) => apply(() => p.ampm = v),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(t('Event dots', 'Terminpunkte')),
+                title: Text(strings(context).msgEventDots),
                 value: p.dots,
                 onChanged: (v) => apply(() => p.dots = v),
               ),
             ],
             if (panel == Panel.events) ...[
               choice(
-                t('Default calendar', 'Standardkalender'),
+                strings(context).msgDefaultCalendar,
                 calendars.containsKey(p.calendar) ? p.calendar : '',
                 calendars,
                 (v) => p.calendar = v,
               ),
-              choice(t('Start time', 'Beginn'), p.hour, {
+              choice(strings(context).msgStartTime, p.hour, {
                 for (var i = 0; i < 24; i++)
                   i: '${i.toString().padLeft(2, "0")}:00',
               }, (v) => p.hour = v),
-              choice(t('Duration', 'Dauer'), p.minutes, {
+              choice(strings(context).msgDuration, p.minutes, {
                 for (final m in [15, 30, 45, 60, 90, 120, 180]) m: '$m min',
               }, (v) => p.minutes = v),
               const SizedBox(height: 18),
@@ -252,10 +241,7 @@ class _SettingsPage extends State<SettingsPage> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               Text(
-                t(
-                  'A self-hosted calendar for your household.',
-                  'Ein selbst gehosteter Kalender für deinen Haushalt.',
-                ),
+                strings(context).msgASelfHostedCalendarForYourHousehold,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -268,21 +254,18 @@ class _SettingsPage extends State<SettingsPage> {
                 subtitle: Text(widget.store.url),
               ),
               ListTile(
-                title: Text(t('Account', 'Konto')),
+                title: Text(strings(context).msgAccount),
                 subtitle: Text(widget.store.data?['user']?['name'] ?? ''),
               ),
               const Divider(),
               ListTile(
-                title: Text(t('Quick guide', 'Kurzanleitung')),
+                title: Text(strings(context).msgQuickGuide),
                 subtitle: Text(
-                  t(
-                    'Swipe the calendar to change months. Tap the divider for a week. Long-press a date to create an event.',
-                    'Im Kalender wischen, um den Monat zu wechseln. Für die Woche auf den Trenner tippen. Datum gedrückt halten, um einen Termin anzulegen.',
-                  ),
+                  strings(context).msgSwipeTheCalendarToChangeMonthsTapThe,
                 ),
               ),
               ListTile(
-                title: Text(t('Licenses', 'Lizenzen')),
+                title: Text(strings(context).msgLicenses),
                 subtitle: const Text('AGPL-3.0-or-later'),
                 trailing: const Icon(LucideIcons.chevronRight),
                 onTap: () => showLicensePage(

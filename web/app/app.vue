@@ -37,17 +37,17 @@ const calendarToEdit = shallowRef<Calendar>()
 const panel = ref('appearance')
 const now = () => D.now().setZone(prefs.zone)
 const selected = shallowRef<D>(now().startOf('day')),
-  day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')))
+  day = computed(() => selected.value.setLocale(t('msgEnGB')))
 const router = useRouter()
 const route = useRoute()
 const view = computed(
   () => sections.find((key) => route.path === '/' + key) ?? 'calendar',
 )
 const labels = computed(() => ({
-  calendar: t('Calendar', 'Kalender'),
-  agenda: t('Agenda', 'Terminliste'),
-  trash: t('Trash', 'Papierkorb'),
-  settings: t('Settings', 'Einstellungen'),
+  calendar: t('msgCalendar'),
+  agenda: t('msgAgenda'),
+  trash: t('msgTrash'),
+  settings: t('msgSettings'),
 }))
 useHead(() => ({
   title: state.value ? labels.value[view.value] + ' · kalendae' : 'kalendae',
@@ -80,6 +80,10 @@ const close = () => {
   dialog.value?.close()
   modal.value = ''
   error.value = ''
+}
+function today() {
+  selected.value = now().startOf('day')
+  goto('calendar')
 }
 const goto = (section: Section) => {
   const path = '/' + section
@@ -184,7 +188,7 @@ async function checkSetup() {
   try {
     setup.value = (await client.setupStatus()).required
   } catch {
-    error.value = t('Server unavailable', 'Server nicht erreichbar')
+    error.value = t('msgServerUnavailable')
   }
 }
 watch(expired, (signedOut) => {
@@ -248,26 +252,19 @@ function dismissInbox() {
         <button class="nav" aria-label="Next month" @click="shift(1, true)">
           <ChevronRight />
         </button>
-        <button
-          class="today"
-          @click="
-            selected = now().startOf('day')
-            goto('calendar')
-          "
-          aria-label="Today"
-        >
-          <span>{{ t('Today', 'Heute') }}</span><CalendarCheck class="phone" />
+        <button class="today" @click="today" aria-label="Today">
+          <span>{{ t('msgToday') }}</span><CalendarCheck class="phone" />
         </button>
         <div class="search">
           <Search /><input
             ref="search"
             v-model="query"
-            :placeholder="t('Search events', 'Termine suchen')"
+            :placeholder="t('msgSearchEvents')"
           /><button v-if="query" @click="query = ''"><X /></button
           ><kbd v-else>⌘ K</kbd>
         </div>
         <button @click="week = !week" class="desktop">
-          <Settings2 />{{ week ? t('Month', 'Monat') : t('Week', 'Woche') }}
+          <Settings2 />{{ week ? t('msgMonth') : t('msgWeek') }}
         </button>
         <button
           class="phone"
@@ -280,16 +277,14 @@ function dismissInbox() {
       <div v-if="view === 'trash' || agenda" class="listing">
         <h2>
           {{
-            view === 'trash'
-              ? t('Trash · 30 days', 'Papierkorb · 30 Tage')
-              : t('Agenda · next 12 months', 'Terminliste · nächste 12 Monate')
+            view === 'trash' ? t('msgTrash30Days') : t('msgAgendaNext12Months')
           }}
         </h2>
         <input
           v-model="query"
           class="phone"
           type="search"
-          :placeholder="t('Search events', 'Termine suchen')"
+          :placeholder="t('msgSearchEvents')"
         />
         <template v-if="view === 'trash'"
           ><div class="row" v-for="e in deleted" :key="e.id">
@@ -298,22 +293,22 @@ function dismissInbox() {
               v-if="cal(e.calendarId).role !== 'viewer'"
               @click="change(e, 'restore')"
             >
-              {{ t('Restore', 'Wiederherstellen') }}
+              {{ t('msgRestore') }}
             </button>
           </div>
           <p v-if="!deleted.length">
-            {{ t('Trash is empty', 'Papierkorb ist leer') }}
+            {{ t('msgTrashIsEmpty') }}
           </p></template
         >
         <template v-else
           ><button v-for="o in instances" :key="o.id + o.a" @click="edit(o)">
             {{ o.a.toFormat('dd LLL yyyy') }} ·
-            {{ o.day ? t('All day', 'Ganztägig') : time(o.a) }}
+            {{ o.day ? t('msgAllDay') : time(o.a) }}
             <strong>{{ o.title }}</strong><CloudUpload v-if="o.pending" />
             <EventArt :title="o.title" />
           </button>
           <p v-if="!instances.length">
-            {{ t('No matching events', 'Keine Termine') }}
+            {{ t('msgNoMatchingEvents') }}
           </p></template
         >
       </div>
@@ -347,18 +342,14 @@ function dismissInbox() {
         @close="close"
       />
       <template v-if="modal === 'inbox'">
-        <h2>{{ t('Shared calendars', 'Geteilte Kalender') }}</h2>
+        <h2>{{ t('msgSharedCalendars') }}</h2>
         <p v-for="note in state.inbox" :key="note.rev">
           {{ cal(note.cal)?.name }} ·
-          {{
-            note.removed
-              ? t('Deleted', 'Gelöscht')
-              : t('Updated', 'Aktualisiert')
-          }}
+          {{ note.removed ? t('msgDeleted') : t('msgUpdated') }}
           · {{ new Date(note.at).toLocaleString() }}
         </p>
         <button class="primary" @click="dismissInbox">
-          {{ t('Mark as read', 'Als gelesen markieren') }}
+          {{ t('msgMarkAsRead') }}
         </button>
       </template>
       <p v-if="error" role="alert">{{ error }}</p>

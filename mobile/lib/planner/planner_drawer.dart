@@ -27,7 +27,6 @@ class PlannerDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String txt(String en, String de) => tr(context, en, de);
     final user = store.data?['user'];
     final inbox = (store.data?['inbox'] as List? ?? []).cast<Json>();
     final theme = Theme.of(context);
@@ -48,7 +47,7 @@ class PlannerDrawer extends StatelessWidget {
           ? SafeArea(
               child: ListTile(
                 leading: const Icon(LucideIcons.smartphone),
-                title: Text(txt('Only on this device', 'Nur auf diesem Gerät')),
+                title: Text(strings(context).msgOnlyOnThisDevice),
               ),
             )
           : SafeArea(
@@ -64,8 +63,8 @@ class PlannerDrawer extends StatelessWidget {
                   store.status.isNotEmpty
                       ? store.status
                       : store.pending > 0
-                      ? "${store.pending} ${txt('pending', 'ausstehend')}"
-                      : txt('All synced', 'Synchronisiert'),
+                      ? "${store.pending} ${strings(context).msgPending}"
+                      : strings(context).msgAllSynced,
                 ),
                 onTap: store.syncing ? null : store.sync,
               ),
@@ -100,7 +99,7 @@ class PlannerDrawer extends StatelessWidget {
             ),
             if (!store.deviceOnly)
               IconButton(
-                tooltip: txt('Sync now', 'Jetzt synchronisieren'),
+                tooltip: strings(context).msgSyncNow,
                 onPressed: store.syncing ? null : store.sync,
                 icon: AnimatedSwitcher(
                   duration: motion,
@@ -118,27 +117,27 @@ class PlannerDrawer extends StatelessWidget {
       children: [
         NavigationDrawerDestination(
           icon: const Icon(LucideIcons.calendarDays),
-          label: Text(txt('Calendar', 'Kalender')),
+          label: Text(strings(context).msgCalendar),
         ),
         NavigationDrawerDestination(
           icon: const Icon(LucideIcons.search),
-          label: Text(txt('Agenda & search', 'Agenda und Suche')),
+          label: Text(strings(context).msgAgendaSearch),
         ),
         NavigationDrawerDestination(
           icon: const Icon(LucideIcons.trash2),
-          label: Text(txt('Trash', 'Papierkorb')),
+          label: Text(strings(context).msgTrash),
         ),
         if (inbox.isNotEmpty)
           ListTile(
             leading: const Icon(LucideIcons.bell),
             title: Text(
-              "${txt('Shared changes', 'Änderungen')} · ${inbox.length}",
+              "${strings(context).msgSharedChanges} · ${inbox.length}",
             ),
             onTap: () async {
               final ok = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: Text(txt('Shared changes', 'Änderungen')),
+                  title: Text(strings(context).msgSharedChanges),
                   content: SingleChildScrollView(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -151,7 +150,7 @@ class PlannerDrawer extends StatelessWidget {
                               )['name'],
                             ),
                             subtitle: Text(
-                              "${n['removed'] ? txt('Deleted', 'Gelöscht') : txt('Updated', 'Aktualisiert')} · ${n['at'].substring(0, 10)}",
+                              "${n['removed'] ? strings(context).msgDeleted : strings(context).msgUpdated} · ${n['at'].substring(0, 10)}",
                             ),
                           ),
                       ],
@@ -160,7 +159,7 @@ class PlannerDrawer extends StatelessWidget {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: Text(txt('Mark as read', 'Als gelesen markieren')),
+                      child: Text(strings(context).msgMarkAsRead),
                     ),
                   ],
                 ),
@@ -185,14 +184,14 @@ class PlannerDrawer extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  txt('My calendars', 'Meine Kalender'),
+                  strings(context).msgMyCalendars,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.primary,
                   ),
                 ),
               ),
               IconButton(
-                tooltip: txt('Add calendar', 'Kalender hinzufügen'),
+                tooltip: strings(context).msgAddCalendar,
                 icon: const Icon(LucideIcons.plus),
                 onPressed: () => showDialog<void>(
                   context: context,
@@ -207,7 +206,7 @@ class PlannerDrawer extends StatelessWidget {
             secondary: c['role'] == 'owner'
                 ? IconButton(
                     icon: const Icon(LucideIcons.pencil),
-                    tooltip: txt('Edit calendar', 'Kalender bearbeiten'),
+                    tooltip: strings(context).msgEditCalendar,
                     onPressed: () => showDialog(
                       context: context,
                       builder: (_) => CreateCalendar(store, calendar: c),
@@ -227,11 +226,11 @@ class PlannerDrawer extends StatelessWidget {
         const Divider(indent: 24, endIndent: 24),
         NavigationDrawerDestination(
           icon: const Icon(LucideIcons.settings),
-          label: Text(txt('Settings', 'Einstellungen')),
+          label: Text(strings(context).msgSettings),
         ),
         if (!store.deviceOnly)
           ListTile(
-            title: Text(txt('Sign out', 'Abmelden')),
+            title: Text(strings(context).msgSignOut),
             enabled: store.pending == 0 && !store.syncing,
             leading: const Icon(LucideIcons.logOut),
             onTap: () async {

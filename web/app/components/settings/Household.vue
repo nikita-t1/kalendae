@@ -11,30 +11,30 @@ function createAccount() {
     await api('users', newUser)
     newUser.name = ''
     newUser.password = ''
-    confirmation.value = t('Account created', 'Konto angelegt')
+    confirmation.value = t('msgAccountCreated')
   })
 }
 </script>
 
 <template>
   <section v-if="state">
-    <h2><Users />{{ t('Household', 'Haushalt') }}</h2>
+    <h2><Users />{{ t('msgHousehold') }}</h2>
     <template v-if="state.user.admin"
-      ><h3>{{ t('New account', 'Neues Konto') }}</h3>
+      ><h3>{{ t('msgNewAccount') }}</h3>
       <form @submit.prevent="createAccount">
         <input
           v-model="newUser.name"
           required
-          :placeholder="t('Username', 'Benutzername')"
+          :placeholder="t('msgUsername')"
         />
         <input
           type="password"
           v-model="newUser.password"
           required
           minlength="12"
-          :placeholder="t('Password', 'Passwort')"
+          :placeholder="t('msgPassword')"
         />
-        <button class="primary">{{ t('Create', 'Erstellen') }}</button>
+        <button class="primary">{{ t('msgCreate') }}</button>
       </form></template
     >
     <output v-if="confirmation">{{ confirmation }}</output>

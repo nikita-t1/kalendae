@@ -1,3 +1,4 @@
+import '../ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../store.dart';
@@ -22,7 +23,7 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
       if (holidays) ...{
         'country': country.trim().toUpperCase(),
         'region': region.trim().toUpperCase(),
-        'lang': t('en', 'de'),
+        'lang': strings(context).msgEn,
       } else
         'url': url.trim(),
     });
@@ -43,13 +44,13 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
             enabled: !busy,
             maxLength: 100,
             decoration: InputDecoration(
-              labelText: t('Calendar name', 'Kalendername'),
+              labelText: strings(context).msgCalendarName,
             ),
             onChanged: (v) => name = v,
           ),
           SwitchListTile(
             value: holidays,
-            title: Text(t('Public holidays', 'Feiertage')),
+            title: Text(strings(context).msgPublicHolidays),
             onChanged: busy
                 ? null
                 : (v) => setState(() {
@@ -65,7 +66,7 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
               initialValue: 'DE',
               maxLength: 2,
               decoration: InputDecoration(
-                labelText: t('Country code', 'Ländercode'),
+                labelText: strings(context).msgCountryCode,
               ),
               onChanged: (v) => country = v,
             ),
@@ -73,10 +74,7 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
               enabled: !busy,
               maxLength: 8,
               decoration: InputDecoration(
-                labelText: t(
-                  'Region (optional, e.g. BE)',
-                  'Region (optional, z. B. BE)',
-                ),
+                labelText: strings(context).msgRegionOptionalEGBE,
               ),
               onChanged: (v) => region = v,
             ),
@@ -91,7 +89,7 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
             ),
           FilledButton(
             onPressed: busy ? null : () => run(add),
-            child: Text(t('Subscribe', 'Abonnieren')),
+            child: Text(strings(context).msgSubscribe),
           ),
           if (busy) const LinearProgressIndicator(),
           for (final c in store.calendars)
@@ -101,11 +99,11 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
                 title: Text(c['name']),
                 subtitle: Text(
                   c['failed'] == true
-                      ? t('Refresh failed', 'Abruf fehlgeschlagen')
+                      ? strings(context).msgRefreshFailed
                       : c['source'],
                 ),
                 leading: IconButton(
-                  tooltip: t('Refresh', 'Aktualisieren'),
+                  tooltip: strings(context).msgRefresh,
                   icon: const Icon(LucideIcons.refreshCw),
                   onPressed: busy
                       ? null
@@ -115,13 +113,13 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
                         }),
                 ),
                 trailing: IconButton(
-                  tooltip: t('Unsubscribe', 'Abbestellen'),
+                  tooltip: strings(context).msgUnsubscribe,
                   icon: const Icon(LucideIcons.trash2),
                   onPressed: busy
                       ? null
                       : () => run(() async {
                           if (await confirm(
-                            "${t('Remove subscription', 'Abonnement entfernen')} · ${c['name']}?",
+                            "${strings(context).msgRemoveSubscription} · ${c['name']}?",
                           )) {
                             await store.api.unsubscribe({'id': c['id']});
                             await store.sync();

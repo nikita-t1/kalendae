@@ -22,7 +22,6 @@ class DayAgenda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String txt(String en, String de) => tr(context, en, de);
     DateFormat fmt(String pattern) =>
         DateFormat(pattern, Localizations.localeOf(context).languageCode);
     final theme = Theme.of(context);
@@ -39,7 +38,7 @@ class DayAgenda extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                fmt(txt('EEEE, d MMMM', 'EEEE, d. MMMM')).format(focus),
+                fmt(strings(context).msgEEEEDMMMM).format(focus),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
@@ -62,14 +61,7 @@ class DayAgenda extends StatelessWidget {
           ),
         Expanded(
           child: today.isEmpty
-              ? Center(
-                  child: Text(
-                    txt(
-                      'No events for this day',
-                      'Keine Termine an diesem Tag',
-                    ),
-                  ),
-                )
+              ? Center(child: Text(strings(context).msgNoEventsForThisDay))
               : ListView.separated(
                   padding: const EdgeInsets.only(bottom: 88),
                   itemCount: today.length,
@@ -90,7 +82,7 @@ class DayAgenda extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 a.allDay
-                                    ? txt('All day', 'Ganztägig')
+                                    ? strings(context).msgAllDay
                                     : fmt(
                                         model.prefs.ampm ? 'h:mm a' : 'HH:mm',
                                       ).format(a.start),
@@ -112,9 +104,7 @@ class DayAgenda extends StatelessWidget {
                                 const Icon(LucideIcons.cloudUpload, size: 16),
                                 const SizedBox(width: 5),
                                 Flexible(
-                                  child: Text(
-                                    txt('Pending sync', 'Ausstehend'),
-                                  ),
+                                  child: Text(strings(context).msgPendingSync),
                                 ),
                               ],
                             )

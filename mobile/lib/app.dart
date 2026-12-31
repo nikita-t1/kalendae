@@ -1,3 +1,4 @@
+import 'l10n/app_localizations.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'login.dart';
@@ -64,8 +65,8 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'kalendae',
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      supportedLocales: const [Locale('en'), Locale('de')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       locale: lang == 'system' ? null : Locale(lang),
       theme: ThemeData(
         fontFamily: "Roboto",

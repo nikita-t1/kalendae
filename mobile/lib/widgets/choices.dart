@@ -8,14 +8,13 @@ class ReminderList extends StatelessWidget {
   const ReminderList(this.value, this.onChanged, {super.key});
   @override
   Widget build(BuildContext context) {
-    String t(String en, String de) => tr(context, en, de);
     final choices = <int>{0, 5, 10, 15, 30, 60, 120, 1440, ...value}.toList()
       ..sort();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          t('Reminders', 'Erinnerungen'),
+          strings(context).msgReminders,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 6),
@@ -25,11 +24,11 @@ class ReminderList extends StatelessWidget {
             for (final m in choices)
               FilterChip(
                 label: Text(switch (m) {
-                  0 => t('At start', 'Bei Beginn'),
-                  60 => t('1 hour before', '1 Stunde vorher'),
-                  120 => t('2 hours before', '2 Stunden vorher'),
-                  1440 => t('1 day before', '1 Tag vorher'),
-                  _ => '$m ${t("min before", "Min. vorher")}',
+                  0 => strings(context).msgAtStart,
+                  60 => strings(context).msg1HourBefore,
+                  120 => strings(context).msg2HoursBefore,
+                  1440 => strings(context).msg1DayBefore,
+                  _ => '$m ${strings(context).msgMinBefore}',
                 }),
                 selected: value.contains(m),
                 onSelected:
@@ -59,13 +58,12 @@ class ColorChoices extends StatelessWidget {
   const ColorChoices(this.color, this.onChanged, {super.key});
   @override
   Widget build(BuildContext context) {
-    String txt(String en, String de) => tr(context, en, de);
     final colors = {
       '#3F51B5': 'Indigo',
-      '#008577': txt('Teal', 'Petrol'),
+      '#008577': strings(context).msgTeal,
       '#C2410C': 'Orange',
       '#BE185D': 'Pink',
-      '#7E22CE': txt('Purple', 'Violett'),
+      '#7E22CE': strings(context).msgPurple,
     };
     return Wrap(
       children: [

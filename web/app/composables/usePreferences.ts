@@ -1,10 +1,18 @@
+import { useI18n } from 'vue-i18n'
 import { useWeather } from '~/weather'
 import { usePreferencesStore } from '~/stores/preferences'
 import type { InjectionKey } from 'vue'
 
 function createPreferences() {
   const { prefs } = usePreferencesStore()
-  const t = (en: string, de: string) => (prefs.lang === 'de' ? de : en)
+  const { locale, t } = useI18n({ useScope: 'global' })
+  watch(
+    () => prefs.lang,
+    (value) => {
+      locale.value = value
+    },
+    { immediate: true, flush: 'sync' },
+  )
   return { prefs, t, weather: useWeather(prefs) }
 }
 

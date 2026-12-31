@@ -27,36 +27,26 @@ class _ExportSettingsState extends State<ExportSettings> {
         'kalendae/device',
       ).invokeMethod<bool>('export', {'bytes': bytes, 'name': '$name.ics'});
       if (mounted && saved == true) {
-        message('Calendar saved', 'Kalender gespeichert');
+        message(strings(context).msgCalendarSaved);
       }
     } catch (_) {
       if (mounted) {
-        message(
-          'Export failed. Check your connection.',
-          'Export fehlgeschlagen. Verbindung prüfen.',
-        );
+        message(strings(context).msgExportFailed);
       }
     } finally {
       if (mounted) setState(() => saving = false);
     }
   }
 
-  void message(String en, String de) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(tr(context, en, de))));
+  void message(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   @override
   Widget build(BuildContext context) {
-    String t(String en, String de) => tr(context, en, de);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          t(
-            'Save the last synced version as an iCalendar file.',
-            'Letzten synchronisierten Stand als iCalendar-Datei speichern.',
-          ),
-        ),
+        Text(strings(context).msgSaveTheLastSyncedVersionAsAnICalendar),
         if (saving) const LinearProgressIndicator(),
         for (final c in widget.store.calendars)
           ListTile(

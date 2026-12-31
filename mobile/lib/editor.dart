@@ -38,22 +38,18 @@ class _Editor extends State<Editor> {
   }
 
   Map<String, String> get rules => {
-    '': t('Does not repeat', 'Keine Wiederholung'),
-    'FREQ=DAILY': t('Daily', 'Täglich'),
-    'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR': t(
-      'Every weekday',
-      'Montag bis Freitag',
-    ),
-    'FREQ=WEEKLY': t('Weekly', 'Wöchentlich'),
-    'FREQ=WEEKLY;INTERVAL=2': t('Every two weeks', 'Alle zwei Wochen'),
-    'FREQ=MONTHLY': t('Monthly', 'Monatlich'),
-    'FREQ=YEARLY': t('Yearly', 'Jährlich'),
-    'custom': t('Custom rule', 'Eigene Regel'),
+    '': strings(context).msgDoesNotRepeat,
+    'FREQ=DAILY': strings(context).msgDaily,
+    'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR': strings(context).msgEveryWeekday,
+    'FREQ=WEEKLY': strings(context).msgWeekly,
+    'FREQ=WEEKLY;INTERVAL=2': strings(context).msgEveryTwoWeeks,
+    'FREQ=MONTHLY': strings(context).msgMonthly,
+    'FREQ=YEARLY': strings(context).msgYearly,
+    'custom': strings(context).msgCustomRule,
   };
   String error = '';
   late bool existing;
   DateTime? boundary;
-  String t(String en, String de) => tr(context, en, de);
   @override
   void initState() {
     super.initState();
@@ -126,9 +122,7 @@ class _Editor extends State<Editor> {
         for (final k in values.keys) k: values[k]!.text.trim(),
       };
       if (fields['title'] == '' || !end.isAfter(start)) {
-        throw FormatException(
-          t('Check title and dates', 'Titel und Datum prüfen'),
-        );
+        throw FormatException(strings(context).msgCheckTitleAndDates);
       }
       fields['start'] = all
           ? iso(start)
@@ -139,12 +133,11 @@ class _Editor extends State<Editor> {
           : widget.event != null && widget.event!['start'].length != 10
           ? widget.event!['zone']
           : await deviceZone();
+      if (!mounted) return;
       if (rule != 'custom' && rules.containsKey(rule)) {
         fields['rule'] = rule;
       } else if (fields['rule'].isEmpty) {
-        throw FormatException(
-          t('Enter a repeat rule', 'Wiederholung eingeben'),
-        );
+        throw FormatException(strings(context).msgEnterARepeatRule);
       }
       if (fields['rule'] != '') {
         RecurrenceRule.fromString("RRULE:${fields['rule']}");
@@ -204,7 +197,7 @@ class _Editor extends State<Editor> {
         onPressed: () => Navigator.pop(context),
       ),
       title: Text(
-        existing ? t('Event', 'Termin') : t('New event', 'Neuer Termin'),
+        existing ? strings(context).msgEvent : strings(context).msgNewEvent,
       ),
       actions: [
         if (!readOnly)
@@ -212,7 +205,7 @@ class _Editor extends State<Editor> {
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton(
               onPressed: save,
-              child: Text(t('Save', 'Speichern')),
+              child: Text(strings(context).msgSave),
             ),
           ),
       ],
@@ -239,7 +232,7 @@ class _Editor extends State<Editor> {
           ),
           if (error.isNotEmpty)
             Text(error, style: const TextStyle(color: Colors.red)),
-          field('title', t('Title', 'Titel')),
+          field('title', strings(context).msgTitle),
           const SizedBox(height: 8),
           DropdownButton<String>(
             value: calendar,
@@ -271,7 +264,7 @@ class _Editor extends State<Editor> {
                 : (v) => setState(() => calendar = v!),
           ),
           SwitchListTile(
-            title: Text(t('All day', 'Ganztägig')),
+            title: Text(strings(context).msgAllDay),
             value: all,
             onChanged: readOnly
                 ? null
@@ -299,10 +292,10 @@ class _Editor extends State<Editor> {
               ),
               title: Text(
                 first
-                    ? t('Start', 'Beginn')
+                    ? strings(context).msgStart
                     : all
-                    ? t('End (exclusive)', 'Ende (exklusiv)')
-                    : t('End', 'Ende'),
+                    ? strings(context).msgEndExclusive
+                    : strings(context).msgEnd,
               ),
               subtitle: Text(
                 (first ? start : end).toString().substring(0, all ? 10 : 16),
@@ -310,7 +303,7 @@ class _Editor extends State<Editor> {
               onTap: readOnly ? null : () => pick(first),
             ),
           DropdownButtonFormField<String>(
-            decoration: InputDecoration(labelText: t('Repeat', 'Wiederholung')),
+            decoration: InputDecoration(labelText: strings(context).msgRepeat),
             initialValue: rules.containsKey(rule) ? rule : 'custom',
             isExpanded: true,
             items: [
@@ -335,7 +328,7 @@ class _Editor extends State<Editor> {
                 ? Column(
                     children: [
                       if (!readOnly) RuleBuilder(values['rule']!),
-                      field('rule', t('iCalendar rule', 'iCalendar-Regel')),
+                      field('rule', strings(context).msgICalendarRule),
                     ],
                   )
                 : const SizedBox.shrink(),
@@ -345,12 +338,10 @@ class _Editor extends State<Editor> {
               !readOnly &&
               (widget.event?['rule'] ?? '') != '')
             SwitchListTile(
-              title: Text(
-                t('This and future occurrences', 'Diese und folgende Termine'),
-              ),
+              title: Text(strings(context).msgThisAndFutureOccurrences),
               subtitle: Text(
                 boundary == null
-                    ? t('Select a later occurrence', 'Späteren Termin wählen')
+                    ? strings(context).msgSelectALaterOccurrence
                     : iso(boundary!),
               ),
               value: boundary != null,
@@ -369,19 +360,14 @@ class _Editor extends State<Editor> {
           if (existing &&
               boundary == null &&
               (widget.event?['rule'] ?? '') != '')
-            Text(
-              t(
-                'Changes apply to the entire series.',
-                'Änderungen gelten für die gesamte Serie.',
-              ),
-            ),
+            Text(strings(context).msgChangesApplyToTheEntireSeries),
           const SizedBox(height: 16),
           ReminderList(
             reminders,
             readOnly ? null : (v) => setState(() => reminders = v),
           ),
-          field('location', t('Location', 'Ort')),
-          field('notes', t('Notes', 'Notizen')),
+          field('location', strings(context).msgLocation),
+          field('notes', strings(context).msgNotes),
           field('url', 'URL'),
           if (existing && !readOnly)
             Row(
@@ -389,14 +375,14 @@ class _Editor extends State<Editor> {
               children: [
                 TextButton(
                   onPressed: () => setState(() => existing = false),
-                  child: Text(t('Duplicate', 'Duplizieren')),
+                  child: Text(strings(context).msgDuplicate),
                 ),
                 TextButton(
                   onPressed: () async {
                     await widget.store.change('delete', widget.event!);
                     if (context.mounted) Navigator.pop(context);
                   },
-                  child: Text(t('Move to trash', 'In den Papierkorb')),
+                  child: Text(strings(context).msgMoveToTrash),
                 ),
               ],
             ),

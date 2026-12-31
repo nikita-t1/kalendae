@@ -31,10 +31,7 @@ export function useBrowserAlerts(
       localStorage.setItem(key, String(Date.now()))
     }
     if (s.inbox[0])
-      await notify(
-        'shared-' + s.inbox[0].rev,
-        t('A shared calendar changed', 'Ein geteilter Kalender wurde geändert'),
-      )
+      await notify('shared-' + s.inbox[0].rev, t('msgASharedCalendarChanged'))
     for (const e of active.value) {
       if (!e.reminders.length) continue
       const max = Math.max(...e.reminders)

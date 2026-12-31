@@ -9,10 +9,10 @@ const displayName = ref('')
 const avatarColor = ref('#3F51B5')
 const avatarColors = computed(() => ({
   '#3F51B5': 'Indigo',
-  '#008577': t('Teal', 'Petrol'),
+  '#008577': t('msgTeal'),
   '#C2410C': 'Orange',
   '#BE185D': 'Pink',
-  '#7E22CE': t('Purple', 'Violett'),
+  '#7E22CE': t('msgPurple'),
 }))
 watch(
   () => state.value?.user.id,
@@ -31,7 +31,7 @@ function saveProfile() {
       avatarColor: avatarColor.value,
     })
     await sync()
-    profileMessage.value = t('Profile saved', 'Profil gespeichert')
+    profileMessage.value = t('msgProfileSaved')
   })
 }
 function submitPassword(event: Event) {
@@ -40,9 +40,7 @@ function submitPassword(event: Event) {
   passwordMessage.value = ''
   void run(async () => {
     if (fields.get('newPassword') !== fields.get('confirmPassword'))
-      throw Error(
-        t('Passwords do not match', 'Passwörter stimmen nicht überein'),
-      )
+      throw Error(t('msgPasswordsDoNotMatch'))
     try {
       await api('password', {
         currentPassword: fields.get('currentPassword'),
@@ -51,23 +49,20 @@ function submitPassword(event: Event) {
     } catch (err) {
       throw Error(
         err instanceof Error && 'status' in err && err.status === 403
-          ? t('Incorrect current password', 'Das aktuelle Passwort ist falsch')
-          : t(
-              'Could not change password. Check your connection and sign-in.',
-              'Passwortänderung fehlgeschlagen. Verbindung und Anmeldung prüfen.',
-            ),
+          ? t('msgIncorrectCurrentPassword')
+          : t('msgCouldNotChangePasswordCheckYourConnectionAnd'),
         { cause: err },
       )
     }
     form.reset()
-    passwordMessage.value = t('Password changed', 'Passwort geändert')
+    passwordMessage.value = t('msgPasswordChanged')
   })
 }
 </script>
 
 <template>
   <section v-if="state">
-    <h2><UserRound />{{ t('Profile', 'Profil') }}</h2>
+    <h2><UserRound />{{ t('msgProfile') }}</h2>
     <div class="row">
       <b
         class="avatar"
@@ -78,12 +73,12 @@ function submitPassword(event: Event) {
       >
       <span
         >{{ state.user.name }} ·
-        {{ state.user.admin ? 'Administrator' : t('Member', 'Mitglied') }}</span
+        {{ state.user.admin ? 'Administrator' : t('msgMember') }}</span
       >
     </div>
     <form @submit.prevent="saveProfile" @input="profileMessage = ''">
       <label
-        >{{ t('Display name', 'Anzeigename') }}
+        >{{ t('msgDisplayName') }}
         <input
           v-model="displayName"
           maxlength="64"
@@ -93,7 +88,7 @@ function submitPassword(event: Event) {
         />
       </label>
       <label
-        >{{ t('Avatar color', 'Avatarfarbe') }}
+        >{{ t('msgAvatarColor') }}
         <select v-model="avatarColor" :disabled="busy">
           <option :key="hex" v-for="(label, hex) in avatarColors" :value="hex">
             {{ label }}
@@ -101,15 +96,15 @@ function submitPassword(event: Event) {
         </select>
       </label>
       <button :disabled="busy">
-        {{ t('Save profile', 'Profil speichern') }}
+        {{ t('msgSaveProfile') }}
       </button>
       <output v-if="profileMessage">{{ profileMessage }}</output>
     </form>
     <p v-if="error" role="alert">{{ error }}</p>
-    <h3>{{ t('Change password', 'Passwort ändern') }}</h3>
+    <h3>{{ t('msgChangePassword') }}</h3>
     <form @submit.prevent="submitPassword" @input="passwordMessage = ''">
       <label
-        >{{ t('Current password', 'Aktuelles Passwort') }}
+        >{{ t('msgCurrentPassword') }}
         <input
           type="password"
           name="currentPassword"
@@ -119,12 +114,7 @@ function submitPassword(event: Event) {
         />
       </label>
       <label
-        >{{
-          t(
-            'New password (12–256 characters)',
-            'Neues Passwort (12–256 Zeichen)',
-          )
-        }}
+        >{{ t('msgNewPassword12256Characters') }}
         <input
           type="password"
           name="newPassword"
@@ -135,7 +125,7 @@ function submitPassword(event: Event) {
         />
       </label>
       <label
-        >{{ t('Confirm new password', 'Neues Passwort bestätigen') }}
+        >{{ t('msgConfirmNewPassword') }}
         <input
           type="password"
           name="confirmPassword"
@@ -144,14 +134,9 @@ function submitPassword(event: Event) {
           maxlength="256"
         />
       </label>
-      <small>{{
-        t(
-          'Other browsers and phones will be signed out. App passwords stay active.',
-          'Andere Browser und Geräte werden abgemeldet. App-Passwörter bleiben gültig.',
-        )
-      }}</small>
+      <small>{{ t('msgOtherBrowsersAndPhonesWillBeSignedOut') }}</small>
       <button :disabled="busy">
-        {{ t('Change password', 'Passwort ändern') }}
+        {{ t('msgChangePassword') }}
       </button>
       <output v-if="passwordMessage">{{ passwordMessage }}</output>
     </form>

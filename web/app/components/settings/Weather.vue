@@ -14,14 +14,9 @@ const {
 
 <template>
   <section>
-    <h2><CloudSun />{{ t('Weather', 'Wetter') }}</h2>
+    <h2><CloudSun />{{ t('msgWeather') }}</h2>
     <p>
-      {{
-        t(
-          'Choose a city for a 16-day forecast in °C. Your server sends the search and city coordinates to',
-          'Wähle einen Ort für die 16-Tage-Vorhersage in °C. Dein Server sendet Suchbegriff und Ortskoordinaten an',
-        )
-      }}
+      {{ t('msgChooseACityForA16DayForecast') }}
       <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"
         >Open-Meteo</a
       >.
@@ -29,11 +24,11 @@ const {
     <div v-if="prefs.place" class="row data-row">
       {{ prefs.place.name
       }}<button @click="choosePlace(null)">
-        {{ t('Turn off', 'Ausschalten') }}
+        {{ t('msgTurnOff') }}
       </button>
     </div>
     <p role="status" v-if="unavailable || searchStatus === 'failed'">
-      {{ t('Weather unavailable', 'Wetter nicht verfügbar') }}
+      {{ t('msgWeatherUnavailable') }}
     </p>
     <form
       class="city-search flex flex-row gap-2 [&>input]:flex-1"
@@ -41,16 +36,16 @@ const {
     >
       <input
         v-model="city"
-        :placeholder="t('City or postal code', 'Ort oder Postleitzahl')"
+        :placeholder="t('msgCityOrPostalCode')"
         required
         maxlength="80"
       />
       <button class="primary" :disabled="searching || city.trim().length < 2">
-        <Search />{{ t('Search', 'Suchen') }}
+        <Search />{{ t('msgSearch') }}
       </button>
     </form>
     <p v-if="searchStatus === 'empty'">
-      {{ t('No places found', 'Keine Orte gefunden') }}
+      {{ t('msgNoPlacesFound') }}
     </p>
     <button
       :key="place.name"

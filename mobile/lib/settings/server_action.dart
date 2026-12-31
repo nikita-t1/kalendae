@@ -3,7 +3,6 @@ import '../ui.dart';
 
 mixin ServerAction<T extends StatefulWidget> on State<T> {
   bool busy = false;
-  String t(String en, String de) => tr(context, en, de);
   Future<void> run(Future<void> Function() action) async {
     if (busy) return;
     setState(() => busy = true);
@@ -13,12 +12,7 @@ mixin ServerAction<T extends StatefulWidget> on State<T> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              t(
-                'Check your input and connection',
-                'Eingabe und Verbindung prüfen',
-              ),
-            ),
+            content: Text(strings(context).msgCheckYourInputAndConnection),
           ),
         );
       }
@@ -35,11 +29,11 @@ mixin ServerAction<T extends StatefulWidget> on State<T> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(t('Cancel', 'Abbrechen')),
+              child: Text(strings(context).msgCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(t('Remove', 'Entfernen')),
+              child: Text(strings(context).msgRemove),
             ),
           ],
         ),

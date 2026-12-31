@@ -13,12 +13,9 @@ async function toggleAlerts() {
     return
   }
   if (!('Notification' in window) || !('serviceWorker' in navigator))
-    throw Error(
-      t('Notifications unavailable', 'Benachrichtigungen nicht verfügbar'),
-    )
+    throw Error(t('msgNotificationsUnavailable'))
   prefs.alerts = (await Notification.requestPermission()) === 'granted'
-  if (!prefs.alerts)
-    throw Error(t('Notifications blocked', 'Benachrichtigungen blockiert'))
+  if (!prefs.alerts) throw Error(t('msgNotificationsBlocked'))
 }
 
 function createPassword() {
@@ -39,20 +36,16 @@ function revoke(key: string) {
 
 <template>
   <section>
-    <h2>
-      <ShieldCheck />{{ t('Notifications & access', 'Hinweise und Zugriff') }}
-    </h2>
+    <h2><ShieldCheck />{{ t('msgNotificationsAccess') }}</h2>
     <button @click="run(toggleAlerts)">
-      <Bell />{{
-        t('Browser alerts while open', 'Browser-Hinweise bei geöffneter App')
-      }}
-      · {{ prefs.alerts ? t('On', 'An') : t('Off', 'Aus') }}
+      <Bell />{{ t('msgBrowserAlertsWhileOpen') }} ·
+      {{ prefs.alerts ? t('msgOn') : t('msgOff') }}
     </button>
     <h3>Thunderbird · CalDAV</h3>
     <button @click="createPassword">
-      {{ t('Create app password', 'App-Passwort erstellen') }}
+      {{ t('msgCreateAppPassword') }}
     </button>
-    <h3>{{ t('Other sessions & feeds', 'Sitzungen und Abos') }}</h3>
+    <h3>{{ t('msgOtherSessionsFeeds') }}</h3>
     <div
       class="row"
       v-for="s in [...accessList.sessions, ...accessList.feeds]"
@@ -60,12 +53,10 @@ function revoke(key: string) {
     >
       {{ s.label || (s.cal && cal(s.cal)?.name) }} · {{ s.key.slice(0, 6)
       }}<button @click="revoke(s.key)">
-        {{ t('Revoke', 'Widerrufen') }}
+        {{ t('msgRevoke') }}
       </button>
     </div>
-    <button @click="run(logout)">
-      <LogOut /> {{ t('Sign out', 'Abmelden') }}
-    </button>
+    <button @click="run(logout)"><LogOut /> {{ t('msgSignOut') }}</button>
     <output v-if="secret">{{ secret }}</output>
     <p v-if="error" role="alert">{{ error }}</p>
   </section>

@@ -15,13 +15,9 @@ class _RuleBuilder extends State<RuleBuilder> {
   static const codes = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
   @override
   Widget build(BuildContext context) {
-    String t(String en, String de) => tr(context, en, de);
-    final labels = t(
-      'Mon Tue Wed Thu Fri Sat Sun',
-      'Mo Di Mi Do Fr Sa So',
-    ).split(' ');
+    final labels = strings(context).msgMonTueWedThuFriSatSun.split(' ');
     return ExpansionTile(
-      title: Text(t('Build a rule', 'Regel erstellen')),
+      title: Text(strings(context).msgBuildARule),
       children: [
         SwitchListTile(
           value: monthly,
@@ -32,7 +28,7 @@ class _RuleBuilder extends State<RuleBuilder> {
               ..add(4);
           }),
           title: Text(
-            monthly ? t('Monthly', 'Monatlich') : t('Weekly', 'Wöchentlich'),
+            monthly ? strings(context).msgMonthly : strings(context).msgWeekly,
           ),
         ),
         TextFormField(
@@ -40,8 +36,8 @@ class _RuleBuilder extends State<RuleBuilder> {
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
             labelText: monthly
-                ? t('Interval in months', 'Abstand in Monaten')
-                : t('Interval in weeks', 'Abstand in Wochen'),
+                ? strings(context).msgIntervalInMonths
+                : strings(context).msgIntervalInWeeks,
           ),
           onChanged: (v) => setState(() => interval = int.tryParse(v) ?? 0),
         ),
@@ -49,7 +45,10 @@ class _RuleBuilder extends State<RuleBuilder> {
           DropdownButton<int>(
             value: ordinal,
             items: [
-              DropdownMenuItem(value: -1, child: Text(t('Last', 'Letzte'))),
+              DropdownMenuItem(
+                value: -1,
+                child: Text(strings(context).msgLast),
+              ),
               for (int i = 1; i <= 4; i++)
                 DropdownMenuItem(value: i, child: Text('$i.')),
             ],
@@ -87,7 +86,7 @@ class _RuleBuilder extends State<RuleBuilder> {
                   widget.controller.text =
                       'FREQ=$freq;INTERVAL=$interval;BYDAY=$by';
                 },
-          child: Text(t('Replace rule', 'Regel übernehmen')),
+          child: Text(strings(context).msgReplaceRule),
         ),
       ],
     );

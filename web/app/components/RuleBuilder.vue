@@ -22,27 +22,27 @@ function apply() {
 </script>
 <template>
   <details>
-    <summary>{{ t('Build a rule', 'Regel erstellen') }}</summary>
+    <summary>{{ t('msgBuildARule') }}</summary>
     <div class="pair">
       <label
-        >{{ t('Every', 'Alle')
+        >{{ t('msgEvery')
         }}<input type="number" min="1" max="1000" v-model.number="interval"
       /></label>
       <select
-        :aria-label="t('Frequency', 'Häufigkeit')"
+        :aria-label="t('msgFrequency')"
         v-model="monthly"
         @change="days = ['FR']"
       >
-        <option :value="false">{{ t('Weeks', 'Wochen') }}</option>
-        <option :value="true">{{ t('Months', 'Monate') }}</option>
+        <option :value="false">{{ t('msgWeeks') }}</option>
+        <option :value="true">{{ t('msgMonths') }}</option>
       </select>
     </div>
     <div v-if="monthly" class="pair">
-      <select :aria-label="t('Position', 'Position')" v-model="ordinal">
-        <option :value="-1">{{ t('Last', 'Letzte') }}</option>
+      <select :aria-label="t('msgPosition')" v-model="ordinal">
+        <option :value="-1">{{ t('msgLast') }}</option>
         <option :key="i" v-for="i in 4" :value="i">{{ i }}.</option>
       </select>
-      <select :aria-label="t('Weekday', 'Wochentag')" v-model="days[0]">
+      <select :aria-label="t('msgWeekday')" v-model="days[0]">
         <option :key="code" v-for="code in codes" :value="code">
           {{ label(code) }}
         </option>
@@ -65,7 +65,7 @@ function apply() {
       "
       @click="apply"
     >
-      {{ t('Replace rule', 'Regel übernehmen') }}
+      {{ t('msgReplaceRule') }}
     </button>
   </details>
 </template>

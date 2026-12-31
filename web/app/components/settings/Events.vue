@@ -7,12 +7,12 @@ const { writable } = useCalendars()
 
 <template>
   <section>
-    <h2><CalendarPlus />{{ t('New events', 'Neue Termine') }}</h2>
+    <h2><CalendarPlus />{{ t('msgNewEvents') }}</h2>
     <label
-      >{{ t('Default calendar', 'Standardkalender')
+      >{{ t('msgDefaultCalendar')
       }}<select v-model="prefs.defaultCalendar">
         <option value="">
-          {{ t('First writable calendar', 'Erster bearbeitbarer Kalender') }}
+          {{ t('msgFirstWritableCalendar') }}
         </option>
         <option :key="c.id" v-for="c in writable" :value="c.id">
           {{ c.name }}
@@ -21,7 +21,7 @@ const { writable } = useCalendars()
     >
     <div class="pair">
       <label
-        >{{ t('Start time', 'Beginn')
+        >{{ t('msgStartTime')
         }}<select v-model="prefs.hour">
           <option :key="i" v-for="i in 24" :value="i - 1">
             {{ String(i - 1).padStart(2, '0') }}:00
@@ -29,7 +29,7 @@ const { writable } = useCalendars()
         </select></label
       >
       <label
-        >{{ t('Duration', 'Dauer')
+        >{{ t('msgDuration')
         }}<select v-model="prefs.minutes">
           <option
             :key="m"

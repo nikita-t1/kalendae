@@ -21,19 +21,10 @@ function signIn() {
     <form class="box" @submit.prevent="signIn">
       <h1><img src="/icon.svg" alt="" width="30" height="30" /> kalendae</h1>
       <h2>
-        {{
-          setup
-            ? t('Create administrator', 'Administrator anlegen')
-            : t('Sign in', 'Anmelden')
-        }}
+        {{ setup ? t('msgCreateAdministrator') : t('msgSignIn') }}
       </h2>
       <p v-if="setup && pending" role="alert">
-        {{
-          t(
-            'Unsent edits are saved here. Use another browser profile for setup.',
-            'Hier sind ungesendete Änderungen gespeichert. Für die Einrichtung ein anderes Browserprofil verwenden.',
-          )
-        }}
+        {{ t('msgUnsentEditsAreSavedHereUseAnotherBrowser') }}
       </p>
       <label v-if="setup"
         >Setup token<input
@@ -42,11 +33,11 @@ function signIn() {
           v-model="credentials.setupToken"
       /></label>
       <label
-        >{{ t('Username', 'Benutzername')
+        >{{ t('msgUsername')
         }}<input autocomplete="username" required v-model="credentials.name"
       /></label>
       <label
-        >{{ t('Password', 'Passwort')
+        >{{ t('msgPassword')
         }}<input
           type="password"
           required
@@ -56,11 +47,7 @@ function signIn() {
       /></label>
       <p v-if="error || serverError" role="alert">{{ error || serverError }}</p>
       <button class="primary" :disabled="busy || (setup && pending > 0)">
-        {{
-          setup
-            ? t('Create account', 'Konto anlegen')
-            : t('Sign in', 'Anmelden')
-        }}
+        {{ setup ? t('msgCreateAccount') : t('msgSignIn') }}
       </button>
     </form>
   </main>

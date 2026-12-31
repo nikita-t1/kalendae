@@ -1,3 +1,4 @@
+import '../ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../store.dart';
 import 'server_action.dart';
@@ -37,14 +38,12 @@ class _Sessions extends State<Sessions> with ServerAction {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(
-          t('Copy now. Shown once.', 'Jetzt kopieren. Nur einmal sichtbar.'),
-        ),
+        title: Text(strings(context).msgCopyNowShownOnce),
         content: SelectableText(result['token']),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(t('Done', 'Fertig')),
+            child: Text(strings(context).msgDone),
           ),
         ],
       ),
@@ -75,38 +74,37 @@ class _Sessions extends State<Sessions> with ServerAction {
         maxLength: 80,
         controller: label,
         decoration: InputDecoration(
-          labelText: t('CalDAV app name', 'CalDAV-App-Name'),
+          labelText: strings(context).msgCalDAVAppName,
         ),
       ),
       FilledButton(
         onPressed: busy ? null : () => run(create),
-        child: Text(t('Create app password', 'App-Passwort erstellen')),
+        child: Text(strings(context).msgCreateAppPassword),
       ),
       TextButton(
         onPressed: busy ? null : () => run(load),
-        child: Text(t('Refresh', 'Aktualisieren')),
+        child: Text(strings(context).msgRefresh),
       ),
       if (busy) const LinearProgressIndicator(),
-      if (sessions?.isEmpty == true)
-        Text(t('No other sessions', 'Keine weiteren Sitzungen')),
+      if (sessions?.isEmpty == true) Text(strings(context).msgNoOtherSessions),
       for (final session in sessions ?? <Session>[])
         ListTile(
           title: Text(session.label),
           subtitle: Text(
-            '${session.kind} · ${t("Expires", "Gültig bis")} ${MaterialLocalizations.of(context).formatCompactDate(session.expires)}',
+            '${session.kind} · ${strings(context).msgExpires} ${MaterialLocalizations.of(context).formatCompactDate(session.expires)}',
           ),
           trailing: TextButton(
             onPressed: busy
                 ? null
                 : () => run(() async {
                     if (await confirm(
-                      '${t("Revoke", "Widerrufen")} · ${session.label}?',
+                      '${strings(context).msgRevoke} · ${session.label}?',
                     )) {
                       await widget.store.api.revoke({'key': session.key});
                       await load();
                     }
                   }),
-            child: Text(t('Revoke', 'Widerrufen')),
+            child: Text(strings(context).msgRevoke),
           ),
         ),
     ],

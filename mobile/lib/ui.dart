@@ -1,3 +1,4 @@
+import 'l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'store.dart';
 
@@ -12,5 +13,6 @@ Color calendarColor(Json calendar) {
   );
 }
 
-String tr(BuildContext context, String en, String de) =>
-    Localizations.localeOf(context).languageCode == 'de' ? de : en;
+AppLocalizations strings(BuildContext context) =>
+    AppLocalizations.of(context) ??
+    lookupAppLocalizations(Localizations.localeOf(context));

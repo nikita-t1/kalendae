@@ -25,7 +25,6 @@ class MonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String txt(String en, String de) => tr(context, en, de);
     DateFormat fmt(String pattern) =>
         DateFormat(pattern, Localizations.localeOf(context).languageCode);
     Widget weekLabel(String text) => SizedBox(
@@ -53,7 +52,7 @@ class MonthGrid extends StatelessWidget {
           children: [
             Row(
               children: [
-                if (model.prefs.weekNumbers) weekLabel(txt('Wk', 'KW')),
+                if (model.prefs.weekNumbers) weekLabel(strings(context).msgWk),
                 for (var i = 0; i < 7; i++)
                   Expanded(
                     child: Center(

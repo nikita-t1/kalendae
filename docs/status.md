@@ -308,3 +308,7 @@ L3. Added npm run lint and npm run format for application, server and shared sou
 ## preserve PostgreSQL deletion timestamps on raw reads
 
 Live REST deletion caught a TypeError from treating a raw driver timestamp as a Date. Model raw deletion timestamps as strings. Rebuilt and verified live deletion, recovery, split, move and permission checks.
+
+## move interface labels into Vue and Flutter catalogs
+
+L4. Vue I18n and generated Flutter ARB localizations cover 162 web and 153 mobile message pairs. Some dynamic messages remain inline. A production build exposed two multiline template handlers after formatting, now extracted into named functions. Lint, typecheck, unit, build, Flutter analysis, host tests, live service and bilingual Chromium checks passed.

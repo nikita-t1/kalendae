@@ -17,31 +17,31 @@ defineProps<{ labels: Record<string, string> }>()
 const emit = defineEmits<{ back: [] }>()
 const panel = defineModel<string>({ required: true })
 const panels = computed(() => [
-  { id: 'profile', icon: UserRound, label: t('Profile', 'Profil') },
+  { id: 'profile', icon: UserRound, label: t('msgProfile') },
   {
     id: 'appearance',
     icon: Palette,
-    label: t('Appearance & region', 'Darstellung und Region'),
+    label: t('msgAppearanceRegion'),
   },
   {
     id: 'calendar',
     icon: CalendarDays,
-    label: t('Calendar view', 'Kalenderansicht'),
+    label: t('msgCalendarView'),
   },
-  { id: 'events', icon: CalendarPlus, label: t('New events', 'Neue Termine') },
-  { id: 'weather', icon: CloudSun, label: t('Weather', 'Wetter') },
+  { id: 'events', icon: CalendarPlus, label: t('msgNewEvents') },
+  { id: 'weather', icon: CloudSun, label: t('msgWeather') },
   {
     id: 'export',
     icon: Download,
-    label: t('Export calendars', 'Kalender exportieren'),
+    label: t('msgExportCalendars'),
   },
   {
     id: 'access',
     icon: ShieldCheck,
-    label: t('Notifications & access', 'Hinweise und Zugriff'),
+    label: t('msgNotificationsAccess'),
   },
   ...(state.value?.user.admin
-    ? [{ id: 'household', icon: Users, label: t('Household', 'Haushalt') }]
+    ? [{ id: 'household', icon: Users, label: t('msgHousehold') }]
     : []),
   { id: 'info', icon: Info, label: 'Info' },
 ])

@@ -22,13 +22,10 @@ class _ProfileSettingsState extends State<ProfileSettings> {
     setState(() => saving = true);
     try {
       await widget.store.saveProfile(displayName.text, avatarColor);
-      if (mounted) message('Profile saved', 'Profil gespeichert');
+      if (mounted) message(strings(context).msgProfileSaved);
     } catch (_) {
       if (mounted) {
-        message(
-          'Could not save profile. Check your connection.',
-          'Profil konnte nicht gespeichert werden. Verbindung prüfen.',
-        );
+        message(strings(context).msgCouldNotSaveProfile);
       }
     } finally {
       if (mounted) setState(() => saving = false);
@@ -41,24 +38,17 @@ class _ProfileSettingsState extends State<ProfileSettings> {
   String passwordStatus = '';
 
   Future<void> changePassword() async {
-    String t(String en, String de) => tr(context, en, de);
     final next = newPassword.text;
     if (currentPassword.text.isEmpty || next.length < 12 || next.length > 256) {
       setState(
-        () => passwordStatus = t(
-          'Enter your current password and a new password of 12–256 characters.',
-          'Aktuelles Passwort und neues Passwort mit 12–256 Zeichen eingeben.',
-        ),
+        () => passwordStatus = strings(
+          context,
+        ).msgEnterYourCurrentPasswordAndANewPassword,
       );
       return;
     }
     if (next != confirmation.text) {
-      setState(
-        () => passwordStatus = t(
-          'Passwords do not match',
-          'Passwörter stimmen nicht überein',
-        ),
-      );
+      setState(() => passwordStatus = strings(context).msgPasswordsDoNotMatch);
       return;
     }
     setState(() {
@@ -71,15 +61,12 @@ class _ProfileSettingsState extends State<ProfileSettings> {
       currentPassword.clear();
       newPassword.clear();
       confirmation.clear();
-      passwordStatus = t('Password changed', 'Passwort geändert');
+      passwordStatus = strings(context).msgPasswordChanged;
     } catch (e) {
       if (!mounted) return;
       passwordStatus = e is RequestFailed && e.status == 403
-          ? t('Incorrect current password', 'Das aktuelle Passwort ist falsch')
-          : t(
-              'Could not change password. Check your connection and sign-in.',
-              'Passwortänderung fehlgeschlagen. Verbindung und Anmeldung prüfen.',
-            );
+          ? strings(context).msgIncorrectCurrentPassword
+          : strings(context).msgCouldNotChangePasswordCheckYourConnectionAnd;
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -94,13 +81,11 @@ class _ProfileSettingsState extends State<ProfileSettings> {
     super.dispose();
   }
 
-  void message(String en, String de) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(tr(context, en, de))));
+  void message(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   @override
   Widget build(BuildContext context) {
-    String t(String en, String de) => tr(context, en, de);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -121,7 +106,9 @@ class _ProfileSettingsState extends State<ProfileSettings> {
           ),
           title: Text(user['name'] ?? ''),
           subtitle: Text(
-            user['admin'] == true ? 'Administrator' : t('Member', 'Mitglied'),
+            user['admin'] == true
+                ? 'Administrator'
+                : strings(context).msgMember,
           ),
         ),
         TextField(
@@ -130,38 +117,29 @@ class _ProfileSettingsState extends State<ProfileSettings> {
           maxLength: 64,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            labelText: t('Display name', 'Anzeigename'),
+            labelText: strings(context).msgDisplayName,
             hintText: user['name'],
           ),
         ),
-        Text(t('Avatar color', 'Avatarfarbe')),
+        Text(strings(context).msgAvatarColor),
         ColorChoices(
           avatarColor,
           saving ? null : (v) => setState(() => avatarColor = v),
         ),
         OutlinedButton(
           onPressed: saving ? null : saveProfile,
-          child: Text(t('Save profile', 'Profil speichern')),
+          child: Text(strings(context).msgSaveProfile),
         ),
         const Divider(height: 32),
         Text(
-          t('Change password', 'Passwort ändern'),
+          strings(context).msgChangePassword,
           style: Theme.of(context).textTheme.titleMedium,
         ),
 
         for (final (controller, label) in [
-          (currentPassword, t('Current password', 'Aktuelles Passwort')),
-          (
-            newPassword,
-            t(
-              'New password (12–256 characters)',
-              'Neues Passwort (12–256 Zeichen)',
-            ),
-          ),
-          (
-            confirmation,
-            t('Confirm new password', 'Neues Passwort bestätigen'),
-          ),
+          (currentPassword, strings(context).msgCurrentPassword),
+          (newPassword, strings(context).msgNewPassword12256Characters),
+          (confirmation, strings(context).msgConfirmNewPassword),
         ])
           TextField(
             controller: controller,
@@ -172,15 +150,10 @@ class _ProfileSettingsState extends State<ProfileSettings> {
             decoration: InputDecoration(labelText: label),
           ),
         const SizedBox(height: 16),
-        Text(
-          t(
-            'Other browsers and phones will be signed out. App passwords stay active.',
-            'Andere Browser und Geräte werden abgemeldet. App-Passwörter bleiben gültig.',
-          ),
-        ),
+        Text(strings(context).msgOtherBrowsersAndPhonesWillBeSignedOut),
         FilledButton(
           onPressed: saving ? null : changePassword,
-          child: Text(t('Change password', 'Passwort ändern')),
+          child: Text(strings(context).msgChangePassword),
         ),
         if (passwordStatus.isNotEmpty) Text(passwordStatus),
       ],

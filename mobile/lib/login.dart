@@ -75,13 +75,7 @@ class _Login extends State<Login> {
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
               ),
               if (widget.store.deviceOnly)
-                Text(
-                  tr(
-                    context,
-                    'Device events stay on this phone. Sign out to return to them.',
-                    'Lokale Termine bleiben auf diesem Gerät. Melde dich ab, um sie wieder anzuzeigen.',
-                  ),
-                )
+                Text(strings(context).msgDeviceEventsStayOnThisPhoneSignOut)
               else if (widget.store.data == null &&
                   widget.store.token.isEmpty &&
                   widget.store.pending == 0)
@@ -89,15 +83,9 @@ class _Login extends State<Login> {
                   onPressed: busy
                       ? null
                       : () => widget.store.useDevice(
-                          tr(context, 'On this device', 'Auf diesem Gerät'),
+                          strings(context).msgOnThisDevice,
                         ),
-                  child: Text(
-                    tr(
-                      context,
-                      'Skip and use offline',
-                      'Überspringen und offline nutzen',
-                    ),
-                  ),
+                  child: Text(strings(context).msgSkipAndUseOffline),
                 ),
               const SizedBox(height: 16),
               TextField(
@@ -114,25 +102,17 @@ class _Login extends State<Login> {
                 onChanged: busy
                     ? null
                     : (v) => setState(() => allowLan = v == true),
-                title: Text(
-                  tr(
-                    context,
-                    'Allow local HTTP for testing',
-                    'Lokales HTTP zum Testen erlauben',
-                  ),
-                ),
+                title: Text(strings(context).msgAllowLocalHTTPForTesting),
                 subtitle: Text(
-                  tr(
+                  strings(
                     context,
-                    'Private IP only. Password and calendars travel unencrypted.',
-                    'Nur private IP. Passwort und Kalender werden unverschlüsselt übertragen.',
-                  ),
+                  ).msgPrivateIPOnlyPasswordAndCalendarsTravelUnencrypted,
                 ),
               ),
               TextField(
                 controller: name,
                 decoration: InputDecoration(
-                  labelText: tr(context, 'Username', 'Benutzername'),
+                  labelText: strings(context).msgUsername,
                 ),
               ),
               TextField(
@@ -140,13 +120,13 @@ class _Login extends State<Login> {
                 obscureText: true,
                 onSubmitted: (_) => submit(),
                 decoration: InputDecoration(
-                  labelText: tr(context, 'Password', 'Passwort'),
+                  labelText: strings(context).msgPassword,
                 ),
               ),
               Text(error),
               FilledButton(
                 onPressed: busy ? null : submit,
-                child: Text(tr(context, 'Sign in', 'Anmelden')),
+                child: Text(strings(context).msgSignIn),
               ),
             ],
           ),

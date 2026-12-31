@@ -32,6 +32,10 @@ const {
 const { cal } = useCalendars()
 const now = () => D.now().setZone(prefs.zone)
 
+function editOn(day: D, entry: Entry) {
+  selected.value = day
+  emit('edit', entry)
+}
 let touch = [0, 0]
 function swipe(e: TouchEvent, area: string) {
   const p = e.changedTouches[0]!,
@@ -59,7 +63,7 @@ const begin = (e: TouchEvent) => {
       :style="{ '--weeks': days.length / 7 }"
     >
       <div v-if="prefs.weekNumbers" class="weekday">
-        {{ t('Wk', 'KW') }}
+        {{ t('msgWk') }}
       </div>
       <div class="weekday" v-for="d in days.slice(0, 7)" :key="d.weekday">
         {{ d.toFormat('ccc') }}
@@ -91,10 +95,7 @@ const begin = (e: TouchEvent) => {
               v-for="o in eventsOn(d).slice(0, prefs.chipCount)"
               :key="o.id + o.a"
               :style="{ '--color': cal(o.calendarId).color }"
-              @click.stop="
-                selected = d
-                emit('edit', o)
-              "
+              @click.stop="editOn(d, o)"
               :title="o.title"
             >
               <CloudUpload v-if="o.pending" /><Repeat2
@@ -127,7 +128,7 @@ const begin = (e: TouchEvent) => {
         <button @click="emit('shift', -1)" aria-label="Previous day">
           <ChevronLeft />
         </button>
-        <h2>{{ day.toFormat(t('cccc, d LLLL', 'cccc, d. LLLL')) }}</h2>
+        <h2>{{ day.toFormat(t('msgCcccDLLLL')) }}</h2>
         <button @click="emit('shift', 1)" aria-label="Next day">
           <ChevronRight />
         </button>
@@ -143,11 +144,9 @@ const begin = (e: TouchEvent) => {
       <div v-if="!eventsOn(day).length" class="empty">
         <CalendarDays />
         <p>
-          {{ t('No events for this day', 'Keine Termine an diesem Tag') }}
+          {{ t('msgNoEventsForThisDay') }}
         </p>
-        <button @click="emit('edit')">
-          <Plus />{{ t('New event', 'Neuer Termin') }}
-        </button>
+        <button @click="emit('edit')"><Plus />{{ t('msgNewEvent') }}</button>
       </div>
       <button
         class="card"
@@ -157,23 +156,18 @@ const begin = (e: TouchEvent) => {
         @click="emit('edit', o)"
       >
         <EventArt :title="o.title" />
-        <time class="phone">{{
-          o.day ? t('All day', 'Ganztägig') : time(o.a)
-        }}</time>
+        <time class="phone">{{ o.day ? t('msgAllDay') : time(o.a) }}</time>
         <div>
           <strong>{{ o.title }}</strong>
           <p>
-            <Clock />{{
-              o.day ? t('All day', 'Ganztägig') : time(o.a) + ' – ' + time(o.b)
+            <Clock />{{ o.day ? t('msgAllDay') : time(o.a) + ' – ' + time(o.b)
             }}<Repeat2 v-if="o.rule" />
           </p>
           <p v-if="prefs.showLocation && o.location">
             <MapPin />{{ o.location }}
           </p>
           <small># {{ cal(o.calendarId).name }}</small
-          ><em v-if="o.pending"
-            ><CloudUpload /> {{ t('Pending sync', 'Ausstehend') }}</em
-          >
+          ><em v-if="o.pending"><CloudUpload /> {{ t('msgPendingSync') }}</em>
         </div>
       </button>
     </section>

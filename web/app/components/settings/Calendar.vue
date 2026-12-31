@@ -9,14 +9,14 @@ const { prefs, t } = usePreferences()
     <h2><CalendarDays />{{ labels.calendar }}</h2>
     <div class="pair">
       <label
-        >{{ t('Open on startup', 'Startansicht')
+        >{{ t('msgOpenOnStartup')
         }}<select v-model="prefs.home">
           <option value="calendar">{{ labels.calendar }}</option>
           <option value="agenda">{{ labels.agenda }}</option>
         </select></label
       >
       <label
-        >{{ t('Events per day cell', 'Termine pro Tag')
+        >{{ t('msgEventsPerDayCell')
         }}<select v-model="prefs.chipCount">
           <option :key="n" v-for="n in [1, 2, 3, 4, 5]" :value="n">
             {{ n }}
@@ -26,17 +26,17 @@ const { prefs, t } = usePreferences()
     </div>
     <label class="line"
       ><input type="checkbox" v-model="prefs.weekNumbers" />{{
-        t('Show ISO week numbers', 'Kalenderwochen anzeigen (ISO)')
+        t('msgShowISOWeekNumbers')
       }}</label
     >
     <label class="line"
       ><input type="checkbox" v-model="prefs.weekends" />{{
-        t('Shade weekends', 'Wochenenden hervorheben')
+        t('msgShadeWeekends')
       }}</label
     >
     <label class="line"
       ><input type="checkbox" v-model="prefs.showLocation" />{{
-        t('Show locations in the day view', 'Orte in der Tagesansicht anzeigen')
+        t('msgShowLocationsInTheDayView')
       }}</label
     >
   </section>
