@@ -31,6 +31,8 @@ class _Login extends State<Login> {
   }
 
   Future<void> submit() async {
+    if (busy) return;
+    final connecting = widget.store.deviceOnly;
     setState(() {
       busy = true;
       error = '';
@@ -42,6 +44,9 @@ class _Login extends State<Login> {
         password.text,
         allowLan: allowLan,
       );
+      if (mounted && connecting) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
     } catch (e) {
       if (mounted) setState(() => error = e.toString());
     } finally {
@@ -69,7 +74,32 @@ class _Login extends State<Login> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
               ),
-              const SizedBox(height: 32),
+              if (widget.store.deviceOnly)
+                Text(
+                  tr(
+                    context,
+                    'Device events stay on this phone. Sign out to return to them.',
+                    'Lokale Termine bleiben auf diesem Gerät. Melde dich ab, um sie wieder anzuzeigen.',
+                  ),
+                )
+              else if (widget.store.data == null &&
+                  widget.store.token.isEmpty &&
+                  widget.store.pending == 0)
+                TextButton(
+                  onPressed: busy
+                      ? null
+                      : () => widget.store.useDevice(
+                          tr(context, 'On this device', 'Auf diesem Gerät'),
+                        ),
+                  child: Text(
+                    tr(
+                      context,
+                      'Skip and use offline',
+                      'Überspringen und offline nutzen',
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 16),
               TextField(
                 controller: host,
                 keyboardType: TextInputType.url,

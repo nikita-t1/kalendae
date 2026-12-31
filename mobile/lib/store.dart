@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 import 'data/api.dart';
+import 'data/device_calendar.dart';
 import 'data/cache.dart';
 import 'data/json.dart';
 
@@ -19,6 +20,15 @@ class CalendarStore extends ChangeNotifier {
   String url = '', token = '', status = '';
   bool syncing = false, rerun = false;
   Json? data;
+  bool get deviceOnly => data?['deviceOnly'] == true;
+  late final device = DeviceCalendar(db);
+
+  Future<void> useDevice(String name) async {
+    if (data != null || pending != 0 || token.isNotEmpty || syncing) return;
+    await device.start(name);
+    await refresh();
+  }
+
   int pending = 0;
   List<Json> get calendars => (data?['calendars'] as List? ?? []).cast<Json>();
   List<Json> get events => (data?['events'] as List? ?? []).cast<Json>();
@@ -45,6 +55,12 @@ class CalendarStore extends ChangeNotifier {
   }
 
   Future<void> createCalendar(String name, String color) async {
+    if (deviceOnly) {
+      await device.update(
+        (s) => s['calendars'].add(device.calendar(name, color)),
+      );
+      return refresh();
+    }
     await call('calendars', {'name': name.trim(), 'color': color});
     await sync();
   }
@@ -100,7 +116,8 @@ class CalendarStore extends ChangeNotifier {
     bool allowLan = false,
   }) async {
     final u = serverOrigin(address, allowLan: allowLan);
-    if (data != null &&
+    if (!deviceOnly &&
+        data != null &&
         (url != u.origin || data!['user']['name'] != user.toLowerCase())) {
       throw StateError('Sign in with the same account');
     }
@@ -110,6 +127,16 @@ class CalendarStore extends ChangeNotifier {
       'password': password,
       'mobile': true,
     });
+    if (deviceOnly) {
+      final fresh = await sendRequest('state', url: url, token: res['token']);
+      final snapshot = jsonDecode(utf8.decode(fresh.bodyBytes)) as Json;
+      await storage.write(key: 'url', value: url);
+      await storage.write(key: 'token', value: res['token']);
+      await db.put(snapshot);
+      token = res['token'];
+      status = '';
+      return refresh();
+    }
     token = res['token'];
     await storage.write(key: 'url', value: url);
     await storage.write(key: 'token', value: token);
@@ -118,6 +145,7 @@ class CalendarStore extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    if (deviceOnly) return;
     if (pending > 0 || syncing) throw StateError('Sync first');
     if (token.isNotEmpty) {
       try {
@@ -129,7 +157,7 @@ class CalendarStore extends ChangeNotifier {
     await db.clearSnapshot();
     await storage.deleteAll();
     token = '';
-    data = null;
+    data = await device.read();
     status = '';
     notifyListeners();
   }
@@ -159,11 +187,15 @@ class CalendarStore extends ChangeNotifier {
       }
     }
     pending = jobs.length;
-    data = s;
+    data = s ?? (jobs.isEmpty && token.isEmpty ? await device.read() : null);
     notifyListeners();
   }
 
   Future<void> change(String kind, Json event, [Json? fields]) async {
+    if (deviceOnly) {
+      await device.change(kind, event, fields);
+      return refresh();
+    }
     await db.append({
       'kind': kind,
       'opId': const Uuid().v4(),
@@ -185,7 +217,7 @@ class CalendarStore extends ChangeNotifier {
   }
 
   Future<void> sync() async {
-    if (token.isEmpty) return;
+    if (token.isEmpty || deviceOnly) return;
     if (syncing) {
       rerun = true;
       return;

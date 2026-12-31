@@ -23,7 +23,7 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     timer = Timer.periodic(const Duration(minutes: 2), (_) => refreshAll());
     unawaited(store.sync());
-    if (store.token.isNotEmpty) loadPrefs();
+    if (store.token.isNotEmpty || store.deviceOnly) loadPrefs();
   }
 
   void refreshAll() {

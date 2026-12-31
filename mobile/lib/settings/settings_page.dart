@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../preferences.dart';
 import '../store.dart';
+import '../login.dart';
 import '../ui.dart';
 import '../widgets/choices.dart';
 import 'export_settings.dart';
@@ -76,7 +77,8 @@ class _SettingsPage extends State<SettingsPage> {
     String t(String en, String de) => tr(context, en, de);
     final panel = widget.panel;
     final menu = {
-      Panel.profile: (LucideIcons.userRound, t('Profile', 'Profil')),
+      if (!widget.store.deviceOnly)
+        Panel.profile: (LucideIcons.userRound, t('Profile', 'Profil')),
       Panel.appearance: (
         LucideIcons.palette,
         t('Appearance & language', 'Design und Sprache'),
@@ -86,11 +88,13 @@ class _SettingsPage extends State<SettingsPage> {
         t('Calendar view', 'Kalenderansicht'),
       ),
       Panel.events: (LucideIcons.calendarPlus, t('New events', 'Neue Termine')),
-      Panel.weather: (LucideIcons.cloudSun, t('Weather', 'Wetter')),
-      Panel.export: (
-        LucideIcons.download,
-        t('Export calendars', 'Kalender exportieren'),
-      ),
+      if (!widget.store.deviceOnly)
+        Panel.weather: (LucideIcons.cloudSun, t('Weather', 'Wetter')),
+      if (!widget.store.deviceOnly)
+        Panel.export: (
+          LucideIcons.download,
+          t('Export calendars', 'Kalender exportieren'),
+        ),
       Panel.info: (LucideIcons.info, 'Info'),
     };
     final calendars = {
@@ -110,6 +114,15 @@ class _SettingsPage extends State<SettingsPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           children: [
+            if (panel == null && widget.store.deviceOnly)
+              ListTile(
+                leading: const Icon(LucideIcons.cloud),
+                title: Text(t('Connect to server', 'Mit Server verbinden')),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => Login(widget.store)),
+                ),
+              ),
             if (panel == null)
               for (final entry in menu.entries)
                 ListTile(

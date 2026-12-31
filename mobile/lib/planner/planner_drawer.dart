@@ -44,25 +44,32 @@ class PlannerDrawer extends StatelessWidget {
           );
         }
       },
-      footer: SafeArea(
-        top: false,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 28),
-          leading: Icon(
-            store.pending > 0 || store.status.isNotEmpty
-                ? LucideIcons.cloudUpload
-                : LucideIcons.cloudCheck,
-          ),
-          title: Text(
-            store.status.isNotEmpty
-                ? store.status
-                : store.pending > 0
-                ? "${store.pending} ${txt('pending', 'ausstehend')}"
-                : txt('All synced', 'Synchronisiert'),
-          ),
-          onTap: store.syncing ? null : store.sync,
-        ),
-      ),
+      footer: store.deviceOnly
+          ? SafeArea(
+              child: ListTile(
+                leading: const Icon(LucideIcons.smartphone),
+                title: Text(txt('Only on this device', 'Nur auf diesem Gerät')),
+              ),
+            )
+          : SafeArea(
+              top: false,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 28),
+                leading: Icon(
+                  store.pending > 0 || store.status.isNotEmpty
+                      ? LucideIcons.cloudUpload
+                      : LucideIcons.cloudCheck,
+                ),
+                title: Text(
+                  store.status.isNotEmpty
+                      ? store.status
+                      : store.pending > 0
+                      ? "${store.pending} ${txt('pending', 'ausstehend')}"
+                      : txt('All synced', 'Synchronisiert'),
+                ),
+                onTap: store.syncing ? null : store.sync,
+              ),
+            ),
       header: Padding(
         padding: const EdgeInsets.fromLTRB(26, 24, 16, 20),
         child: Row(
@@ -91,19 +98,20 @@ class PlannerDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              tooltip: txt('Sync now', 'Jetzt synchronisieren'),
-              onPressed: store.syncing ? null : store.sync,
-              icon: AnimatedSwitcher(
-                duration: motion,
-                child: store.syncing
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(LucideIcons.refreshCw, size: 20),
+            if (!store.deviceOnly)
+              IconButton(
+                tooltip: txt('Sync now', 'Jetzt synchronisieren'),
+                onPressed: store.syncing ? null : store.sync,
+                icon: AnimatedSwitcher(
+                  duration: motion,
+                  child: store.syncing
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(LucideIcons.refreshCw, size: 20),
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -211,20 +219,21 @@ class PlannerDrawer extends StatelessWidget {
           icon: const Icon(LucideIcons.settings),
           label: Text(txt('Settings', 'Einstellungen')),
         ),
-        ListTile(
-          title: Text(txt('Sign out', 'Abmelden')),
-          enabled: store.pending == 0 && !store.syncing,
-          leading: const Icon(LucideIcons.logOut),
-          onTap: () async {
-            final messenger = ScaffoldMessenger.of(context);
-            try {
-              await store.logout();
-              prefs.setPlace(null);
-            } catch (e) {
-              messenger.showSnackBar(SnackBar(content: Text(e.toString())));
-            }
-          },
-        ),
+        if (!store.deviceOnly)
+          ListTile(
+            title: Text(txt('Sign out', 'Abmelden')),
+            enabled: store.pending == 0 && !store.syncing,
+            leading: const Icon(LucideIcons.logOut),
+            onTap: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                await store.logout();
+                prefs.setPlace(null);
+              } catch (e) {
+                messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+              }
+            },
+          ),
       ],
     );
   }

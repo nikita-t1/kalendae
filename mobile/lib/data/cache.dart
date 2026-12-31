@@ -31,13 +31,14 @@ class Cache extends GeneratedDatabase {
       );
     },
   );
-  Future<void> put(Json data) => customStatement(
-    'insert or replace into snapshot values(1,?)',
-    [jsonEncode(data)],
+  Future<void> put(Json data, {int id = 1}) => customStatement(
+    'insert or replace into snapshot values(?,?)',
+    [id, jsonEncode(data)],
   );
-  Future<Json?> read() async {
+  Future<Json?> read({int id = 1}) async {
     final row = await customSelect(
-      'select payload from snapshot',
+      'select payload from snapshot where id=?',
+      variables: [Variable.withInt(id)],
     ).getSingleOrNull();
     return row == null ? null : jsonDecode(row.read<String>('payload')) as Json;
   }
@@ -58,7 +59,8 @@ class Cache extends GeneratedDatabase {
     ];
   }
 
-  Future<void> clearSnapshot() => customStatement('delete from snapshot');
+  Future<void> clearSnapshot() =>
+      customStatement('delete from snapshot where id=1');
 
   // Never replace another connection's newer snapshot. A skipped batch is
   // safe to replay because its operation IDs remain in the queue.

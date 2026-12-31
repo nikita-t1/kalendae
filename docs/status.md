@@ -216,3 +216,7 @@ Added 67 locally bundled illustrated badges using Lucide artwork with its licens
 ## match all illustrations to the original filled artwork
 
 Redrew the 67 badges as flat illustrations. Compared the first 25 against fbd4a19 byte for byte, reviewed the gallery and passed all eight web tests.
+
+## allow device-only calendars and optional server login
+
+Skip login to work in a separate SQLite snapshot. Settings offers server login. Device events remain private and return on sign-out. Flutter analysis and 22 host tests passed including device storage isolation.
