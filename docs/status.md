@@ -268,3 +268,7 @@ C1. Pencil actions in the drawer reuse the creation form for server and device c
 ## manage external calendar subscriptions
 
 C5. Connected users can add HTTPS ICS URLs, refresh and confirm removal in Settings. Flutter analysis and host tests passed.
+
+## configure regional holiday calendars
+
+C6. The subscriptions panel supports country, optional region and current interface language. Flutter analysis and host tests passed.

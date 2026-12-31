@@ -12,15 +12,23 @@ class Subscriptions extends StatefulWidget {
 
 class _Subscriptions extends State<Subscriptions> with ServerAction {
   String name = '', url = '';
+  bool holidays = false;
+  String country = 'DE', region = '';
   final form = GlobalKey<FormState>();
   Future<void> add() async {
     await widget.store.api.subscribe({
-      'type': 'ics',
+      'type': holidays ? 'holidays' : 'ics',
       'name': name.trim(),
-      'url': url.trim(),
+      if (holidays) ...{
+        'country': country.trim().toUpperCase(),
+        'region': region.trim().toUpperCase(),
+        'lang': t('en', 'de'),
+      } else
+        'url': url.trim(),
     });
     form.currentState?.reset();
-    name = url = '';
+    name = url = region = '';
+    country = 'DE';
     await widget.store.sync();
   }
 
@@ -39,14 +47,48 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
             ),
             onChanged: (v) => name = v,
           ),
-          TextFormField(
-            enabled: !busy,
-            keyboardType: TextInputType.url,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: const InputDecoration(labelText: 'HTTPS · ICS'),
-            onChanged: (v) => url = v,
+          SwitchListTile(
+            value: holidays,
+            title: Text(t('Public holidays', 'Feiertage')),
+            onChanged: busy
+                ? null
+                : (v) => setState(() {
+                    holidays = v;
+                    url = region = '';
+                    country = 'DE';
+                  }),
           ),
+          if (holidays) ...[
+            TextFormField(
+              key: const ValueKey('country'),
+              enabled: !busy,
+              initialValue: 'DE',
+              maxLength: 2,
+              decoration: InputDecoration(
+                labelText: t('Country code', 'Ländercode'),
+              ),
+              onChanged: (v) => country = v,
+            ),
+            TextFormField(
+              enabled: !busy,
+              maxLength: 8,
+              decoration: InputDecoration(
+                labelText: t(
+                  'Region (optional, e.g. BE)',
+                  'Region (optional, z. B. BE)',
+                ),
+              ),
+              onChanged: (v) => region = v,
+            ),
+          ] else
+            TextFormField(
+              enabled: !busy,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: const InputDecoration(labelText: 'HTTPS · ICS'),
+              onChanged: (v) => url = v,
+            ),
           FilledButton(
             onPressed: busy ? null : () => run(add),
             child: Text(t('Subscribe', 'Abonnieren')),
