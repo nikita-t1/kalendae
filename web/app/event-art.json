@@ -194,5 +194,610 @@
     "pilates",
     "meditation",
     "meditieren"
+  ],
+  "briefcasebusiness": [
+    "work",
+    "working",
+    "office",
+    "job",
+    "arbeit",
+    "arbeiten",
+    "büro",
+    "dienst",
+    "schicht",
+    "spätschicht",
+    "frühschicht",
+    "nachtschicht",
+    "homeoffice",
+    "coworking"
+  ],
+  "presentation": [
+    "presentation",
+    "demo",
+    "pitch",
+    "vortrag",
+    "präsentation",
+    "workshop",
+    "seminar",
+    "webinar",
+    "schulung",
+    "trainingstag"
+  ],
+  "messagessquare": [
+    "interview",
+    "gespräch",
+    "besprechungen",
+    "vorstellungsgespräch",
+    "feedback",
+    "retrospective",
+    "retro",
+    "coaching",
+    "consultation",
+    "beratung",
+    "elterngespräch"
+  ],
+  "clipboardlist": [
+    "planning",
+    "plan",
+    "review",
+    "sprint",
+    "sync",
+    "jour",
+    "fixe",
+    "update",
+    "status",
+    "planung",
+    "jahresplanung",
+    "checkin",
+    "kickoff"
+  ],
+  "laptop": [
+    "coding",
+    "code",
+    "programmieren",
+    "development",
+    "release",
+    "deploy",
+    "projekt",
+    "project",
+    "deadline",
+    "abgabe"
+  ],
+  "phone": [
+    "phone",
+    "telefon",
+    "telefonat",
+    "anrufen",
+    "rückruf",
+    "facetime",
+    "telefonieren"
+  ],
+  "mail": [
+    "email",
+    "mails",
+    "mail",
+    "post",
+    "brief",
+    "paket",
+    "versand",
+    "postamt"
+  ],
+  "calendardays": [
+    "appointment",
+    "termin",
+    "termine",
+    "anmeldung",
+    "reservation",
+    "reservierung"
+  ],
+  "notebookpen": [
+    "homework",
+    "hausaufgaben",
+    "prüfung",
+    "klausur",
+    "prüfungen",
+    "exam",
+    "test",
+    "lernenzeit",
+    "nachhilfe"
+  ],
+  "graduationcap": [
+    "university",
+    "uni",
+    "vorlesung",
+    "abschluss",
+    "graduation",
+    "college",
+    "schule",
+    "school",
+    "class",
+    "kurs",
+    "unterricht"
+  ],
+  "backpack": [
+    "kindergarten",
+    "kita",
+    "daycare",
+    "elternabend",
+    "hort",
+    "einschulung"
+  ],
+  "baby": [
+    "baby",
+    "geburt",
+    "hebamme",
+    "vorsorge",
+    "elternzeit",
+    "babysitting",
+    "kinderarzt"
+  ],
+  "users": [
+    "family",
+    "familie",
+    "eltern",
+    "mutter",
+    "papa",
+    "mama",
+    "grandma",
+    "oma",
+    "opa",
+    "kinder",
+    "kids",
+    "besuch",
+    "visit",
+    "familienfeier"
+  ],
+  "heart": [
+    "date",
+    "valentinstag",
+    "valentine",
+    "jahrestag",
+    "partner",
+    "liebling"
+  ],
+  "handheart": [
+    "friends",
+    "freunde",
+    "treffen",
+    "meetup",
+    "stammtisch",
+    "reunion",
+    "wiedersehen"
+  ],
+  "dog": [
+    "dog",
+    "hund",
+    "gassi",
+    "hundeschule",
+    "tierarzt",
+    "vet",
+    "puppy"
+  ],
+  "cat": [
+    "cat",
+    "katze",
+    "katzen",
+    "kittens"
+  ],
+  "scissors": [
+    "haircut",
+    "friseur",
+    "frisör",
+    "haare",
+    "barber",
+    "hair",
+    "salon",
+    "hairdresser"
+  ],
+  "sparkles": [
+    "wellness",
+    "sauna",
+    "massage",
+    "spa",
+    "kosmetik",
+    "nägel",
+    "manicure"
+  ],
+  "pill": [
+    "medicine",
+    "apotheke",
+    "medikamente",
+    "pharmacy",
+    "rezept",
+    "tabletten"
+  ],
+  "activity": [
+    "physio",
+    "physiotherapie",
+    "therapie",
+    "therapy",
+    "reha",
+    "krank",
+    "sick",
+    "krankengymnastik"
+  ],
+  "glasses": [
+    "optiker",
+    "brille",
+    "augenarzt",
+    "optician",
+    "eyes"
+  ],
+  "car": [
+    "car",
+    "auto",
+    "fahren",
+    "tüv",
+    "inspektion",
+    "werkstatt",
+    "fahrschule",
+    "pickup",
+    "abholen",
+    "abholung",
+    "fahrt"
+  ],
+  "bus": [
+    "bus",
+    "shuttle",
+    "busfahrt",
+    "fernbus"
+  ],
+  "ship": [
+    "cruise",
+    "fähre",
+    "schiff",
+    "ferry",
+    "boot",
+    "segeln",
+    "sailing"
+  ],
+  "bed": [
+    "hotel",
+    "übernachtung",
+    "checkout",
+    "schlaf",
+    "sleeping",
+    "sleep",
+    "nap",
+    "hostel"
+  ],
+  "tent": [
+    "camping",
+    "zelten",
+    "camp",
+    "campsite"
+  ],
+  "mappin": [
+    "trip",
+    "reise",
+    "ausflug",
+    "travel",
+    "anreise",
+    "abreise",
+    "tour",
+    "city",
+    "sightseeing"
+  ],
+  "house": [
+    "home",
+    "haus",
+    "wohnung",
+    "besichtigung",
+    "mietvertrag",
+    "einzug",
+    "zuhause"
+  ],
+  "truck": [
+    "moving",
+    "umzug",
+    "lieferung",
+    "delivery",
+    "transport",
+    "möbel"
+  ],
+  "wrench": [
+    "repair",
+    "reparatur",
+    "handwerker",
+    "installation",
+    "maintenance",
+    "wartung",
+    "heizung",
+    "renovierung"
+  ],
+  "paintroller": [
+    "streichen",
+    "painting",
+    "malen",
+    "renovieren"
+  ],
+  "washingmachine": [
+    "laundry",
+    "waschen",
+    "wäsche",
+    "putzen",
+    "cleaning",
+    "cleanup",
+    "haushalt",
+    "aufräumen",
+    "hausputz"
+  ],
+  "trash2": [
+    "müll",
+    "müllabfuhr",
+    "abfall",
+    "biomüll",
+    "restmüll",
+    "altpapier",
+    "recycling",
+    "garbage",
+    "trash",
+    "papiertonne",
+    "wertstoff"
+  ],
+  "flower2": [
+    "garden",
+    "gardening",
+    "garten",
+    "gießen",
+    "blumen",
+    "pflanzen",
+    "rasen",
+    "rasenmähen"
+  ],
+  "landmark": [
+    "bank",
+    "amt",
+    "bürgeramt",
+    "behörde",
+    "rathaus",
+    "notar",
+    "anwalt",
+    "gericht",
+    "passport",
+    "pass",
+    "ausweis"
+  ],
+  "wallet": [
+    "payment",
+    "bills",
+    "rechnung",
+    "bezahlen",
+    "zahlung",
+    "miete",
+    "taxes",
+    "steuer",
+    "steuerberater",
+    "steuererklärung",
+    "gehalt",
+    "finanzen"
+  ],
+  "chefhat": [
+    "cooking",
+    "kochen",
+    "backen",
+    "baking",
+    "kuchen",
+    "meal",
+    "prep"
+  ],
+  "icecreambowl": [
+    "eis",
+    "eisdiele",
+    "icecream",
+    "dessert"
+  ],
+  "beer": [
+    "drinks",
+    "bier",
+    "beer",
+    "biergarten",
+    "kneipe",
+    "pub",
+    "bar",
+    "afterwork"
+  ],
+  "wine": [
+    "wein",
+    "wine",
+    "cocktail",
+    "cocktails"
+  ],
+  "soup": [
+    "sushi",
+    "ramen",
+    "nudeln",
+    "pasta",
+    "chinesisch",
+    "curry"
+  ],
+  "cupsoda": [
+    "pause",
+    "break",
+    "tea",
+    "tee",
+    "teepause"
+  ],
+  "footprints": [
+    "running",
+    "run",
+    "laufen",
+    "joggen",
+    "jogging",
+    "marathon",
+    "spaziergang",
+    "walk",
+    "walking",
+    "spazieren"
+  ],
+  "medal": [
+    "competition",
+    "wettkampf",
+    "turnier",
+    "tournament",
+    "match",
+    "spiel",
+    "liga"
+  ],
+  "volleyball": [
+    "volleyball",
+    "basketball",
+    "tennis",
+    "badminton",
+    "handball",
+    "squash",
+    "tischtennis"
+  ],
+  "mountainsnow": [
+    "ski",
+    "skiing",
+    "skifahren",
+    "snowboard",
+    "winterurlaub"
+  ],
+  "music": [
+    "dance",
+    "tanzen",
+    "tanzkurs",
+    "disco",
+    "dancing",
+    "salsa",
+    "ballet",
+    "ballett"
+  ],
+  "drama": [
+    "theater",
+    "theatre",
+    "musical",
+    "oper",
+    "opera",
+    "comedy",
+    "show",
+    "premiere"
+  ],
+  "palette": [
+    "museum",
+    "ausstellung",
+    "galerie",
+    "art",
+    "kunst",
+    "exhibition"
+  ],
+  "guitar": [
+    "guitar",
+    "gitarre",
+    "klavier",
+    "piano",
+    "chor",
+    "choir",
+    "musikschule"
+  ],
+  "gamepad2": [
+    "games",
+    "gaming",
+    "spieleabend",
+    "boardgames",
+    "spielen",
+    "zocken"
+  ],
+  "tv": [
+    "tv",
+    "series",
+    "serie",
+    "fernsehen",
+    "serienabend",
+    "netflix"
+  ],
+  "camera": [
+    "photo",
+    "photos",
+    "photoshoot",
+    "foto",
+    "fotoshooting",
+    "fotografie"
+  ],
+  "church": [
+    "kirche",
+    "gottesdienst",
+    "taufe",
+    "konfirmation",
+    "kommunion",
+    "beerdigung",
+    "trauerfeier"
+  ],
+  "treepine": [
+    "christmas",
+    "weihnachten",
+    "weihnachtsfeier",
+    "advent",
+    "weihnachtsmarkt",
+    "heiligabend"
+  ],
+  "egg": [
+    "easter",
+    "ostern",
+    "ostersonntag",
+    "ostermontag"
+  ],
+  "gift": [
+    "geschenke",
+    "gifts",
+    "geschenk"
+  ],
+  "clock": [
+    "alarm",
+    "erinnerung",
+    "reminder",
+    "frist",
+    "wecker"
+  ],
+  "sun": [
+    "sunrise",
+    "morgen",
+    "morning",
+    "sonne",
+    "sonnenaufgang"
+  ],
+  "moon": [
+    "evening",
+    "nacht",
+    "abend",
+    "night",
+    "mond"
+  ],
+  "umbrella": [
+    "regen",
+    "rain",
+    "schirm"
+  ],
+  "ticket": [
+    "tickets",
+    "ticket",
+    "eintritt",
+    "messe",
+    "markt",
+    "flohmarkt"
+  ],
+  "key": [
+    "schlüssel",
+    "übergabe",
+    "schlüsselübergabe"
+  ],
+  "headphones": [
+    "podcast",
+    "audio",
+    "hörbuch"
+  ],
+  "smartphone": [
+    "handy",
+    "smartphone",
+    "mobilfunk"
+  ],
+  "package": [
+    "return",
+    "rückgabe",
+    "retouren",
+    "retoure",
+    "parcel"
   ]
 }

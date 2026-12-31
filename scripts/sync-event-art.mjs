@@ -9,7 +9,7 @@ const lines = [
 ]
 const seen = new Set()
 for (const [image, words] of Object.entries(catalog)) {
-  if (!/^[a-z]+$/.test(image)) throw Error(image)
+  if (!/^[a-z0-9]+$/.test(image)) throw Error(image)
   for (const word of words) {
     if (!/^\p{L}+$/u.test(word) || seen.has(word)) throw Error(word)
     seen.add(word)

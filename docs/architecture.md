@@ -81,4 +81,4 @@ The store coordinates login, foreground refresh, background replay and user acti
 
 The first matching whole word in the event title selects a decorative thumbnail and editor banner. Matching is case-insensitive across both languages. Notes and locations are ignored. No image selection is sent to the server or written into ICS. The PWA includes the images in its client bundle and Flutter uses local assets.
 
-Edit `web/app/event-art.json` and the corresponding WebP files under `web/app/assets/event-art/`, then run `node scripts/sync-event-art.mjs` from the repository root to update Flutter. The web tests check both catalogs and copies. [Preview all 25 illustrations](screenshots/event-art.png).
+Edit `web/app/event-art.json` and the corresponding WebP files under `web/app/assets/event-art/`, then run `node scripts/sync-event-art.mjs` from the repository root to update Flutter. The web tests check both catalogs and copies. [Preview the illustrations](screenshots/event-art.png).

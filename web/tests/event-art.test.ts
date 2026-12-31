@@ -6,7 +6,7 @@ import { eventArt } from '../app/eventArt.ts'
 
 test('both clients have the same drawings and keyword mappings', () => {
   const dart = readFileSync('../mobile/lib/event_keywords.dart', 'utf8')
-  assert.ok(Object.keys(catalog).length >= 25)
+  assert.ok(Object.keys(catalog).length >= 92 && Object.keys(catalog).length <= 200)
   for (const [image, words] of Object.entries(catalog)) {
     const file = 'assets/event-art/' + image + '.webp'
     assert.deepEqual(readFileSync('app/' + file), readFileSync('../mobile/' + file))
@@ -22,4 +22,15 @@ test('title matching uses whole words in title order', () => {
   assert.equal(eventArt('Zum FRÜHSTÜCK!'), 'breakfast')
   assert.equal(eventArt('Training'), 'gym')
   assert.equal(eventArt('callback, bookshelf'), undefined)
+})
+
+test('covers at least 90% of a synthetic bilingual household sample', () => {
+  const titles = [
+    'Team sync', 'Brunch with Sam', 'Kita abholen', 'Müll rausstellen',
+    'Fahrradtour', 'Library returns', 'Dentist', 'Birthday drinks',
+    'Elternabend', 'Arzttermin', 'Homeoffice', 'Lauftreff', 'Gassi gehen',
+    'Date night', 'Steuererklärung', 'Math exam', 'Zug nach Köln',
+    'Haircut', 'Alex', 'Projekt review',
+  ]
+  assert.ok(titles.filter(eventArt).length / titles.length >= 0.9)
 })
