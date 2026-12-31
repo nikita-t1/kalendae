@@ -236,3 +236,7 @@ A1 adds Tailwind v4 via Vite without a reset. Settings and reminder layouts use 
 ## manage shared preferences with Pinia
 
 A2 installs the Nuxt Pinia module and moves reactive preferences into a store. Device persistence, weather lifecycle and Dexie replay remain separate. Type checking, eight tests and the production build passed.
+
+## publish the REST contract and verify route coverage
+
+A3 publishes /openapi.json for 23 operations with authentication, schemas and errors. Nuxt checks and nine tests passed, including method and operation ID parity.
