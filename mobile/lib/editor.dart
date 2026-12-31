@@ -51,6 +51,7 @@ class _Editor extends State<Editor> {
   };
   String error = '';
   late bool existing;
+  DateTime? boundary;
   String t(String en, String de) => tr(context, en, de);
   @override
   void initState() {
@@ -157,11 +158,19 @@ class _Editor extends State<Editor> {
           (k, v) => v.toString() == widget.event?[k].toString(),
         );
       }
-      await widget.store.change(
-        existing ? 'update' : 'create',
-        existing ? widget.event! : {'calendarId': calendar},
-        fields,
-      );
+      if (existing && boundary != null) {
+        await widget.store.revise(
+          widget.event!,
+          fields,
+          futureFrom: iso(boundary!),
+        );
+      } else {
+        await widget.store.change(
+          existing ? 'update' : 'create',
+          existing ? widget.event! : {'calendarId': calendar},
+          fields,
+        );
+      }
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) setState(() => error = e.toString());
@@ -320,7 +329,32 @@ class _Editor extends State<Editor> {
                 ? field('rule', t('iCalendar rule', 'iCalendar-Regel'))
                 : const SizedBox.shrink(),
           ),
-          if ((widget.event?['rule'] ?? '') != '')
+          if (existing && !readOnly && (widget.event?['rule'] ?? '') != '')
+            SwitchListTile(
+              title: Text(
+                t('This and future occurrences', 'Diese und folgende Termine'),
+              ),
+              subtitle: Text(
+                boundary == null
+                    ? t('Select a later occurrence', 'Späteren Termin wählen')
+                    : iso(boundary!),
+              ),
+              value: boundary != null,
+              onChanged: (enabled) async {
+                final d = enabled
+                    ? await showDatePicker(
+                        context: context,
+                        initialDate: widget.day,
+                        firstDate: DateTime(1800),
+                        lastDate: DateTime(2400),
+                      )
+                    : null;
+                if (mounted) setState(() => boundary = d);
+              },
+            ),
+          if (existing &&
+              boundary == null &&
+              (widget.event?['rule'] ?? '') != '')
             Text(
               t(
                 'Changes apply to the entire series.',

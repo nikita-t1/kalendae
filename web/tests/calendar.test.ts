@@ -39,3 +39,16 @@ test('Berlin wall clock and alarms', () => {
   assert.deepEqual(e.data.reminders, [15])
   assert.deepEqual(expand(e), ['2026-03-23T09:00', '2026-03-30T09:00'])
 })
+
+import {splitSeries} from '../shared/calendar.ts'
+test('a split preserves earlier dates and remaining count',()=>{
+  const e=editEvent('a',fields.parse({title:'Before',start:'2026-03-20',end:'2026-03-21',rule:'FREQ=WEEKLY;COUNT=5'}))
+  const {past,future}=splitSeries(e.ics,'2026-04-03',{...e.data,title:'After'},'b')
+  assert.equal(past.data.rule,'FREQ=WEEKLY;COUNT=2')
+  assert.equal(future.data.rule,'FREQ=WEEKLY;COUNT=3')
+  assert.equal(future.data.end,'2026-04-04')
+  assert.equal(future.uid,'b')
+  assert.throws(()=>splitSeries(e.ics,'2026-04-02',e.data,'b'))
+  const complex=splitCalendar(fixture('recurrence.ics'))[0]!
+  assert.throws(()=>splitSeries(complex.ics,'2026-04-03',complex.data,'b'))
+})

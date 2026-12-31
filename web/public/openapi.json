@@ -1432,6 +1432,13 @@
           },
           "ics": {
             "type": "string"
+          },
+          "futureFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "expectedRev": {
+            "type": "string"
           }
         },
         "required": [

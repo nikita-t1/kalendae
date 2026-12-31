@@ -248,3 +248,7 @@ A4 adds npm run generate:api in web. Setup checks, access, history, dismissal, l
 ## generate Dart API methods from the REST contract
 
 A5 runs node scripts/generate-mobile.mjs at the root. The generated transport delegates to authenticated requests, keeps JSON objects as maps and validates export MIME types. Flutter analysis and host tests passed.
+
+## split repeat series from a selected occurrence
+
+B2. Web and Android can change future dates from a later occurrence. Uses an atomic revision-checked online split or a local device transaction. Imported exceptions are rejected for safety. Nuxt typecheck, web tests, Flutter analysis and host suite including count and end-date tests passed.

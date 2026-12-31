@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Trash2, Copy } from 'lucide-vue-next';
-import { client, newId, enqueue } from '~/repository';
+import { client, pending, sync, newId, enqueue } from '~/repository';
 import { fields, editEvent, type Entry } from '~~/shared/calendar';
 import { DateTime as D } from 'luxon';
 import ReminderList from '~/ReminderList.vue';
@@ -12,6 +12,8 @@ const emit = defineEmits<{
   close: [];
   change: [entry: Entry, kind: string, version?: string];
 }>();
+const future=ref(false)
+const boundary=ref(props.day.toISODate()!)
 const allDay = ref(props.entry?.start.length === 10);
 const original = shallowRef(props.entry);
 const versions = ref<{ rev: string; at: string }[]>([]);
@@ -90,6 +92,14 @@ function save() {
           !x || JSON.stringify(x[k as keyof Entry]) !== JSON.stringify(v),
       ),
     );
+    if(x && future.value){
+      if(pending.value) throw Error(t('Sync first','Zuerst synchronisieren'))
+      await client.mutate({id:x.id,calendarId:x.calendarId,kind:'update',opId:newId(),changes:patch,
+        futureFrom:boundary.value,expectedRev:x.rev})
+      await sync()
+      emit('close')
+      return
+    }
     await enqueue([
       {
         id: uid,
@@ -175,7 +185,11 @@ function showHistory() {
           required
           placeholder="FREQ=WEEKLY;COUNT=4"
       /></label>
-      <small v-if="original?.rule">{{
+      <template v-if="original?.rule">
+        <label class="line"><input type="checkbox" v-model="future">{{ t('This and future occurrences','Diese und folgende Termine') }}</label>
+        <label v-if="future">{{ t('From a later occurrence (series dates above)','Ab einem späteren Termin (Seriendaten oben)') }}<input type="date" required v-model="boundary"></label>
+      </template>
+      <small v-if="original?.rule && !future">{{
         t(
           'Changes apply to the entire series.',
           'Änderungen gelten für die gesamte Serie.',

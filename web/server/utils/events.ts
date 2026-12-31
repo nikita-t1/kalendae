@@ -1,7 +1,7 @@
 import zones from '../zones.json'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { fields, editEvent, readEvent } from '../../shared/calendar'
+import { fields, splitSeries, editEvent, readEvent } from '../../shared/calendar'
 import { access, fail, id, many, one, uuid, type DB } from './store'
 
 export const asEntry = (r: any) => ({
@@ -110,7 +110,13 @@ export async function mutate(q: DB, actor: string, b: any) {
     else {
       const patch = z.record(z.string(), z.unknown()).parse(b.changes)
       const data = fields.parse({ ...old?.data, ...patch })
-      event = checked(() =>
+      if (b.futureFrom !== undefined) {
+        if(kind!=='update'||old.rev!==b.expectedRev) fail(409,'Refresh before splitting')
+        const date=z.string().date().parse(b.futureFrom)
+        const split=checked(()=>splitSeries(old.ics,date,data,op+'@kalendae'))
+        await save(q,actor,cal,op,op+'.ics',null,split.future)
+        event=split.past
+      } else event = checked(() =>
         editEvent(old?.uid || resource + '@kalendae', data, old?.ics),
       )
     }

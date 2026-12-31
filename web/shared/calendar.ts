@@ -289,3 +289,32 @@ export function occurrences(resource: Entry, from: DateTime, to: DateTime) {
   }
   return result
 }
+
+// A split is safe only when each side can be represented by one RRULE.
+// Refuse imported overrides rather than dropping or re-anchoring them.
+export function splitSeries(raw: string, day: string, patch: Fields, uid: string) {
+  const {data, uid: original} = readEvent(raw)
+  const m = master(parseCalendar(raw))
+  if (data.exceptions.length || m.hasProperty('rdate') || m.hasProperty('exrule') ||
+      m.getAllProperties('rrule').length !== 1 || !DateTime.fromISO(day).isValid)
+    throw Error('Unsupported split')
+  const rule = ICAL.Recur.fromString(data.rule)
+  const iterator = rule.iterator(ICAL.Time.fromString(data.start,null))
+  for (let i=0;i<50000;i++) {
+    const next = iterator.next()
+    if (!next) break
+    const key = next.toString().slice(0,10)
+    if(key < day) continue
+    if(!i || key !== day) break
+    const days = DateTime.fromISO(day,{zone:'utc'}).diff(DateTime.fromISO(data.start.slice(0,10),{zone:'utc'}),'days').days
+    const shift = (s:string) => DateTime.fromISO(s,{zone:'utc'}).plus({days}).toISODate()! + s.slice(10)
+    const count = rule.count
+    if(count) rule.count=count-i
+    const future = editEvent(uid,{...patch,start:shift(patch.start),end:shift(patch.end),
+      rule:patch.rule===data.rule ? rule.toString() : patch.rule},raw)
+    rule.count=i
+    rule.until=null
+    return {past:editEvent(original,{...data,rule:rule.toString()},raw),future}
+  }
+  throw Error('Choose a later occurrence')
+}

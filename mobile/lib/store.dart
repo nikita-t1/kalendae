@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import 'data/api.dart';
 import 'data/calendar_api.dart';
 import 'data/device_calendar.dart';
+import 'data/split_series.dart';
 import 'data/cache.dart';
 import 'data/json.dart';
 
@@ -182,6 +183,29 @@ class CalendarStore extends ChangeNotifier {
     pending = jobs.length;
     data = s ?? (jobs.isEmpty && token.isEmpty ? await device.read() : null);
     notifyListeners();
+  }
+
+  Future<void> revise(Json event, Json fields, {String? futureFrom}) async {
+    final op = const Uuid().v4();
+    if (deviceOnly) {
+      await device.update((snapshot) {
+        final events = (snapshot['events'] as List).cast<Json>();
+        final row = events.singleWhere((e) => e['id'] == event['id']);
+        events.add(splitSeries(row, fields, futureFrom!, op));
+      });
+      return refresh();
+    }
+    if (pending != 0) throw StateError('Sync first');
+    await api.mutate({
+      'id': event['id'],
+      'calendarId': event['calendarId'],
+      'kind': 'update',
+      'changes': fields,
+      'opId': op,
+      'expectedRev': event['rev'],
+      'futureFrom': ?futureFrom,
+    });
+    await sync();
   }
 
   Future<void> change(String kind, Json event, [Json? fields]) async {

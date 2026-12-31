@@ -451,6 +451,9 @@ export interface components {
             };
             version?: string;
             ics?: string;
+            /** Format: date */
+            futureFrom?: string;
+            expectedRev?: string;
         };
     };
     responses: {
