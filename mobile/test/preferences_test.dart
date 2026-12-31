@@ -37,6 +37,13 @@ void main() {
     await tester.pumpWidget(Kalendae(CalendarStore(db)));
     await tester.pumpAndSettle();
     expect(find.image(appMark), findsOneWidget);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    for (final theme in [app.theme!, app.darkTheme!]) {
+      expect(
+        theme.pageTransitionsTheme.builders[TargetPlatform.android],
+        isA<PredictiveBackPageTransitionsBuilder>(),
+      );
+    }
     final bytes = await rootBundle.load(appMark.assetName);
     expect(bytes.getUint32(16), 192);
     expect(bytes.getUint32(20), 192);
@@ -81,6 +88,13 @@ void main() {
     await tester.tap(find.byIcon(LucideIcons.menu));
     await tester.pumpAndSettle();
     expect(find.image(appMark), findsOneWidget);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    for (final theme in [app.theme!, app.darkTheme!]) {
+      expect(
+        theme.pageTransitionsTheme.builders[TargetPlatform.android],
+        isA<PredictiveBackPageTransitionsBuilder>(),
+      );
+    }
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);

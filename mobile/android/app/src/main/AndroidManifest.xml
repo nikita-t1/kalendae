@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Dynamic LAN IPs are restricted by serverOrigin in store.dart. -->
     <application android:usesCleartextTraffic="true" android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
         android:label="kalendae"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

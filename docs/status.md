@@ -320,3 +320,7 @@ L5. Vue feature components use explicit imports and Flutter groups account, cale
 ## extract account, sharing, calendar and sync services
 
 L6. Method-specific handlers delegate database work to domain services. HTTP headers, cookies and request parsing stay at the transport boundary. Lint, typecheck, unit, build, disposable PostgreSQL, DAV, live Flutter and browser suites passed.
+
+## opt into predictive back callbacks
+
+O2. Enabled the Android manifest flag and verified that both themes use the predictive transition already provided by this Flutter SDK. Flutter analysis and host tests passed. Physical gesture verification is outstanding.
