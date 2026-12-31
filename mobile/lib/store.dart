@@ -185,13 +185,22 @@ class CalendarStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> revise(Json event, Json fields, {String? futureFrom}) async {
+  Future<void> revise(
+    Json event,
+    Json fields, {
+    String? futureFrom,
+    String? moveTo,
+  }) async {
     final op = const Uuid().v4();
     if (deviceOnly) {
       await device.update((snapshot) {
         final events = (snapshot['events'] as List).cast<Json>();
         final row = events.singleWhere((e) => e['id'] == event['id']);
-        events.add(splitSeries(row, fields, futureFrom!, op));
+        if (moveTo != null) {
+          row.addAll({...fields, 'calendarId': moveTo});
+        } else {
+          events.add(splitSeries(row, fields, futureFrom!, op));
+        }
       });
       return refresh();
     }
@@ -204,6 +213,7 @@ class CalendarStore extends ChangeNotifier {
       'opId': op,
       'expectedRev': event['rev'],
       'futureFrom': ?futureFrom,
+      'moveTo': ?moveTo,
     });
     await sync();
   }

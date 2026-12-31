@@ -252,3 +252,7 @@ A5 runs node scripts/generate-mobile.mjs at the root. The generated transport de
 ## split repeat series from a selected occurrence
 
 B2. Web and Android can change future dates from a later occurrence. Uses an atomic revision-checked online split or a local device transaction. Imported exceptions are rejected for safety. Nuxt typecheck, web tests, Flutter analysis and host suite including count and end-date tests passed.
+
+## move events between writable calendars
+
+B3. Both editors can move a whole event and retain its UID. Online moves require a current revision and write access on both sides. The source remains in trash. Device moves stay local. Web unit tests, typecheck, Flutter analysis and host tests passed. Live replay assertions added for the integration run.

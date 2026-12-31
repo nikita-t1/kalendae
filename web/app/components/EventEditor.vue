@@ -92,10 +92,10 @@ function save() {
           !x || JSON.stringify(x[k as keyof Entry]) !== JSON.stringify(v),
       ),
     );
-    if(x && future.value){
+    if(x && (future.value || x.calendarId!==d.calendarId)){
       if(pending.value) throw Error(t('Sync first','Zuerst synchronisieren'))
       await client.mutate({id:x.id,calendarId:x.calendarId,kind:'update',opId:newId(),changes:patch,
-        futureFrom:boundary.value,expectedRev:x.rev})
+        moveTo:x.calendarId!==d.calendarId?d.calendarId:undefined,futureFrom:future.value?boundary.value:undefined,expectedRev:x.rev})
       await sync()
       emit('close')
       return
@@ -136,8 +136,8 @@ function showHistory() {
       /></label>
       <label
         >{{ t('Calendar', 'Kalender')
-        }}<select v-model="draft.calendarId" :disabled="!!original">
-          <option v-for="c in original ? calendarList : writable" :value="c.id">
+        }}<select v-model="draft.calendarId" :disabled="future">
+          <option v-for="c in original && cal(original.calendarId).role==='viewer' ? calendarList : writable" :value="c.id">
             {{ c.name }}
           </option>
         </select></label
@@ -185,7 +185,7 @@ function showHistory() {
           required
           placeholder="FREQ=WEEKLY;COUNT=4"
       /></label>
-      <template v-if="original?.rule">
+      <template v-if="original?.rule && original.calendarId===draft.calendarId">
         <label class="line"><input type="checkbox" v-model="future">{{ t('This and future occurrences','Diese und folgende Termine') }}</label>
         <label v-if="future">{{ t('From a later occurrence (series dates above)','Ab einem späteren Termin (Seriendaten oben)') }}<input type="date" required v-model="boundary"></label>
       </template>

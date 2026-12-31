@@ -158,11 +158,13 @@ class _Editor extends State<Editor> {
           (k, v) => v.toString() == widget.event?[k].toString(),
         );
       }
-      if (existing && boundary != null) {
+      if (existing &&
+          (boundary != null || calendar != widget.event!['calendarId'])) {
         await widget.store.revise(
           widget.event!,
           fields,
-          futureFrom: iso(boundary!),
+          futureFrom: boundary == null ? null : iso(boundary!),
+          moveTo: calendar == widget.event!['calendarId'] ? null : calendar,
         );
       } else {
         await widget.store.change(
@@ -263,7 +265,9 @@ class _Editor extends State<Editor> {
                     ),
                   ),
             ],
-            onChanged: existing ? null : (v) => setState(() => calendar = v!),
+            onChanged: readOnly || boundary != null
+                ? null
+                : (v) => setState(() => calendar = v!),
           ),
           SwitchListTile(
             title: Text(t('All day', 'Ganztägig')),
@@ -329,7 +333,10 @@ class _Editor extends State<Editor> {
                 ? field('rule', t('iCalendar rule', 'iCalendar-Regel'))
                 : const SizedBox.shrink(),
           ),
-          if (existing && !readOnly && (widget.event?['rule'] ?? '') != '')
+          if (existing &&
+              calendar == widget.event!['calendarId'] &&
+              !readOnly &&
+              (widget.event?['rule'] ?? '') != '')
             SwitchListTile(
               title: Text(
                 t('This and future occurrences', 'Diese und folgende Termine'),

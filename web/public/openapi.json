@@ -1439,6 +1439,10 @@
           },
           "expectedRev": {
             "type": "string"
+          },
+          "moveTo": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [

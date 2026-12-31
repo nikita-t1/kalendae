@@ -121,6 +121,16 @@ export async function mutate(q: DB, actor: string, b: any) {
       )
     }
   }
+  if(b.moveTo !== undefined) {
+    const target=id.parse(b.moveTo)
+    if(kind!=='update'||target===cal||b.futureFrom!==undefined||old.rev!==b.expectedRev)
+      fail(409,'Refresh before moving a series')
+    await access(q,actor,target,'editor')
+    const priorTarget=await one(q,sql`select * from resources where cal=${target} and uid=${old.uid}`)
+    if(priorTarget && !priorTarget.deleted) fail(409,'UID already exists')
+    await save(q,actor,target,priorTarget?.id??op,priorTarget?.href??op+'.ics',priorTarget,event)
+    event=null
+  }
   const row = await save(
     q,
     actor,

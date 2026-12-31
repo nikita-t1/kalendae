@@ -454,6 +454,8 @@ export interface components {
             /** Format: date */
             futureFrom?: string;
             expectedRev?: string;
+            /** Format: uuid */
+            moveTo?: string;
         };
     };
     responses: {
