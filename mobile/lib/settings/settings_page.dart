@@ -7,6 +7,7 @@ import '../ui.dart';
 import '../widgets/choices.dart';
 import 'subscriptions.dart';
 import 'sessions.dart';
+import 'webcal_links.dart';
 import 'rejected_edits.dart';
 import 'household.dart';
 import 'export_settings.dart';
@@ -16,6 +17,7 @@ import 'weather_settings.dart';
 enum Panel {
   household,
   sync,
+  links,
   sessions,
   subscriptions,
   profile,
@@ -112,6 +114,8 @@ class _SettingsPage extends State<SettingsPage> {
         ),
       if (!widget.store.deviceOnly)
         Panel.sync: (LucideIcons.cloud, strings(context).syncHelp),
+      if (!widget.store.deviceOnly)
+        Panel.links: (LucideIcons.link, l.linkTitle),
       if (!widget.store.deviceOnly)
         Panel.sessions: (
           LucideIcons.shield,
@@ -277,6 +281,7 @@ class _SettingsPage extends State<SettingsPage> {
             ],
 
             if (panel == Panel.subscriptions) Subscriptions(widget.store),
+            if (panel == Panel.links) WebcalLinks(widget.store),
             if (panel == Panel.sessions) Sessions(widget.store),
             if (panel == Panel.household) Household(widget.store),
             if (panel == Panel.sync) ...[

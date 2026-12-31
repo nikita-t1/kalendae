@@ -380,3 +380,7 @@ O9. Open sync details from Settings or the navigation drawer footer for account,
 ## synchronize personal defaults across clients
 
 D10. Save six defaults under New events. They travel with account sync. Apply explicitly on another device to preserve device overrides. Theme, language, calendar visibility and weather location remain local. Migration 5 adds nullable account preferences. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## manage private WebCal links
+
+C3. Settings lists owner feeds by creation time and identifier. Show a new read-only URL once for copying and confirm revocation. No raw feed URLs are persisted by the client. The longer settings list requires scrolling to Info in the widget test. Flutter analysis and host tests passed.
