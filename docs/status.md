@@ -416,3 +416,17 @@ N7. Both editors offer cancel or save anyway on timing conflicts across accessib
 ## preserve recovery after access loss or oversized edits
 
 D4/D6. Redacted dependent edits retain only a permission notice. Treat HTTP 413 as a reviewable rejection so separate events continue uploading. Exercise individual failure statuses in the worker test. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## Import and browser regressions
+
+G5 follow-up. Immediate file selection could be ignored during the access lookup. Calendar member loading now runs independently. Chromium imported a selected series, reopened the file and verified that existing UIDs were disabled. Typecheck and lint passed.
+
+The original browser script dismissed the new conflict warning and looked for an English close label in German. The updated script verifies cancellation, acceptance, both languages, selective import, duplicate detection, session rename and the activity log. The production browser tests passed. Formatting of the service fixture and design generator was normalized. The generated palette check passed.
+
+## Final verification of the sixteen roadmap changes
+
+- Passed 14 web tests, Nuxt typecheck, lint and production build. Build warnings include CSS sourcemap deprecation and the ES2019 BigInt target. The Node runtime tests passed.
+- Passed Flutter analysis, 32 host tests and the separately seeded live Flutter test.
+- Disposable PostgreSQL passed REST, DAV, access isolation and restart tests. Chromium passed LAN and offline suites.
+- Local Compose and Podman/Quadlet configuration checks passed, the latter after retry with runtime directory access. Handoff checksums passed.
+- Debug APK 0.1.0-alpha.5-dev code 63051932 passed signature and alignment checks with 92 illustrations and predictive back enabled. APK SHA-256 `d2c82820120ee2006cba9433d14ce9d10ff31268bc01d6e14b5a8b7aacf21dcb`. Installation, native picker and background execution on physical hardware remain unverified.
