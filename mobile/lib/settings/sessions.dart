@@ -21,6 +21,37 @@ class Sessions extends StatefulWidget {
 
 class _Sessions extends State<Sessions> with ServerAction {
   List<Session>? sessions;
+  final label = TextEditingController();
+  @override
+  void dispose() {
+    label.dispose();
+    super.dispose();
+  }
+
+  Future<void> create() async {
+    final result = await widget.store.api.createAppPassword({
+      'label': label.text.trim(),
+    });
+    if (!mounted) return;
+    label.clear();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          t('Copy now. Shown once.', 'Jetzt kopieren. Nur einmal sichtbar.'),
+        ),
+        content: SelectableText(result['token']),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(t('Done', 'Fertig')),
+          ),
+        ],
+      ),
+    );
+    await load();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -32,13 +63,25 @@ class _Sessions extends State<Sessions> with ServerAction {
     sessions = (data['sessions'] as List)
         .cast<Json>()
         .map(Session.new)
-        .where((s) => s.kind != 'dav' && s.expires.isAfter(DateTime.now()))
+        .where((s) => s.expires.isAfter(DateTime.now()))
         .toList();
   }
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
+      TextField(
+        enabled: !busy,
+        maxLength: 80,
+        controller: label,
+        decoration: InputDecoration(
+          labelText: t('CalDAV app name', 'CalDAV-App-Name'),
+        ),
+      ),
+      FilledButton(
+        onPressed: busy ? null : () => run(create),
+        child: Text(t('Create app password', 'App-Passwort erstellen')),
+      ),
       TextButton(
         onPressed: busy ? null : () => run(load),
         child: Text(t('Refresh', 'Aktualisieren')),

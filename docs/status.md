@@ -276,3 +276,7 @@ C6. The subscriptions panel supports country, optional region and current interf
 ## list and revoke other signed-in devices
 
 C7. Sessions show expiry dates and require confirmation before revocation. Current login is excluded. Flutter analysis and host tests passed.
+
+## create and revoke CalDAV app passwords
+
+C8. Named DAV credentials display once in a selectable dialog and can be revoked in Sessions. Flutter analysis and host tests passed.

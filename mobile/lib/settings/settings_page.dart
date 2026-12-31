@@ -115,7 +115,7 @@ class _SettingsPage extends State<SettingsPage> {
       if (!widget.store.deviceOnly)
         Panel.sessions: (
           LucideIcons.shield,
-          t('Other sessions', 'Weitere Sitzungen'),
+          t('Sessions & app passwords', 'Sitzungen und App-Passwörter'),
         ),
       Panel.info: (LucideIcons.info, 'Info'),
     };
