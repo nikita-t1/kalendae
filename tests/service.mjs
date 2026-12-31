@@ -43,7 +43,10 @@ const api = async (path, data, token, status) => {
 if (process.argv[2] === 'restart') {
   const { token } = await api('login', { ...creds, mobile: true })
   assert.equal((await api('events', null, token))[0].title, 'Climbing updated')
-  assert.equal((await api('state', null, token)).user.displayName, 'Alex Example')
+  assert.equal(
+    (await api('state', null, token)).user.displayName,
+    'Alex Example',
+  )
   console.log('Restart persistence passed')
   process.exit(0)
 }
@@ -52,21 +55,37 @@ assert.match(setupResponse.headers.get('cache-control'), /no-store/)
 assert.equal(JSON.parse(setupResponse.text).required, true)
 await api('state', null, null, 401)
 await call('/api/v1/login', 'POST', '{}', { 'content-type': 'text/plain' }, 415)
-await call('/api/v1/login', 'POST', '{}', {
-  'content-type': 'application/json',
-  'x-kalendae': 'android',
-  origin: 'https://other.invalid',
-}, 403)
-await call('/api/v1/events', 'POST', '{', {
-  'content-type': 'application/json',
-  origin: base,
-}, 400)
+await call(
+  '/api/v1/login',
+  'POST',
+  '{}',
+  {
+    'content-type': 'application/json',
+    'x-kalendae': 'android',
+    origin: 'https://other.invalid',
+  },
+  403,
+)
+await call(
+  '/api/v1/events',
+  'POST',
+  '{',
+  {
+    'content-type': 'application/json',
+    origin: base,
+  },
+  400,
+)
 await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN })
 await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN }, null, 409)
 const { token, id } = await api('login', { ...creds, mobile: true })
 const calendarId = (await api('state', null, token)).calendars[0].id
 await api('missing-endpoint', null, token, 404)
-const profile = { displayName: '  Alex Example  ', avatarColor: '#008577', admin: false }
+const profile = {
+  displayName: '  Alex Example  ',
+  avatarColor: '#008577',
+  admin: false,
+}
 await api('profile', profile, null, 401)
 await api('profile', { ...profile, displayName: 'x'.repeat(65) }, token, 400)
 await api('profile', { ...profile, avatarColor: 'wrong' }, token, 400)
@@ -181,7 +200,10 @@ for (let i = 0; i < 2; i++) {
 }
 assert.equal((await api('state', null, token)).inbox.length, 1)
 const history = await api('history?id=' + event.id, null, token)
-assert.match(history.find((h) => h.rev === samEdit.rev).ics, /Climbing together/)
+assert.match(
+  history.find((h) => h.rev === samEdit.rev).ics,
+  /Climbing together/,
+)
 const previous = history.find((h) => h.ics.includes('SUMMARY:Climbing updated'))
 const restored = await api(
   'events',
@@ -265,35 +287,86 @@ await api('password', { currentPassword, newPassword }, token)
 await api('state', null, second.token, 401)
 await api('login', creds, null, 401)
 await api('login', { name: creds.name, password: newPassword })
-await api('password', { currentPassword: newPassword, newPassword: currentPassword }, token)
-console.log('Password verification, rotation and other-session revocation passed')
+await api(
+  'password',
+  { currentPassword: newPassword, newPassword: currentPassword },
+  token,
+)
+console.log(
+  'Password verification, rotation and other-session revocation passed',
+)
 
 {
-const token=sam
-const calendarId=(await api('state',null,token)).calendars[0].id
-const target = await api('calendars',{name:'Destination',color:'#113355'},token)
-const series = await api('events',{...event,calendarId,opId:crypto.randomUUID(),id:crypto.randomUUID(),changes:{...event.changes,rule:'FREQ=WEEKLY;COUNT=4'}},token)
-const split={opId:crypto.randomUUID(),calendarId,id:series.id,kind:'update',expectedRev:series.rev,futureFrom:'2027-01-04',changes:{title:'Later'}}
-const earlier=await api('events',split,token)
-assert.match(earlier.rule,/COUNT=2/)
-assert.equal((await api('events',split,token)).rev,earlier.rev)
-const move={...split,opId:crypto.randomUUID(),futureFrom:undefined,moveTo:target.id,changes:{}}
-await api('events',move,token,409)
-move.expectedRev=earlier.rev
-await api('events',move,token)
-await api('events',move,token)
-const matches=(await api('events',null,token)).filter(e=>e.uid===series.uid && !e.deleted)
-assert.equal(matches.length,1)
-assert.equal(matches[0].calendarId,target.id)
-console.log('Split, stale move and replay passed')
+  const token = sam
+  const calendarId = (await api('state', null, token)).calendars[0].id
+  const target = await api(
+    'calendars',
+    { name: 'Destination', color: '#113355' },
+    token,
+  )
+  const series = await api(
+    'events',
+    {
+      ...event,
+      calendarId,
+      opId: crypto.randomUUID(),
+      id: crypto.randomUUID(),
+      changes: { ...event.changes, rule: 'FREQ=WEEKLY;COUNT=4' },
+    },
+    token,
+  )
+  const split = {
+    opId: crypto.randomUUID(),
+    calendarId,
+    id: series.id,
+    kind: 'update',
+    expectedRev: series.rev,
+    futureFrom: '2027-01-04',
+    changes: { title: 'Later' },
+  }
+  const earlier = await api('events', split, token)
+  assert.match(earlier.rule, /COUNT=2/)
+  assert.equal((await api('events', split, token)).rev, earlier.rev)
+  const move = {
+    ...split,
+    opId: crypto.randomUUID(),
+    futureFrom: undefined,
+    moveTo: target.id,
+    changes: {},
+  }
+  await api('events', move, token, 409)
+  move.expectedRev = earlier.rev
+  await api('events', { ...move, moveTo: event.calendarId }, token, 404)
+  assert.equal(
+    (await api('events', null, token)).find((e) => e.id === earlier.id).rev,
+    earlier.rev,
+  )
+  await api('events', move, token)
+  await api('events', move, token)
+  const matches = (await api('events', null, token)).filter(
+    (e) => e.uid === series.uid && !e.deleted,
+  )
+  assert.equal(matches.length, 1)
+  assert.equal(matches[0].calendarId, target.id)
+  console.log('Split, stale move and replay passed')
 }
-await api('admin',null,sam,403)
-const members=(await api('admin',null,token)).users
-const member=members.find(u=>u.name==='sam')
-assert.deepEqual(Object.keys(member).sort(),['admin','disabled','id','name'])
-await api('admin',{id:member.id,disabled:true},sam,403)
-await api('admin',{id:members.find(u=>u.admin).id,disabled:true},token,404)
-await api('admin',{id:member.id,disabled:true},token)
-await api('state',null,sam,401)
-await api('admin',{id:member.id,disabled:false},token)
+await api('admin', null, sam, 403)
+const members = (await api('admin', null, token)).users
+const member = members.find((u) => u.name === 'sam')
+assert.deepEqual(Object.keys(member).sort(), [
+  'admin',
+  'disabled',
+  'id',
+  'name',
+])
+await api('admin', { id: member.id, disabled: true }, sam, 403)
+await api(
+  'admin',
+  { id: members.find((u) => u.admin).id, disabled: true },
+  token,
+  404,
+)
+await api('admin', { id: member.id, disabled: true }, token)
+await api('state', null, sam, 401)
+await api('admin', { id: member.id, disabled: false }, token)
 console.log('Household access and revocation passed')

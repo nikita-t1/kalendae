@@ -336,3 +336,7 @@ A device snapshot has no account. Added a widget test for Skip → Settings → 
 ## preserve detached and skipped dates across series splits
 
 B2 follow-up. Future edits now partition EXDATE and detached events by original recurrence date while updating future UIDs. Unsupported exceptions at the boundary, re-anchoring an exceptional series and incompatible reference zones still fail safely. The handoff fixture expands to the same dates across DST. All 13 web tests, lint, typecheck and production build passed.
+
+## verify visual rules and denied calendar moves
+
+The Android widget test applies multiple weekdays and an ordinal month. Chromium creates a last-Friday rule in German. A live move to an inaccessible calendar leaves the original revision unchanged. Flutter analysis, 26 host tests and all isolated integration suites passed.
