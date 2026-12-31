@@ -8,45 +8,45 @@ import {
   Clock,
   MapPin,
   Plus,
-} from 'lucide-vue-next';
-import { DateTime as D } from 'luxon';
-import type { Entry, occurrences } from '~~/shared/calendar';
+} from 'lucide-vue-next'
+import { DateTime as D } from 'luxon'
+import type { Entry, occurrences } from '~~/shared/calendar'
 
 defineProps<{
-  day: D;
-  days: D[];
-  eventsOn: (day: D) => ReturnType<typeof occurrences>;
-  time: (value: D) => string;
-}>();
-const selected = defineModel<D>('selected', { required: true });
-const week = defineModel<boolean>('week', { required: true });
+  day: D
+  days: D[]
+  eventsOn: (day: D) => ReturnType<typeof occurrences>
+  time: (value: D) => string
+}>()
+const selected = defineModel<D>('selected', { required: true })
+const week = defineModel<boolean>('week', { required: true })
 const emit = defineEmits<{
-  edit: [entry?: Entry];
-  shift: [amount: number, month?: boolean];
-}>();
+  edit: [entry?: Entry]
+  shift: [amount: number, month?: boolean]
+}>()
 const {
   prefs,
   t,
   weather: { days: forecast },
-} = usePreferences();
-const { cal } = useCalendars();
-const now = () => D.now().setZone(prefs.zone);
+} = usePreferences()
+const { cal } = useCalendars()
+const now = () => D.now().setZone(prefs.zone)
 
-let touch = [0, 0];
+let touch = [0, 0]
 function swipe(e: TouchEvent, area: string) {
   const p = e.changedTouches[0]!,
     dx = touch[0]! - p.clientX,
-    dy = touch[1]! - p.clientY;
+    dy = touch[1]! - p.clientY
   if (area === 'split') {
-    if (Math.abs(dy) > 18) week.value = dy > 0;
-    return;
+    if (Math.abs(dy) > 18) week.value = dy > 0
+    return
   }
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
-    emit('shift', dx > 0 ? 1 : -1, area === 'month');
+    emit('shift', dx > 0 ? 1 : -1, area === 'month')
 }
 const begin = (e: TouchEvent) => {
-  touch = [e.touches[0]!.clientX, e.touches[0]!.clientY];
-};
+  touch = [e.touches[0]!.clientX, e.touches[0]!.clientY]
+}
 </script>
 
 <template>
@@ -92,8 +92,8 @@ const begin = (e: TouchEvent) => {
               :key="o.id + o.a"
               :style="{ '--color': cal(o.calendarId).color }"
               @click.stop="
-                selected = d;
-                emit('edit', o);
+                selected = d
+                emit('edit', o)
               "
               :title="o.title"
             >

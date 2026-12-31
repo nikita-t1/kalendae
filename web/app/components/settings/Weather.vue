@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { CloudSun, Search, MapPin } from 'lucide-vue-next';
-const { prefs, t, weather } = usePreferences();
+import { CloudSun, Search, MapPin } from 'lucide-vue-next'
+const { prefs, t, weather } = usePreferences()
 const {
   city,
   places,
@@ -9,7 +9,7 @@ const {
   unavailable,
   searchCity,
   choosePlace,
-} = weather;
+} = weather
 </script>
 
 <template>
@@ -35,7 +35,10 @@ const {
     <p role="status" v-if="unavailable || searchStatus === 'failed'">
       {{ t('Weather unavailable', 'Wetter nicht verfügbar') }}
     </p>
-    <form class="city-search flex flex-row gap-2 [&>input]:flex-1" @submit.prevent="searchCity">
+    <form
+      class="city-search flex flex-row gap-2 [&>input]:flex-1"
+      @submit.prevent="searchCity"
+    >
       <input
         v-model="city"
         :placeholder="t('City or postal code', 'Ort oder Postleitzahl')"
@@ -49,7 +52,11 @@ const {
     <p v-if="searchStatus === 'empty'">
       {{ t('No places found', 'Keine Orte gefunden') }}
     </p>
-    <button v-for="place in places" @click="choosePlace(place)">
+    <button
+      :key="place.name"
+      v-for="place in places"
+      @click="choosePlace(place)"
+    >
       <MapPin />{{ place.name }}
     </button>
   </section>

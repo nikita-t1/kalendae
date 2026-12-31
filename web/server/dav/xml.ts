@@ -11,7 +11,11 @@ export const xml = (value: unknown) =>
 export const href = (v: string) => '<d:href>' + xml(v) + '</d:href>'
 export const ns =
   'xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:a="http://apple.com/ns/ical/" xmlns:s="http://calendarserver.org/ns/"'
-export const reports = ['c:calendar-query', 'c:calendar-multiget', 'd:sync-collection']
+export const reports = [
+  'c:calendar-query',
+  'c:calendar-multiget',
+  'd:sync-collection',
+]
   .map(
     (t) =>
       '<d:supported-report><d:report><' +
@@ -19,7 +23,11 @@ export const reports = ['c:calendar-query', 'c:calendar-multiget', 'd:sync-colle
       '/></d:report></d:supported-report>',
   )
   .join('')
-export function response(path: string, props: Record<string, string>, want: string[]) {
+export function response(
+  path: string,
+  props: Record<string, string>,
+  want: string[],
+) {
   let good = '',
     missing = ''
   for (const tag of Object.keys(props)) {

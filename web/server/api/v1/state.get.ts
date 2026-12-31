@@ -7,8 +7,11 @@ export default defineApiGet(async (user) => {
   return db.transaction(
     async (q) => ({
       user: {
-        id: user.id, name: user.name, admin: user.admin,
-        displayName: user.display_name, avatarColor: user.avatar_color,
+        id: user.id,
+        name: user.name,
+        admin: user.admin,
+        displayName: user.display_name,
+        avatarColor: user.avatar_color,
       },
       calendars: await calendars(q, user.id),
       events: await snapshot(q, user.id),

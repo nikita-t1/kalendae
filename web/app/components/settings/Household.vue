@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { Users } from 'lucide-vue-next';
-import { api, state } from '~/repository';
-const { t } = usePreferences();
-const { error, run } = useAction();
-const confirmation = ref('');
-const newUser = reactive({ name: '', password: '' });
+import { Users } from 'lucide-vue-next'
+import { api, state } from '~/repository'
+const { t } = usePreferences()
+const { error, run } = useAction()
+const confirmation = ref('')
+const newUser = reactive({ name: '', password: '' })
 
 function createAccount() {
   return run(async () => {
-    await api('users', newUser);
-    newUser.name = '';
-    newUser.password = '';
-    confirmation.value = t('Account created', 'Konto angelegt');
-  });
+    await api('users', newUser)
+    newUser.name = ''
+    newUser.password = ''
+    confirmation.value = t('Account created', 'Konto angelegt')
+  })
 }
 </script>
 

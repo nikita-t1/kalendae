@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Info } from 'lucide-vue-next';
-const { prefs, t } = usePreferences();
-const server = location.origin;
-const { builtAt: buildDate, revision } = useRuntimeConfig().public;
+import { Info } from 'lucide-vue-next'
+const { prefs, t } = usePreferences()
+const server = location.origin
+const { builtAt: buildDate, revision } = useRuntimeConfig().public
 </script>
 
 <template>
@@ -39,7 +39,9 @@ const { builtAt: buildDate, revision } = useRuntimeConfig().public;
       >
     </div>
     <details class="text-left">
-      <summary class="cursor-pointer text-[var(--focus)]">{{ t('Quick guide', 'Kurzanleitung') }}</summary>
+      <summary class="cursor-pointer text-[var(--focus)]">
+        {{ t('Quick guide', 'Kurzanleitung') }}
+      </summary>
       <p>
         {{
           t(

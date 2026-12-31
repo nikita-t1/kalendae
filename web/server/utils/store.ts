@@ -30,18 +30,27 @@ const pool = new Pool({
   statement_timeout: 15000,
 })
 pool.on('error', () => console.error('Database connection lost'))
-export const db = drizzle(pool,{schema})
+export const db = drizzle(pool, { schema })
 export type DB = Pick<typeof db, 'execute'>
-export async function many<T extends QueryResultRow=QueryResultRow>(q: DB, query: ReturnType<typeof sql>) {
+export async function many<T extends QueryResultRow = QueryResultRow>(
+  q: DB,
+  query: ReturnType<typeof sql>,
+) {
   return (await q.execute(query)).rows as T[]
 }
-export async function one<T extends QueryResultRow=QueryResultRow>(q: DB, query: ReturnType<typeof sql>) {
+export async function one<T extends QueryResultRow = QueryResultRow>(
+  q: DB,
+  query: ReturnType<typeof sql>,
+) {
   return (await many<T>(q, query))[0]
 }
-export async function returning<T extends QueryResultRow>(q:DB,query:ReturnType<typeof sql>){
- const row=await one<T>(q,query)
- if(!row) throw Error('Expected a returned row')
- return row
+export async function returning<T extends QueryResultRow>(
+  q: DB,
+  query: ReturnType<typeof sql>,
+) {
+  const row = await one<T>(q, query)
+  if (!row) throw Error('Expected a returned row')
+  return row
 }
 export function write<T>(fn: (q: DB) => Promise<T>) {
   return db.transaction(async (q) => {
@@ -58,7 +67,9 @@ export async function init() {
     throw Error('Configure APP_URL and PostgreSQL')
   const url = new URL(process.env.APP_URL)
   if (!allowedOrigin(url, process.env.ALLOW_LAN_HTTP === 'true'))
-    throw Error('Use HTTPS or explicitly enable ALLOW_LAN_HTTP for a private test IP')
+    throw Error(
+      'Use HTTPS or explicitly enable ALLOW_LAN_HTTP for a private test IP',
+    )
   await write(async (q) => {
     await q.execute(
       sql.raw(`
@@ -108,26 +119,44 @@ const accountPassword = z.string().min(12).max(256)
 function hashPassword(password: string) {
   return hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 })
 }
-export async function changePassword(e: H3Event, user: { id: string; key: string }, b: Record<string,unknown>) {
+export async function changePassword(
+  e: H3Event,
+  user: { id: string; key: string },
+  b: Record<string, unknown>,
+) {
   limit(e)
   const current = z.string().max(256).parse(b.currentPassword)
   const next = accountPassword.parse(b.newPassword)
-  const row = await one(db, sql`select password from accounts where id=${user.id} and not disabled`)
-  if (!row || !(await verify(row.password, current))) fail(403, 'Incorrect current password')
+  const row = await one(
+    db,
+    sql`select password from accounts where id=${user.id} and not disabled`,
+  )
+  if (!row || !(await verify(row.password, current)))
+    fail(403, 'Incorrect current password')
   const replacement = await hashPassword(next)
   return write(async (q) => {
-    const changed = await one(q, sql`update accounts set password=${replacement}
+    const changed = await one(
+      q,
+      sql`update accounts set password=${replacement}
       where id=${user.id} and password=${row.password} and not disabled
       and exists (select 1 from sessions where key=${user.key} and user_id=${user.id} and expires>now())
-      returning id`)
+      returning id`,
+    )
     if (!changed) fail(409, 'Sign in again')
-    await q.execute(sql`delete from sessions where user_id=${user.id} and key<>${user.key} and kind in ('web','mobile')`)
+    await q.execute(
+      sql`delete from sessions where user_id=${user.id} and key<>${user.key} and kind in ('web','mobile')`,
+    )
     return { ok: true }
   })
 }
-export async function register(q: DB, b: Record<string,unknown>, admin = false) {
+export async function register(
+  q: DB,
+  b: Record<string, unknown>,
+  admin = false,
+) {
   const name = loginName.parse(b.name)
-  const uid = uuid(), pass = await hashPassword(accountPassword.parse(b.password))
+  const uid = uuid(),
+    pass = await hashPassword(accountPassword.parse(b.password))
   await q.execute(
     sql`insert into accounts(id,name,password,admin) values(${uid},${name},${pass},${admin})`,
   )
@@ -145,30 +174,38 @@ export function limit(e: H3Event) {
   times.push(now)
   failures.set(k, times)
 }
-export async function login(e: H3Event, b: Record<string,unknown>) {
+export async function login(e: H3Event, b: Record<string, unknown>) {
   limit(e)
   const name = loginName.parse(b.name)
-  const a = await one<{id:string;name:string;admin:boolean;password:string}>(
-    db,
-    sql`select * from accounts where name=${name} and not disabled`,
-  )
+  const a = await one<{
+    id: string
+    name: string
+    admin: boolean
+    password: string
+  }>(db, sql`select * from accounts where name=${name} and not disabled`)
   const password = z.string().max(256).parse(b.password)
   if (!a || !(await verify(a.password, password))) fail(401, 'Invalid login')
   return a
 }
 export async function issue(
   e: H3Event,
-  user: {id:string; name:string; admin:boolean; password?:string},
+  user: { id: string; name: string; admin: boolean; password?: string },
   kind: 'dav' | 'mobile' | 'web',
   label: string,
 ) {
   const key = token()
   // A concurrent password reset must also invalidate an in-flight login.
   await write(async (q) => {
-    if (user.password && !(await one(q, sql`select id from accounts where id=${user.id} and password=${user.password} and not disabled`)))
+    if (
+      user.password &&
+      !(await one(
+        q,
+        sql`select id from accounts where id=${user.id} and password=${user.password} and not disabled`,
+      ))
+    )
       fail(401, 'Invalid login')
     await q.execute(
-    sql`insert into sessions values(${digest(key)},${user.id},${kind},${label},now()+${kind === 'web' ? '30 days' : '365 days'}::interval)`,
+      sql`insert into sessions values(${digest(key)},${user.id},${kind},${label},now()+${kind === 'web' ? '30 days' : '365 days'}::interval)`,
     )
   })
   if (kind === 'web')
@@ -199,7 +236,14 @@ export async function auth(e: H3Event, dav = false) {
   const kind = dav ? 'dav' : bearer ? 'mobile' : 'web'
   const a =
     key &&
-    (await one<{id:string;name:string;admin:boolean;display_name:string;avatar_color:string;key:string}>(
+    (await one<{
+      id: string
+      name: string
+      admin: boolean
+      display_name: string
+      avatar_color: string
+      key: string
+    }>(
       db,
       sql`select a.id,a.name,a.admin,a.display_name,a.avatar_color,s.key from sessions s join accounts a on a.id=s.user_id where s.key=${digest(key)} and s.kind=${kind} and s.expires>now() and not a.disabled`,
     ))
@@ -215,7 +259,17 @@ export async function auth(e: H3Event, dav = false) {
   return a
 }
 export function calendars(q: DB, user: string) {
-  return many<{id:string;owner:string;name:string;color:string;rev:string;role:string;source:string|null;checked:Date|null;failed:boolean|null}>(
+  return many<{
+    id: string
+    owner: string
+    name: string
+    color: string
+    rev: string
+    role: string
+    source: string | null
+    checked: Date | null
+    failed: boolean | null
+  }>(
     q,
     sql`select c.*,s.checked,s.failed,s.config->>'type' as source,case when s.cal is not null then 'viewer' when c.owner=${user} then 'owner' else m.role end role from calendars c left join sources s on s.cal=c.id left join members m on m.cal=c.id and m.who=${user} where c.owner=${user} or m.who is not null order by c.name,c.id`,
   )
@@ -249,9 +303,14 @@ export function safeError(err: unknown): never {
   if (err instanceof z.ZodError || err instanceof SyntaxError)
     return fail(400, 'Invalid input')
   if (err instanceof Error && 'statusCode' in err) throw err
-  const cause=err instanceof Error && err.cause ? err.cause : err
-  const code=cause instanceof Error && 'code' in cause ? cause.code : undefined
-  if (code==='23505') return fail(409,'Already exists')
-  console.error('Internal failure',err instanceof Error ? err.name : 'Unknown',code)
+  const cause = err instanceof Error && err.cause ? err.cause : err
+  const code =
+    cause instanceof Error && 'code' in cause ? cause.code : undefined
+  if (code === '23505') return fail(409, 'Already exists')
+  console.error(
+    'Internal failure',
+    err instanceof Error ? err.name : 'Unknown',
+    code,
+  )
   return fail(500, 'Internal failure')
 }

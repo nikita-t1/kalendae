@@ -14,7 +14,9 @@
     "predev": "node zones.mjs",
     "precheck": "node zones.mjs",
     "prebuild": "node zones.mjs",
-    "generate:api": "openapi-typescript public/openapi.json -o app/generated/schema.ts && node generate-client.mjs"
+    "generate:api": "openapi-typescript public/openapi.json -o app/generated/schema.ts && node generate-client.mjs",
+    "lint": "eslint app server shared && prettier --check \"{app,server,shared}/**/*.{ts,vue,css}\"",
+    "format": "prettier --write \"{app,server,shared}/**/*.{ts,vue,css}\""
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
@@ -36,13 +38,19 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/luxon": "^3.7.6",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
     "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0",
+    "vue-eslint-parser": "^10.5.1",
     "vue-tsc": "^3.4.4"
   }
 }

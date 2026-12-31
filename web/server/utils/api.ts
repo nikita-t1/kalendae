@@ -6,7 +6,10 @@ type User = Awaited<ReturnType<typeof auth>>
 type Payload = Record<string, unknown>
 
 async function readPayload(event: H3Event): Promise<Payload> {
-  if (event.method !== 'POST' || !getHeader(event, 'content-type')?.startsWith('application/json'))
+  if (
+    event.method !== 'POST' ||
+    !getHeader(event, 'content-type')?.startsWith('application/json')
+  )
     fail(415, 'JSON required')
 
   const source = getHeader(event, 'origin')
@@ -29,14 +32,18 @@ function endpoint<T>(handle: (event: H3Event, payload: Payload) => Promise<T>) {
   })
 }
 
-export function defineApiGet<T>(handle: (user: User, event: H3Event) => Promise<T>) {
-  return endpoint(async event => handle(await auth(event), event))
+export function defineApiGet<T>(
+  handle: (user: User, event: H3Event) => Promise<T>,
+) {
+  return endpoint(async (event) => handle(await auth(event), event))
 }
 
 export function defineApiPost<T>(
   handle: (user: User, payload: Payload, event: H3Event) => Promise<T>,
 ) {
-  return endpoint(async (event, payload) => handle(await auth(event), payload, event))
+  return endpoint(async (event, payload) =>
+    handle(await auth(event), payload, event),
+  )
 }
 
 export const definePublicGet = endpoint

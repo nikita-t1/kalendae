@@ -9,7 +9,13 @@ import {
 } from '../shared/calendar'
 
 type State = {
-  user: { id: string; name: string; admin: boolean; displayName?: string; avatarColor?: string }
+  user: {
+    id: string
+    name: string
+    admin: boolean
+    displayName?: string
+    avatarColor?: string
+  }
   calendars: Calendar[]
   events: Entry[]
   inbox: { rev: string; cal: string; removed: boolean; at: string }[]
@@ -107,7 +113,8 @@ export async function login(route: string, b: unknown) {
     throw Error('Sign in as the original user to sync pending edits.')
   expired.value = false
   await sync()
-  if (!state.value || expired.value) throw Error(problem.value || 'Sign in failed')
+  if (!state.value || expired.value)
+    throw Error(problem.value || 'Sign in failed')
 }
 export async function logout() {
   if (pending.value || syncing.value)
@@ -128,8 +135,10 @@ export function newId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16))
   bytes[6] = (bytes[6]! & 15) | 64
   bytes[8] = (bytes[8]! & 63) | 128
-  return Array.from(bytes, (b, i) =>
-    ([4, 6, 8, 10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0'),
+  return Array.from(
+    bytes,
+    (b, i) =>
+      ([4, 6, 8, 10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0'),
   ).join('')
 }
 
@@ -176,7 +185,12 @@ export async function sync() {
           await client.mutate(job.op)
           done.push(job.seq)
         } catch (err) {
-          if(!(err instanceof Error && 'status' in err && typeof err.status==='number')) throw err
+          if (!(
+            err instanceof Error &&
+            'status' in err &&
+            typeof err.status === 'number'
+          ))
+            throw err
           if (err.status === 410) {
             done.push(job.seq)
             warning = 'Deleted event kept in Trash.'
@@ -198,16 +212,28 @@ export async function sync() {
       problem.value = warning
       await refresh()
     }
-    if (navigator.locks) await navigator.locks.request('kalendae-sync', reconcile)
+    if (navigator.locks)
+      await navigator.locks.request('kalendae-sync', reconcile)
     else await reconcile()
     retryDelay = 2000
   } catch (cause) {
-    const err=cause instanceof Error && 'status' in cause && typeof cause.status==='number'?{status:cause.status,message:cause.message}:{status:0,message:'Offline'}
+    const err =
+      cause instanceof Error &&
+      'status' in cause &&
+      typeof cause.status === 'number'
+        ? { status: cause.status, message: cause.message }
+        : { status: 0, message: 'Offline' }
     if (err.status === 401) expired.value = true
     problem.value = err.status ? err.message : 'Offline'
     // A tab opened offline can regain connectivity without an online event.
-    if (pending.value && !expired.value &&
-        (!err.status || err.status === 408 || err.status === 429 || err.status >= 500)) {
+    if (
+      pending.value &&
+      !expired.value &&
+      (!err.status ||
+        err.status === 408 ||
+        err.status === 429 ||
+        err.status >= 500)
+    ) {
       retryTimer = setTimeout(() => {
         if (pending.value && !expired.value) void sync()
       }, retryDelay)

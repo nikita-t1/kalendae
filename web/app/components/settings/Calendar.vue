@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { CalendarDays } from 'lucide-vue-next';
-defineProps<{ labels: Record<string, string> }>();
-const { prefs, t } = usePreferences();
+import { CalendarDays } from 'lucide-vue-next'
+defineProps<{ labels: Record<string, string> }>()
+const { prefs, t } = usePreferences()
 </script>
 
 <template>
@@ -18,7 +18,9 @@ const { prefs, t } = usePreferences();
       <label
         >{{ t('Events per day cell', 'Termine pro Tag')
         }}<select v-model="prefs.chipCount">
-          <option v-for="n in [1, 2, 3, 4, 5]" :value="n">{{ n }}</option>
+          <option :key="n" v-for="n in [1, 2, 3, 4, 5]" :value="n">
+            {{ n }}
+          </option>
         </select></label
       >
     </div>

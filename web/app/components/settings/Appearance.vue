@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Palette } from 'lucide-vue-next';
-const { prefs, t } = usePreferences();
+import { Palette } from 'lucide-vue-next'
+const { prefs, t } = usePreferences()
 </script>
 
 <template>
@@ -30,7 +30,10 @@ const { prefs, t } = usePreferences();
         <option value="local">
           {{ t('Device time zone', 'Gerätezeitzone') }}
         </option>
-        <option v-for="z in ['UTC', ...Intl.supportedValuesOf('timeZone')]">
+        <option
+          :key="z"
+          v-for="z in ['UTC', ...Intl.supportedValuesOf('timeZone')]"
+        >
           {{ z }}
         </option>
       </select></label

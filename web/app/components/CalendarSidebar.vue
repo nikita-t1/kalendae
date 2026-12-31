@@ -12,26 +12,26 @@ import {
   CloudOff,
   CloudUpload,
   PanelLeft,
-} from 'lucide-vue-next';
-import { state, sync, syncing, problem, pending } from '~/repository';
-import type { Calendar } from '~~/shared/calendar';
-import type { Section } from '~/navigation';
+} from 'lucide-vue-next'
+import { state, sync, syncing, problem, pending } from '~/repository'
+import type { Calendar } from '~~/shared/calendar'
+import type { Section } from '~/navigation'
 
-defineProps<{ view: Section; labels: Record<Section, string> }>();
-const collapsed = defineModel<boolean>({ required: true });
+defineProps<{ view: Section; labels: Record<Section, string> }>()
+const collapsed = defineModel<boolean>({ required: true })
 const emit = defineEmits<{
-  create: [];
-  navigate: [section: Section];
-  manage: [calendar?: Calendar];
-  inbox: [];
-}>();
-const { t, prefs } = usePreferences();
-const { calendarList } = useCalendars();
+  create: []
+  navigate: [section: Section]
+  manage: [calendar?: Calendar]
+  inbox: []
+}>()
+const { t, prefs } = usePreferences()
+const { calendarList } = useCalendars()
 
 function toggleCalendar(id: string) {
   prefs.hidden = prefs.hidden.includes(id)
     ? prefs.hidden.filter((item) => item !== id)
-    : [...prefs.hidden, id];
+    : [...prefs.hidden, id]
 }
 </script>
 
@@ -71,8 +71,7 @@ function toggleCalendar(id: string) {
       /><span>{{ label }}</span>
     </button>
     <button class="group" @click="emit('manage')" aria-label="Add calendar">
-      <span>{{ t('My calendars', 'Meine Kalender') }}</span
-      ><Plus />
+      <span>{{ t('My calendars', 'Meine Kalender') }}</span><Plus />
     </button>
     <div v-for="c in calendarList" :key="c.id" class="row">
       <button
@@ -136,8 +135,7 @@ function toggleCalendar(id: string) {
             Array.from(
               state.user.displayName || state.user.name,
             )[0]?.toUpperCase()
-          }}</b
-        ><span>{{ labels.settings }}</span
+          }}</b><span>{{ labels.settings }}</span
         ><Settings />
       </button>
     </footer>

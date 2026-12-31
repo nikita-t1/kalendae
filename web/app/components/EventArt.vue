@@ -35,7 +35,9 @@ img {
   margin-left: auto;
 }
 @media (max-width: 860px) {
-  .card .thumbnail { order: 1; }
+  .card .thumbnail {
+    order: 1;
+  }
 }
 @media (min-width: 861px) {
   .card .thumbnail {

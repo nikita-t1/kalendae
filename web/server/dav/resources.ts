@@ -1,10 +1,15 @@
-import type {Resource} from '../utils/events'
+import type { Resource } from '../utils/events'
 import type { H3Event } from 'h3'
 import { sql } from 'drizzle-orm'
 import { access, body, db, fail, one, uuid, write } from '../utils/store'
 import { etag, parseObject, save } from '../utils/events'
 
-export async function writeResource(e: H3Event, actor: string, cal: string, name: string) {
+export async function writeResource(
+  e: H3Event,
+  actor: string,
+  cal: string,
+  name: string,
+) {
   const raw = e.method === 'PUT' ? await body(e) : null
   const result = await write(async (q) => {
     await access(q, actor, cal, 'editor')
@@ -23,15 +28,7 @@ export async function writeResource(e: H3Event, actor: string, cal: string, name
     if (!exists && raw === null) fail(404, 'Missing event')
     if (old?.deleted) fail(409, 'Restore from trash first')
     const event = raw === null ? null : parseObject(raw)
-    const saved = await save(
-      q,
-      actor,
-      cal,
-      old?.id || uuid(),
-      name,
-      old,
-      event,
-    )
+    const saved = await save(q, actor, cal, old?.id || uuid(), name, old, event)
     return { saved, created: !old }
   })
   setResponseStatus(e, result.created ? 201 : 204)

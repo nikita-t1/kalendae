@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { login, pending } from '~/repository';
-const { t } = usePreferences();
-const { busy, error, run } = useAction();
-const setup = defineModel<boolean>({ required: true });
-defineProps<{ serverError: string }>();
-const credentials = reactive({ name: '', password: '', setupToken: '' });
+import { login, pending } from '~/repository'
+const { t } = usePreferences()
+const { busy, error, run } = useAction()
+const setup = defineModel<boolean>({ required: true })
+defineProps<{ serverError: string }>()
+const credentials = reactive({ name: '', password: '', setupToken: '' })
 
 function signIn() {
   return run(async () => {
-    await login(setup.value ? 'setup' : 'login', credentials);
-    credentials.password = '';
-    credentials.setupToken = '';
-    setup.value = false;
-  });
+    await login(setup.value ? 'setup' : 'login', credentials)
+    credentials.password = ''
+    credentials.setupToken = ''
+    setup.value = false
+  })
 }
 </script>
 

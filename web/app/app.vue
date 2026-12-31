@@ -10,49 +10,57 @@ import {
   Search,
   Menu,
   X,
-} from 'lucide-vue-next';
-import { client, newId, start, sync, state, expired, enqueue } from '~/repository';
-import { sections, type Section } from '~/navigation';
-import { type Entry, type Calendar } from '~~/shared/calendar';
-import { DateTime as D } from 'luxon';
-import './style.css';
-const settings = providePreferences();
+} from 'lucide-vue-next'
+import {
+  client,
+  newId,
+  start,
+  sync,
+  state,
+  expired,
+  enqueue,
+} from '~/repository'
+import { sections, type Section } from '~/navigation'
+import { type Entry, type Calendar } from '~~/shared/calendar'
+import { DateTime as D } from 'luxon'
+import './style.css'
+const settings = providePreferences()
 const {
   prefs,
   t,
   weather: { choosePlace },
-} = settings;
-const { writable, cal } = useCalendars();
-const { run, error } = useAction();
-const eventToEdit = shallowRef<Entry>();
-const calendarToEdit = shallowRef<Calendar>();
-const panel = ref('appearance');
-const now = () => D.now().setZone(prefs.zone);
+} = settings
+const { writable, cal } = useCalendars()
+const { run, error } = useAction()
+const eventToEdit = shallowRef<Entry>()
+const calendarToEdit = shallowRef<Calendar>()
+const panel = ref('appearance')
+const now = () => D.now().setZone(prefs.zone)
 const selected = shallowRef<D>(now().startOf('day')),
-  day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')));
-const router = useRouter();
-const route = useRoute();
+  day = computed(() => selected.value.setLocale(t('en-GB', 'de-DE')))
+const router = useRouter()
+const route = useRoute()
 const view = computed(
   () => sections.find((key) => route.path === '/' + key) ?? 'calendar',
-);
+)
 const labels = computed(() => ({
   calendar: t('Calendar', 'Kalender'),
   agenda: t('Agenda', 'Terminliste'),
   trash: t('Trash', 'Papierkorb'),
   settings: t('Settings', 'Einstellungen'),
-}));
+}))
 useHead(() => ({
   title: state.value ? labels.value[view.value] + ' · kalendae' : 'kalendae',
-}));
+}))
 const collapsed = ref(false),
   drawer = ref(false),
   week = ref(false),
-  query = ref('');
+  query = ref('')
 const dialog = ref<HTMLDialogElement>(),
   modal = ref(''),
   ready = ref(false),
   setup = ref(false),
-  search = ref<HTMLInputElement>();
+  search = ref<HTMLInputElement>()
 
 const { active, deleted, days, agenda, instances, eventsOn, time } = useAgenda(
   day,
@@ -60,48 +68,48 @@ const { active, deleted, days, agenda, instances, eventsOn, time } = useAgenda(
   query,
   view,
   prefs,
-);
-useBrowserAlerts(active, settings);
+)
+useBrowserAlerts(active, settings)
 const modalOpen = (s: string) => {
-  error.value = '';
-  modal.value = s;
-  drawer.value = false;
-  nextTick(() => dialog.value?.showModal());
-};
+  error.value = ''
+  modal.value = s
+  drawer.value = false
+  nextTick(() => dialog.value?.showModal())
+}
 const close = () => {
-  dialog.value?.close();
-  modal.value = '';
-  error.value = '';
-};
+  dialog.value?.close()
+  modal.value = ''
+  error.value = ''
+}
 const goto = (section: Section) => {
-  const path = '/' + section;
-  if (route.path !== path) void router.push(path);
-  drawer.value = false;
-  query.value = '';
-};
+  const path = '/' + section
+  if (route.path !== path) void router.push(path)
+  drawer.value = false
+  query.value = ''
+}
 watch(
   () => route.path,
   () => {
-    drawer.value = false;
-    query.value = '';
-    close();
+    drawer.value = false
+    query.value = ''
+    close()
   },
-);
+)
 const shift = (n: number, month = false) => {
   selected.value =
     month && !week.value
       ? day.value.plus({ months: n })
-      : day.value.plus({ days: n * (month ? 7 : 1) });
-};
+      : day.value.plus({ days: n * (month ? 7 : 1) })
+}
 function edit(entry?: Entry) {
-  const x = state.value?.events.find((e) => e.id === entry?.id);
-  if (!x && !writable.value.length) return manage();
-  eventToEdit.value = x;
-  modalOpen('event');
+  const x = state.value?.events.find((e) => e.id === entry?.id)
+  if (!x && !writable.value.length) return manage()
+  eventToEdit.value = x
+  modalOpen('event')
 }
 function manage(calendar?: Calendar) {
-  calendarToEdit.value = calendar;
-  modalOpen('calendar');
+  calendarToEdit.value = calendar
+  modalOpen('calendar')
 }
 function change(row: Entry, kind: string, version?: string) {
   run(async () => {
@@ -113,48 +121,48 @@ function change(row: Entry, kind: string, version?: string) {
         kind,
         version,
       },
-    ]);
-    close();
-  });
+    ])
+    close()
+  })
 }
 function keypress(e: KeyboardEvent) {
-  if (!state.value || modal.value) return;
+  if (!state.value || modal.value) return
   if (view.value === 'settings') {
-    if (e.key === 'Escape') goto('calendar');
-    return;
+    if (e.key === 'Escape') goto('calendar')
+    return
   }
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-    e.preventDefault();
-    search.value?.focus();
-    return;
+    e.preventDefault()
+    search.value?.focus()
+    return
   }
-  if ((e.target as HTMLElement)?.matches('input,textarea,select')) return;
-  if (e.key === 'n') edit();
-  if (e.key === 'ArrowLeft') shift(-1);
-  if (e.key === 'ArrowRight') shift(1);
-  if (e.key === 'Escape') drawer.value = false;
+  if ((e.target as HTMLElement)?.matches('input,textarea,select')) return
+  if (e.key === 'n') edit()
+  if (e.key === 'ArrowLeft') shift(-1)
+  if (e.key === 'ArrowRight') shift(1)
+  if (e.key === 'Escape') drawer.value = false
 }
 watch(
   () => state.value?.user.id,
   (uid) => {
-    panel.value = 'appearance';
-    choosePlace(null);
-    prefs.weekNumbers = false;
+    panel.value = 'appearance'
+    choosePlace(null)
+    prefs.weekNumbers = false
     if (uid) {
       Object.assign(
         prefs,
         JSON.parse(localStorage.getItem('prefs-' + uid) || '{}'),
-      );
+      )
       if (!sections.some((key) => route.path === '/' + key)) {
-        const path = route.path.replace(/\/$/, '');
-        const home = prefs.home === 'agenda' ? '/agenda' : '/calendar';
+        const path = route.path.replace(/\/$/, '')
+        const home = prefs.home === 'agenda' ? '/agenda' : '/calendar'
         void router.replace(
           sections.some((key) => path === '/' + key) ? path : home,
-        );
+        )
       }
     }
   },
-);
+)
 watch(
   prefs,
   () => {
@@ -162,41 +170,41 @@ watch(
       localStorage.setItem(
         'prefs-' + state.value.user.id,
         JSON.stringify(prefs),
-      );
-    document.documentElement.dataset.theme = prefs.theme;
-    document.documentElement.lang = prefs.lang;
+      )
+    document.documentElement.dataset.theme = prefs.theme
+    document.documentElement.lang = prefs.lang
     selected.value = selected.value.setZone(prefs.zone, {
       keepLocalTime: true,
-    });
+    })
   },
   { immediate: true },
-);
+)
 // A reset server can reject the session from a previous IndexedDB snapshot.
 async function checkSetup() {
   try {
-    setup.value = (await client.setupStatus()).required;
+    setup.value = (await client.setupStatus()).required
   } catch {
-    error.value = t('Server unavailable', 'Server nicht erreichbar');
+    error.value = t('Server unavailable', 'Server nicht erreichbar')
   }
 }
 watch(expired, (signedOut) => {
-  if (signedOut) void checkSetup();
-});
+  if (signedOut) void checkSetup()
+})
 onMounted(async () => {
-  window.addEventListener('keydown', keypress);
-  await start();
-  if (!state.value) await checkSetup();
-  ready.value = true;
-});
-onUnmounted(() => window.removeEventListener('keydown', keypress));
+  window.addEventListener('keydown', keypress)
+  await start()
+  if (!state.value) await checkSetup()
+  ready.value = true
+})
+onUnmounted(() => window.removeEventListener('keydown', keypress))
 
 function dismissInbox() {
   return run(async () => {
-    const latest = state.value?.inbox[0];
-    if (latest) await client.dismiss({ rev: latest.rev });
-    await sync();
-    close();
-  });
+    const latest = state.value?.inbox[0]
+    if (latest) await client.dismiss({ rev: latest.rev })
+    await sync()
+    close()
+  })
 }
 </script>
 
@@ -243,13 +251,12 @@ function dismissInbox() {
         <button
           class="today"
           @click="
-            selected = now().startOf('day');
-            goto('calendar');
+            selected = now().startOf('day')
+            goto('calendar')
           "
           aria-label="Today"
         >
-          <span>{{ t('Today', 'Heute') }}</span
-          ><CalendarCheck class="phone" />
+          <span>{{ t('Today', 'Heute') }}</span><CalendarCheck class="phone" />
         </button>
         <div class="search">
           <Search /><input
@@ -302,8 +309,7 @@ function dismissInbox() {
           ><button v-for="o in instances" :key="o.id + o.a" @click="edit(o)">
             {{ o.a.toFormat('dd LLL yyyy') }} ·
             {{ o.day ? t('All day', 'Ganztägig') : time(o.a) }}
-            <strong>{{ o.title }}</strong
-            ><CloudUpload v-if="o.pending" />
+            <strong>{{ o.title }}</strong><CloudUpload v-if="o.pending" />
             <EventArt :title="o.title" />
           </button>
           <p v-if="!instances.length">

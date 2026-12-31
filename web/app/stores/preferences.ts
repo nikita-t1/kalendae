@@ -20,6 +20,6 @@ export const usePreferencesStore = defineStore('preferences', () => {
     weekends: false,
     hidden: [] as string[],
     alerts: false,
-  });
+  })
   return { prefs }
 })

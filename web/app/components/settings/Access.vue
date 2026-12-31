@@ -1,39 +1,39 @@
 <script setup lang="ts">
-import { Bell, ShieldCheck, LogOut } from 'lucide-vue-next';
-import { api, logout } from '~/repository';
-const { prefs, t } = usePreferences();
-const { cal } = useCalendars();
-const { error, run } = useAction();
-const { accessList, refreshAccess } = useAccess();
-const secret = ref('');
-onMounted(() => run(refreshAccess));
+import { Bell, ShieldCheck, LogOut } from 'lucide-vue-next'
+import { api, logout } from '~/repository'
+const { prefs, t } = usePreferences()
+const { cal } = useCalendars()
+const { error, run } = useAction()
+const { accessList, refreshAccess } = useAccess()
+const secret = ref('')
+onMounted(() => run(refreshAccess))
 async function toggleAlerts() {
   if (prefs.alerts) {
-    prefs.alerts = false;
-    return;
+    prefs.alerts = false
+    return
   }
   if (!('Notification' in window) || !('serviceWorker' in navigator))
     throw Error(
       t('Notifications unavailable', 'Benachrichtigungen nicht verfügbar'),
-    );
-  prefs.alerts = (await Notification.requestPermission()) === 'granted';
+    )
+  prefs.alerts = (await Notification.requestPermission()) === 'granted'
   if (!prefs.alerts)
-    throw Error(t('Notifications blocked', 'Benachrichtigungen blockiert'));
+    throw Error(t('Notifications blocked', 'Benachrichtigungen blockiert'))
 }
 
 function createPassword() {
   return run(async () => {
-    const password = await api('passwords', { label: 'Thunderbird' });
-    secret.value = password.token;
-    await refreshAccess();
-  });
+    const password = await api('passwords', { label: 'Thunderbird' })
+    secret.value = password.token
+    await refreshAccess()
+  })
 }
 
 function revoke(key: string) {
   return run(async () => {
-    await api('revoke', { key });
-    await refreshAccess();
-  });
+    await api('revoke', { key })
+    await refreshAccess()
+  })
 }
 </script>
 

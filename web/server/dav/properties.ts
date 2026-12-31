@@ -1,4 +1,4 @@
-import type {Resource} from '../utils/events'
+import type { Resource } from '../utils/events'
 import type { H3Event } from 'h3'
 import { sql } from 'drizzle-orm'
 import { DateTime } from 'luxon'
@@ -12,10 +12,21 @@ export const safeName = /^[a-zA-Z0-9._@+-]{1,250}\.ics$/
 interface DavTarget {
   area?: string
   name?: string
-  calendar?: { id: string; rev: string; name: string; owner: string; role: string; color: string }
+  calendar?: {
+    id: string
+    rev: string
+    name: string
+    owner: string
+    role: string
+    color: string
+  }
 }
 
-export async function properties(e: H3Event, user: { id: string; name: string }, target: DavTarget) {
+export async function properties(
+  e: H3Event,
+  user: { id: string; name: string },
+  target: DavTarget,
+) {
   const { area, name, calendar: c } = target
   const root = '/dav/'
   const principal = root + 'principals/' + user.id + '/'
@@ -61,9 +72,7 @@ export async function properties(e: H3Event, user: { id: string; name: string },
         'c:supported-calendar-component-set': '<c:comp name="VEVENT"/>',
         'd:current-user-privilege-set':
           '<d:privilege><d:read/></d:privilege>' +
-          (x.role === 'viewer'
-            ? ''
-            : '<d:privilege><d:write/></d:privilege>'),
+          (x.role === 'viewer' ? '' : '<d:privilege><d:write/></d:privilege>'),
       },
       want,
     )
@@ -110,8 +119,7 @@ export async function properties(e: H3Event, user: { id: string; name: string },
     }
   if (name) requested.add(name)
   const subset = requested.size > 0
-  const range =
-    report?.filter?.['comp-filter']?.['comp-filter']?.['time-range']
+  const range = report?.filter?.['comp-filter']?.['comp-filter']?.['time-range']
   const date = (v: string) => DateTime.fromISO(v, { zone: 'utc' })
   const rows = await many<Resource>(
     db,

@@ -1,17 +1,17 @@
 export function useAction() {
-  const busy = ref(false);
-  const error = ref('');
+  const busy = ref(false)
+  const error = ref('')
   async function run(fn: () => Promise<unknown>) {
-    if (busy.value) return;
-    busy.value = true;
-    error.value = '';
+    if (busy.value) return
+    busy.value = true
+    error.value = ''
     try {
-      await fn();
+      await fn()
     } catch (err) {
-      error.value = err instanceof Error ? err.message : 'Error';
+      error.value = err instanceof Error ? err.message : 'Error'
     } finally {
-      busy.value = false;
+      busy.value = false
     }
   }
-  return { busy, error, run };
+  return { busy, error, run }
 }

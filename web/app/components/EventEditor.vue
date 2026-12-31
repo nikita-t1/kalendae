@@ -1,22 +1,22 @@
 <script setup lang="ts">
-import { Trash2, Copy } from 'lucide-vue-next';
-import { client, pending, sync, newId, enqueue } from '~/repository';
-import { fields, editEvent, type Entry } from '~~/shared/calendar';
-import { DateTime as D } from 'luxon';
-import ReminderList from '~/ReminderList.vue';
-const { prefs, t } = usePreferences();
-const { cal, writable, calendarList } = useCalendars();
-const { busy, error, run } = useAction();
-const props = defineProps<{ entry?: Entry; day: D }>();
+import { Trash2, Copy } from 'lucide-vue-next'
+import { client, pending, sync, newId, enqueue } from '~/repository'
+import { fields, editEvent, type Entry } from '~~/shared/calendar'
+import { DateTime as D } from 'luxon'
+import ReminderList from '~/ReminderList.vue'
+const { prefs, t } = usePreferences()
+const { cal, writable, calendarList } = useCalendars()
+const { busy, error, run } = useAction()
+const props = defineProps<{ entry?: Entry; day: D }>()
 const emit = defineEmits<{
-  close: [];
-  change: [entry: Entry, kind: string, version?: string];
-}>();
-const future=ref(false)
-const boundary=ref(props.day.toISODate()!)
-const allDay = ref(props.entry?.start.length === 10);
-const original = shallowRef(props.entry);
-const versions = ref<{ rev: string; at: string }[]>([]);
+  close: []
+  change: [entry: Entry, kind: string, version?: string]
+}>()
+const future = ref(false)
+const boundary = ref(props.day.toISODate()!)
+const allDay = ref(props.entry?.start.length === 10)
+const original = shallowRef(props.entry)
+const versions = ref<{ rev: string; at: string }[]>([])
 
 const repeatRules = computed<Record<string, string>>(() => ({
   '': t('Does not repeat', 'Keine Wiederholung'),
@@ -26,13 +26,13 @@ const repeatRules = computed<Record<string, string>>(() => ({
   'FREQ=WEEKLY;INTERVAL=2': t('Every two weeks', 'Alle zwei Wochen'),
   'FREQ=MONTHLY': t('Monthly', 'Monatlich'),
   'FREQ=YEARLY': t('Yearly', 'Jährlich'),
-}));
-const iso = (d: D) => d.toFormat("yyyy-MM-dd'T'HH:mm");
+}))
+const iso = (d: D) => d.toFormat("yyyy-MM-dd'T'HH:mm")
 function initialDraft() {
-  const x = props.entry;
+  const x = props.entry
   const d = props.day
     .setZone(D.local().zoneName, { keepLocalTime: true })
-    .set({ hour: prefs.hour });
+    .set({ hour: prefs.hour })
   const data = x || {
     title: '',
     calendarId: (
@@ -46,56 +46,64 @@ function initialDraft() {
     notes: '',
     location: '',
     url: '',
-  };
+  }
   return {
     ...data,
     reminders: [...(x?.reminders ?? prefs.defaultReminders)],
     start: data.start.slice(0, 16),
     end: data.end.slice(0, 16),
-  };
+  }
 }
-const draft = reactive(initialDraft());
-const customRule = ref(!Object.hasOwn(repeatRules.value, draft.rule));
+const draft = reactive(initialDraft())
+const customRule = ref(!Object.hasOwn(repeatRules.value, draft.rule))
 const repeat = computed({
   get: () => (customRule.value ? 'custom' : draft.rule),
   set: (v: string) => {
-    customRule.value = v === 'custom';
-    draft.rule = customRule.value ? '' : v;
+    customRule.value = v === 'custom'
+    draft.rule = customRule.value ? '' : v
   },
-});
+})
 
 function toggleDay() {
-  const d = draft;
-  const start = D.fromISO(d.start.slice(0, 10)).set({ hour: prefs.hour });
-  if (!start.isValid) return;
-  d.start = allDay.value ? start.toISODate() : iso(start);
+  const d = draft
+  const start = D.fromISO(d.start.slice(0, 10)).set({ hour: prefs.hour })
+  if (!start.isValid) return
+  d.start = allDay.value ? start.toISODate() : iso(start)
   d.end = allDay.value
     ? start.plus({ days: 1 }).toISODate()
-    : iso(start.plus({ minutes: prefs.minutes }));
-  if (!allDay.value && !d.zone) d.zone = D.local().zoneName;
+    : iso(start.plus({ minutes: prefs.minutes }))
+  if (!allDay.value && !d.zone) d.zone = D.local().zoneName
 }
 function save() {
   run(async () => {
     const x = original.value,
       d = draft,
-      uid = x?.id || newId();
+      uid = x?.id || newId()
     const changes = fields.parse({
       ...d,
       zone: allDay.value ? '' : d.zone,
       start: d.start + (allDay.value ? '' : ':00'),
       end: d.end + (allDay.value ? '' : ':00'),
-    });
-    editEvent(x?.uid || uid + '@kalendae', changes, x?.ics);
+    })
+    editEvent(x?.uid || uid + '@kalendae', changes, x?.ics)
     const patch = Object.fromEntries(
       Object.entries(changes).filter(
         ([k, v]) =>
           !x || JSON.stringify(x[k as keyof Entry]) !== JSON.stringify(v),
       ),
-    );
-    if(x && (future.value || x.calendarId!==d.calendarId)){
-      if(pending.value) throw Error(t('Sync first','Zuerst synchronisieren'))
-      await client.mutate({id:x.id,calendarId:x.calendarId,kind:'update',opId:newId(),changes:patch,
-        moveTo:x.calendarId!==d.calendarId?d.calendarId:undefined,futureFrom:future.value?boundary.value:undefined,expectedRev:x.rev})
+    )
+    if (x && (future.value || x.calendarId !== d.calendarId)) {
+      if (pending.value) throw Error(t('Sync first', 'Zuerst synchronisieren'))
+      await client.mutate({
+        id: x.id,
+        calendarId: x.calendarId,
+        kind: 'update',
+        opId: newId(),
+        changes: patch,
+        moveTo: x.calendarId !== d.calendarId ? d.calendarId : undefined,
+        futureFrom: future.value ? boundary.value : undefined,
+        expectedRev: x.rev,
+      })
       await sync()
       emit('close')
       return
@@ -108,16 +116,15 @@ function save() {
         kind: x ? 'update' : 'create',
         changes: patch,
       },
-    ]);
-    emit('close');
-  });
+    ])
+    emit('close')
+  })
 }
 
 function showHistory() {
   return run(async () => {
-    if (original.value)
-      versions.value = await client.history(original.value.id);
-  });
+    if (original.value) versions.value = await client.history(original.value.id)
+  })
 }
 </script>
 
@@ -137,7 +144,13 @@ function showHistory() {
       <label
         >{{ t('Calendar', 'Kalender')
         }}<select v-model="draft.calendarId" :disabled="future">
-          <option v-for="c in original && cal(original.calendarId).role==='viewer' ? calendarList : writable" :value="c.id">
+          <option
+            :key="c.id"
+            v-for="c in original && cal(original.calendarId).role === 'viewer'
+              ? calendarList
+              : writable"
+            :value="c.id"
+          >
             {{ c.name }}
           </option>
         </select></label
@@ -186,9 +199,22 @@ function showHistory() {
           required
           placeholder="FREQ=WEEKLY;COUNT=4"
       /></label>
-      <template v-if="original?.rule && original.calendarId===draft.calendarId">
-        <label class="line"><input type="checkbox" v-model="future">{{ t('This and future occurrences','Diese und folgende Termine') }}</label>
-        <label v-if="future">{{ t('From a later occurrence (series dates above)','Ab einem späteren Termin (Seriendaten oben)') }}<input type="date" required v-model="boundary"></label>
+      <template
+        v-if="original?.rule && original.calendarId === draft.calendarId"
+      >
+        <label class="line"
+          ><input type="checkbox" v-model="future" />{{
+            t('This and future occurrences', 'Diese und folgende Termine')
+          }}</label
+        >
+        <label v-if="future"
+          >{{
+            t(
+              'From a later occurrence (series dates above)',
+              'Ab einem späteren Termin (Seriendaten oben)',
+            )
+          }}<input type="date" required v-model="boundary"
+        /></label>
       </template>
       <small v-if="original?.rule && !future">{{
         t(

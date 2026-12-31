@@ -300,3 +300,7 @@ L1. All 13 tables are mapped, including resource JSON and the membership relatio
 ## type event rows and narrow request and error handling
 
 L2. Replaced explicit any annotations in app and server sources with typed rows, field patches, unknown inputs and error narrowing. Raw PostgreSQL helpers still default to driver rows, and mobile wire data still uses JSON. Nuxt typecheck and unit tests passed.
+
+## enforce ESLint and Prettier in CI
+
+L3. Added npm run lint and npm run format for application, server and shared source, excluding generated clients. Added stable Vue keys. Lint, formatting checks, Nuxt typecheck and unit tests passed locally.

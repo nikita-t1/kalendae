@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Download } from 'lucide-vue-next';
-const { t } = usePreferences();
-const { calendarList } = useCalendars();
+import { Download } from 'lucide-vue-next'
+const { t } = usePreferences()
+const { calendarList } = useCalendars()
 </script>
 
 <template>

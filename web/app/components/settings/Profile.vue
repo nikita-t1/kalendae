@@ -1,53 +1,53 @@
 <script setup lang="ts">
-import { UserRound } from 'lucide-vue-next';
-import { api, sync, state } from '~/repository';
-const { t } = usePreferences();
-const { busy, error, run } = useAction();
-const passwordMessage = ref('');
-const profileMessage = ref('');
-const displayName = ref('');
-const avatarColor = ref('#3F51B5');
+import { UserRound } from 'lucide-vue-next'
+import { api, sync, state } from '~/repository'
+const { t } = usePreferences()
+const { busy, error, run } = useAction()
+const passwordMessage = ref('')
+const profileMessage = ref('')
+const displayName = ref('')
+const avatarColor = ref('#3F51B5')
 const avatarColors = computed(() => ({
   '#3F51B5': 'Indigo',
   '#008577': t('Teal', 'Petrol'),
   '#C2410C': 'Orange',
   '#BE185D': 'Pink',
   '#7E22CE': t('Purple', 'Violett'),
-}));
+}))
 watch(
   () => state.value?.user.id,
   () => {
-    displayName.value = state.value?.user.displayName || '';
-    avatarColor.value = state.value?.user.avatarColor || '#3F51B5';
-    passwordMessage.value = profileMessage.value = '';
+    displayName.value = state.value?.user.displayName || ''
+    avatarColor.value = state.value?.user.avatarColor || '#3F51B5'
+    passwordMessage.value = profileMessage.value = ''
   },
   { immediate: true },
-);
+)
 function saveProfile() {
-  profileMessage.value = '';
+  profileMessage.value = ''
   void run(async () => {
     await api('profile', {
       displayName: displayName.value.trim(),
       avatarColor: avatarColor.value,
-    });
-    await sync();
-    profileMessage.value = t('Profile saved', 'Profil gespeichert');
-  });
+    })
+    await sync()
+    profileMessage.value = t('Profile saved', 'Profil gespeichert')
+  })
 }
 function submitPassword(event: Event) {
-  const form = event.currentTarget as HTMLFormElement;
-  const fields = new FormData(form);
-  passwordMessage.value = '';
+  const form = event.currentTarget as HTMLFormElement
+  const fields = new FormData(form)
+  passwordMessage.value = ''
   void run(async () => {
     if (fields.get('newPassword') !== fields.get('confirmPassword'))
       throw Error(
         t('Passwords do not match', 'Passwörter stimmen nicht überein'),
-      );
+      )
     try {
       await api('password', {
         currentPassword: fields.get('currentPassword'),
         newPassword: fields.get('newPassword'),
-      });
+      })
     } catch (err) {
       throw Error(
         err instanceof Error && 'status' in err && err.status === 403
@@ -56,11 +56,12 @@ function submitPassword(event: Event) {
               'Could not change password. Check your connection and sign-in.',
               'Passwortänderung fehlgeschlagen. Verbindung und Anmeldung prüfen.',
             ),
-      );
+        { cause: err },
+      )
     }
-    form.reset();
-    passwordMessage.value = t('Password changed', 'Passwort geändert');
-  });
+    form.reset()
+    passwordMessage.value = t('Password changed', 'Passwort geändert')
+  })
 }
 </script>
 
@@ -94,7 +95,7 @@ function submitPassword(event: Event) {
       <label
         >{{ t('Avatar color', 'Avatarfarbe') }}
         <select v-model="avatarColor" :disabled="busy">
-          <option v-for="(label, hex) in avatarColors" :value="hex">
+          <option :key="hex" v-for="(label, hex) in avatarColors" :value="hex">
             {{ label }}
           </option>
         </select>

@@ -10,12 +10,12 @@ import {
   UserRound,
   Users,
   ArrowLeft,
-} from 'lucide-vue-next';
-import { state } from '~/repository';
-const { t } = usePreferences();
-defineProps<{ labels: Record<string, string> }>();
-const emit = defineEmits<{ back: [] }>();
-const panel = defineModel<string>({ required: true });
+} from 'lucide-vue-next'
+import { state } from '~/repository'
+const { t } = usePreferences()
+defineProps<{ labels: Record<string, string> }>()
+const emit = defineEmits<{ back: [] }>()
+const panel = defineModel<string>({ required: true })
 const panels = computed(() => [
   { id: 'profile', icon: UserRound, label: t('Profile', 'Profil') },
   {
@@ -44,19 +44,26 @@ const panels = computed(() => [
     ? [{ id: 'household', icon: Users, label: t('Household', 'Haushalt') }]
     : []),
   { id: 'info', icon: Info, label: 'Info' },
-]);
+])
 </script>
 
 <template>
-  <section v-if="state" class="workspace settings-page overflow-y-auto bg-[var(--canvas)]">
+  <section
+    v-if="state"
+    class="workspace settings-page overflow-y-auto bg-[var(--canvas)]"
+  >
     <header class="mx-auto w-full max-w-[1100px]">
       <button @click="emit('back')" :aria-label="labels.calendar">
         <ArrowLeft />
       </button>
       <h1>{{ labels.settings }}</h1>
-      <span class="ml-auto max-w-[34%] overflow-hidden text-ellipsis">{{ state.user.displayName || state.user.name }}</span>
+      <span class="ml-auto max-w-[34%] overflow-hidden text-ellipsis">{{
+        state.user.displayName || state.user.name
+      }}</span>
     </header>
-    <main class="preferences mx-auto grid w-full max-w-[1100px] grid-cols-[220px_minmax(0,1fr)] items-start gap-x-6 gap-y-3 pb-4">
+    <main
+      class="preferences mx-auto grid w-full max-w-[1100px] grid-cols-[220px_minmax(0,1fr)] items-start gap-x-6 gap-y-3 pb-4"
+    >
       <nav class="grid gap-0.5" :aria-label="labels.settings">
         <button
           v-for="item in panels"
@@ -72,7 +79,7 @@ const panels = computed(() => [
         :aria-label="labels.settings"
         v-model="panel"
       >
-        <option v-for="item in panels" :value="item.id">
+        <option :key="item.id" v-for="item in panels" :value="item.id">
           {{ item.label }}
         </option>
       </select>
