@@ -1,3 +1,4 @@
+import type {Resource} from '../utils/events'
 import type { H3Event } from 'h3'
 import { sql } from 'drizzle-orm'
 import { access, body, db, fail, one, uuid, write } from '../utils/store'
@@ -7,7 +8,7 @@ export async function writeResource(e: H3Event, actor: string, cal: string, name
   const raw = e.method === 'PUT' ? await body(e) : null
   const result = await write(async (q) => {
     await access(q, actor, cal, 'editor')
-    const old = await one(
+    const old = await one<Resource>(
       q,
       sql`select * from resources where cal=${cal} and href=${name}`,
     )
@@ -39,7 +40,7 @@ export async function writeResource(e: H3Event, actor: string, cal: string, name
 }
 
 export async function readResource(e: H3Event, cal: string, name: string) {
-  const r = await one(
+  const r = await one<Resource>(
     db,
     sql`select * from resources where cal=${cal} and href=${name} and deleted is null`,
   )

@@ -48,9 +48,9 @@ function submitPassword(event: Event) {
         currentPassword: fields.get('currentPassword'),
         newPassword: fields.get('newPassword'),
       });
-    } catch (err: any) {
+    } catch (err) {
       throw Error(
-        err.status === 403
+        err instanceof Error && 'status' in err && err.status === 403
           ? t('Incorrect current password', 'Das aktuelle Passwort ist falsch')
           : t(
               'Could not change password. Check your connection and sign-in.',

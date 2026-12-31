@@ -2,18 +2,20 @@ import zones from '../zones.json'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { fields, splitSeries, editEvent, readEvent } from '../../shared/calendar'
-import { access, fail, id, many, one, uuid, type DB } from './store'
+import { access, fail, id, many, one, returning, type DB } from './store'
 
-export const asEntry = (r: any) => ({
+// Raw pg queries expose bigint revisions as decimal strings.
+export type Resource=Omit<typeof import('../database/schema').resources.$inferSelect,'rev'|'data'> & {rev:string;data:ReturnType<typeof readEvent>['data']}
+export const asEntry = (r: Resource) => ({
   ...r.data,
   id: r.id,
   uid: r.uid,
   rev: r.rev,
   calendarId: r.cal,
   ics: r.ics,
-  deleted: r.deleted,
+  deleted: r.deleted?.toISOString(),
 })
-export const etag = (r: any) => '"' + r.id + '-' + r.rev + '"'
+export const etag = (r: Pick<Resource,'id'|'rev'>) => '"' + r.id + '-' + r.rev + '"'
 function checked<T>(fn: () => T) {
   try {
     return fn()
@@ -27,7 +29,7 @@ export async function save(
   cal: string,
   resource: string,
   href: string,
-  old: any,
+  old: Resource|null|undefined,
   event: ReturnType<typeof readEvent> | null,
 ) {
   if (event?.data.zone && event.data.zone !== 'UTC') {
@@ -43,7 +45,7 @@ export async function save(
     }
   }
   if (!old && !event) return fail(404, 'Unknown event')
-  const { rev } = await one(
+  const { rev } = await returning<{rev:string}>(
     q,
     sql`insert into journal(cal,resource,href,removed,actor) values(${cal},${resource},${href},${!event},${actor}) returning rev`,
   )
@@ -57,23 +59,23 @@ export async function save(
         sql`insert into history values(${old.rev},${old.id},${old.ics},now())`,
       )
     if (!event)
-      return one(
+      return returning<Resource>(
         q,
         sql`update resources set rev=${rev},deleted=now() where id=${resource} returning *`,
       )
     if (old.uid !== event.uid) fail(409, 'UID mismatch')
-    return one(
+    return returning<Resource>(
       q,
       sql`update resources set rev=${rev},deleted=null,ics=${event.ics},data=${JSON.stringify(event.data)} where id=${resource} returning *`,
     )
   }
-  return one(
+  return returning<Resource>(
     q,
     sql`insert into resources(id,cal,href,uid,ics,data,rev) values(${resource},${cal},${href},${event!.uid},${event!.ics},${JSON.stringify(event!.data)},${rev}) returning *`,
   )
 }
 export const parseObject = (raw: string) => checked(() => readEvent(raw))
-export async function mutate(q: DB, actor: string, b: any) {
+export async function mutate(q: DB, actor: string, b: Record<string,unknown>) {
   const cal = id.parse(b.calendarId),
     resource = id.parse(b.id),
     op = id.parse(b.opId)
@@ -82,7 +84,7 @@ export async function mutate(q: DB, actor: string, b: any) {
     q,
     sql`select * from receipts where actor=${actor} and op=${op}`,
   )
-  const old = await one(
+  const old = await one<Resource>(
     q,
     sql`select * from resources where id=${resource} and cal=${cal}`,
   )
@@ -106,12 +108,12 @@ export async function mutate(q: DB, actor: string, b: any) {
     if (!row) fail(404, 'Unknown version')
     event = parseObject(row.ics)
   } else if (kind !== 'delete') {
-    if (b.ics && kind === 'create') event = parseObject(b.ics)
+    if (b.ics && kind === 'create') event = parseObject(z.string().parse(b.ics))
     else {
       const patch = z.record(z.string(), z.unknown()).parse(b.changes)
       const data = fields.parse({ ...old?.data, ...patch })
       if (b.futureFrom !== undefined) {
-        if(kind!=='update'||old.rev!==b.expectedRev) fail(409,'Refresh before splitting')
+        if(!old||kind!=='update'||old.rev!==b.expectedRev) fail(409,'Refresh before splitting')
         const date=z.string().date().parse(b.futureFrom)
         const split=checked(()=>splitSeries(old.ics,date,data,op+'@kalendae'))
         await save(q,actor,cal,op,op+'.ics',null,split.future)
@@ -123,10 +125,10 @@ export async function mutate(q: DB, actor: string, b: any) {
   }
   if(b.moveTo !== undefined) {
     const target=id.parse(b.moveTo)
-    if(kind!=='update'||target===cal||b.futureFrom!==undefined||old.rev!==b.expectedRev)
+    if(!old||kind!=='update'||target===cal||b.futureFrom!==undefined||old.rev!==b.expectedRev)
       fail(409,'Refresh before moving a series')
     await access(q,actor,target,'editor')
-    const priorTarget=await one(q,sql`select * from resources where cal=${target} and uid=${old.uid}`)
+    const priorTarget=await one<Resource>(q,sql`select * from resources where cal=${target} and uid=${old.uid}`)
     if(priorTarget && !priorTarget.deleted) fail(409,'UID already exists')
     await save(q,actor,target,priorTarget?.id??op,priorTarget?.href??op+'.ics',priorTarget,event)
     event=null
@@ -145,7 +147,7 @@ export async function mutate(q: DB, actor: string, b: any) {
 }
 export async function snapshot(q: DB, actor: string) {
   return (
-    await many(
+    await many<Resource>(
       q,
       sql`select r.* from resources r join calendars c on c.id=r.cal left join members m on m.cal=r.cal and m.who=${actor} where (c.owner=${actor} or m.who is not null) and r.ics<>'' order by r.rev`,
     )

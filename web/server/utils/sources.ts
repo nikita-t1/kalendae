@@ -1,3 +1,4 @@
+import type {Resource} from '../utils/events'
 import { lookup } from 'node:dns/promises'
 import { get } from 'node:https'
 import ipaddr from 'ipaddr.js'
@@ -119,7 +120,7 @@ async function items(s: Source): Promise<Item[]> {
   return [...rows.values()]
 }
 async function apply(q: DB, actor: string, cal: string, entries: Item[]) {
-  const rows = await many(q, sql`select * from resources where cal=${cal}`)
+  const rows = await many<Resource>(q, sql`select * from resources where cal=${cal}`)
   const existing = new Map(rows.map((r) => [r.uid, r]))
   for (const row of entries) {
     const old = existing.get(row.uid)
@@ -140,7 +141,7 @@ async function apply(q: DB, actor: string, cal: string, entries: Item[]) {
     sql`update sources set checked=now(),failed=false where cal=${cal}`,
   )
 }
-export async function subscribe(actor: string, input: any) {
+export async function subscribe(actor: string, input: Record<string,unknown>) {
   const source = spec.parse(input),
     name = z.string().trim().min(1).max(100).parse(input.name)
   const entries = await items(source).catch(() =>

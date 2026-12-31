@@ -1,7 +1,7 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
 import { fail } from '../utils/store'
 
-export const xml = (value: any) =>
+export const xml = (value: unknown) =>
   String(value)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')

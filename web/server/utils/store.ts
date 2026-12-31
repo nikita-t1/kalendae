@@ -1,6 +1,6 @@
 import * as schema from '../database/schema'
 import { allowedOrigin } from './origin'
-import { Pool } from 'pg'
+import { Pool, type QueryResultRow } from 'pg'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { sql } from 'drizzle-orm'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
@@ -18,7 +18,7 @@ export const loginName = z
   .toLowerCase()
   .regex(/^[a-z0-9][a-z0-9_.-]{1,63}$/)
 export const color = z.string().regex(/^#[0-9a-f]{6}$/i)
-export const fail = (statusCode: number, statusMessage: string): never => {
+export function fail(statusCode: number, statusMessage: string): never {
   throw createError({ statusCode, statusMessage })
 }
 export const origin = () =>
@@ -32,11 +32,16 @@ const pool = new Pool({
 pool.on('error', () => console.error('Database connection lost'))
 export const db = drizzle(pool,{schema})
 export type DB = Pick<typeof db, 'execute'>
-export async function many(q: DB, query: ReturnType<typeof sql>) {
-  return (await q.execute(query)).rows as any[]
+export async function many<T extends QueryResultRow=QueryResultRow>(q: DB, query: ReturnType<typeof sql>) {
+  return (await q.execute(query)).rows as T[]
 }
-export async function one(q: DB, query: ReturnType<typeof sql>) {
-  return (await many(q, query))[0]
+export async function one<T extends QueryResultRow=QueryResultRow>(q: DB, query: ReturnType<typeof sql>) {
+  return (await many<T>(q, query))[0]
+}
+export async function returning<T extends QueryResultRow>(q:DB,query:ReturnType<typeof sql>){
+ const row=await one<T>(q,query)
+ if(!row) throw Error('Expected a returned row')
+ return row
 }
 export function write<T>(fn: (q: DB) => Promise<T>) {
   return db.transaction(async (q) => {
@@ -103,7 +108,7 @@ const accountPassword = z.string().min(12).max(256)
 function hashPassword(password: string) {
   return hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 })
 }
-export async function changePassword(e: H3Event, user: { id: string; key: string }, b: any) {
+export async function changePassword(e: H3Event, user: { id: string; key: string }, b: Record<string,unknown>) {
   limit(e)
   const current = z.string().max(256).parse(b.currentPassword)
   const next = accountPassword.parse(b.newPassword)
@@ -120,7 +125,7 @@ export async function changePassword(e: H3Event, user: { id: string; key: string
     return { ok: true }
   })
 }
-export async function register(q: DB, b: any, admin = false) {
+export async function register(q: DB, b: Record<string,unknown>, admin = false) {
   const name = loginName.parse(b.name)
   const uid = uuid(), pass = await hashPassword(accountPassword.parse(b.password))
   await q.execute(
@@ -140,10 +145,10 @@ export function limit(e: H3Event) {
   times.push(now)
   failures.set(k, times)
 }
-export async function login(e: H3Event, b: any) {
+export async function login(e: H3Event, b: Record<string,unknown>) {
   limit(e)
   const name = loginName.parse(b.name)
-  const a = await one(
+  const a = await one<{id:string;name:string;admin:boolean;password:string}>(
     db,
     sql`select * from accounts where name=${name} and not disabled`,
   )
@@ -153,7 +158,7 @@ export async function login(e: H3Event, b: any) {
 }
 export async function issue(
   e: H3Event,
-  user: any,
+  user: {id:string; name:string; admin:boolean; password?:string},
   kind: 'dav' | 'mobile' | 'web',
   label: string,
 ) {
@@ -194,7 +199,7 @@ export async function auth(e: H3Event, dav = false) {
   const kind = dav ? 'dav' : bearer ? 'mobile' : 'web'
   const a =
     key &&
-    (await one(
+    (await one<{id:string;name:string;admin:boolean;display_name:string;avatar_color:string;key:string}>(
       db,
       sql`select a.id,a.name,a.admin,a.display_name,a.avatar_color,s.key from sessions s join accounts a on a.id=s.user_id where s.key=${digest(key)} and s.kind=${kind} and s.expires>now() and not a.disabled`,
     ))
@@ -210,7 +215,7 @@ export async function auth(e: H3Event, dav = false) {
   return a
 }
 export function calendars(q: DB, user: string) {
-  return many(
+  return many<{id:string;owner:string;name:string;color:string;rev:string;role:string;source:string|null;checked:Date|null;failed:boolean|null}>(
     q,
     sql`select c.*,s.checked,s.failed,s.config->>'type' as source,case when s.cal is not null then 'viewer' when c.owner=${user} then 'owner' else m.role end role from calendars c left join sources s on s.cal=c.id left join members m on m.cal=c.id and m.who=${user} where c.owner=${user} or m.who is not null order by c.name,c.id`,
   )
@@ -240,11 +245,13 @@ export async function body(e: H3Event) {
   }
   return Buffer.concat(chunks).toString('utf8')
 }
-export function safeError(err: any): never {
+export function safeError(err: unknown): never {
   if (err instanceof z.ZodError || err instanceof SyntaxError)
     return fail(400, 'Invalid input')
-  if (err?.statusCode) throw err
-  if ((err.cause || err).code === '23505') return fail(409, 'Already exists')
-  console.error('Internal failure', err?.name, err.cause?.code || err.code)
+  if (err instanceof Error && 'statusCode' in err) throw err
+  const cause=err instanceof Error && err.cause ? err.cause : err
+  const code=cause instanceof Error && 'code' in cause ? cause.code : undefined
+  if (code==='23505') return fail(409,'Already exists')
+  console.error('Internal failure',err instanceof Error ? err.name : 'Unknown',code)
   return fail(500, 'Internal failure')
 }

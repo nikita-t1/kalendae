@@ -1,3 +1,4 @@
+import type {Resource} from '../utils/events'
 import type { H3Event } from 'h3'
 import { sql } from 'drizzle-orm'
 import { DateTime } from 'luxon'
@@ -112,7 +113,7 @@ export async function properties(e: H3Event, user: { id: string; name: string },
   const range =
     report?.filter?.['comp-filter']?.['comp-filter']?.['time-range']
   const date = (v: string) => DateTime.fromISO(v, { zone: 'utc' })
-  const rows = await many(
+  const rows = await many<Resource>(
     db,
     sql`select * from resources where cal=${c.id} and rev>${since} order by rev`,
   )

@@ -296,3 +296,7 @@ C10. Agenda pages by year, expands recurrence and opens the selected day. Search
 ## map PostgreSQL tables and relations with Drizzle
 
 L1. All 13 tables are mapped, including resource JSON and the membership relations. The household query uses the typed schema. Existing startup migrations remain authoritative. Nuxt typecheck and unit tests passed.
+
+## type event rows and narrow request and error handling
+
+L2. Replaced explicit any annotations in app and server sources with typed rows, field patches, unknown inputs and error narrowing. Raw PostgreSQL helpers still default to driver rows, and mobile wire data still uses JSON. Nuxt typecheck and unit tests passed.
