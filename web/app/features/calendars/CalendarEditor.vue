@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { api, newId, sync, state, enqueue } from '~/repository'
+import ImportPreview from './ImportPreview.vue'
+import { api, newId, sync, enqueue } from '~/repository'
 import { splitCalendar, type Calendar } from '~~/shared/calendar'
 const { prefs, t } = usePreferences()
 const { cal } = useCalendars()
-const { error, run } = useAction()
+const { busy, error, run } = useAction()
 const props = defineProps<{ calendar?: Calendar }>()
 const emit = defineEmits<{ close: [] }>()
 const close = () => emit('close')
@@ -24,18 +25,15 @@ function importFile(e: Event) {
   run(async () => {
     const f = (e.target as HTMLInputElement).files?.[0]
     if (!f) return
-    imported.value = splitCalendar(await f.text()).filter(
-      (item) =>
-        !state.value?.events.some(
-          (r) => r.calendarId === calForm.id && r.uid === item.uid,
-        ),
-    )
+    imported.value = []
+    imported.value = splitCalendar(await f.text())
+    if (!imported.value.length) throw Error(t('importEmpty'))
   })
 }
-function importEvents() {
+function importEvents(selected: ReturnType<typeof splitCalendar>) {
   run(async () => {
     await enqueue(
-      imported.value.map((item) => ({
+      selected.map((item) => ({
         opId: newId(),
         id: newId(),
         calendarId: calForm.id,
@@ -175,9 +173,13 @@ function createLink() {
     <label v-if="cal(calForm.id)?.role !== 'viewer'"
       >Import .ics<input type="file" accept=".ics" @change="importFile"
     /></label>
-    <button v-if="imported.length" @click="importEvents">
-      Import {{ imported.length }}
-    </button>
+    <ImportPreview
+      v-if="imported.length"
+      :calendar="calForm.id"
+      :items="imported"
+      :busy="busy"
+      @confirm="importEvents"
+    />
     <template v-if="cal(calForm.id)?.role === 'owner'">
       <h3>{{ t('msgShareWithAUser') }}</h3>
       <form @submit.prevent="share">

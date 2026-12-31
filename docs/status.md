@@ -388,3 +388,7 @@ C3. Settings lists owner feeds by creation time and identifier. Show a new read-
 ## import ICS files through the system picker
 
 C4. Signed-in users can choose a writable calendar and UTF-8 file up to 1.5 MB. The authenticated server parses it without writing. Confirmation enqueues original series atomically and skips existing UIDs including Trash. Device-only import is unavailable. Added a queue regression and service cases. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## review and select ICS series before saving
+
+G5. Both clients show event intervals, time zones, location, notes, recurrence, reminder offsets, exception counts and complete ICS by UID. Duplicates remain visible and disabled. Users can select series or cancel before queuing writes. Web tests, typecheck, Flutter analysis and host tests passed.

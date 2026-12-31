@@ -1,3 +1,4 @@
+import 'import_preview.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,33 +27,17 @@ class _ImportSettings extends State<ImportSettings> {
       final data = await store.api.previewImport({'ics': utf8.decode(bytes)});
       if (!mounted) return;
       final existing = store.importedIds(calendar['id']);
-      final items = (data['events'] as List)
-          .cast<Json>()
-          .where((e) => !existing.contains(e['uid']))
-          .toList();
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text(calendar['name']),
-          content: Text(
-            items.isEmpty
-                ? l.importEmpty
-                : '${l.importTitle} · ${items.length}',
+      final items = await Navigator.push<List<Json>>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ImportPreview(
+            calendar['name'],
+            (data['events'] as List).cast<Json>(),
+            existing,
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l.msgCancel),
-            ),
-            if (items.isNotEmpty)
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l.importTitle),
-              ),
-          ],
         ),
       );
-      if (ok == true && mounted) {
+      if (items != null && items.isNotEmpty && mounted) {
         await store.queueImport(calendar['id'], items);
         if (mounted) Navigator.pop(context);
       }
