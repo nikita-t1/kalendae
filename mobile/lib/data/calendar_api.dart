@@ -49,4 +49,6 @@ class CalendarApi {
   Future<Json> refresh(Json body) => call('refresh', body);
   Future<Json> unsubscribe(Json body) => call('unsubscribe', body);
   Future<Json> weather(Json body) => call('weather', body);
+  Future<Json> household() => call('admin');
+  Future<Json> setDisabled(Json body) => call('admin', body);
 }

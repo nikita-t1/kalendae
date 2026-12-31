@@ -284,3 +284,7 @@ C8. Named DAV credentials display once in a selectable dialog and can be revoked
 ## isolate split and move fixtures from browser seeds
 
 The initial browser run found five cards instead of three. Moving API fixtures into a separate account resolved this. Disposable PostgreSQL, REST, DAV, restart, Flutter live sync, LAN and offline browser checks passed with original assertions.
+
+## manage household accounts from Android
+
+C9. Admins can list, add, disable and re-enable members. Disabling ends all their sessions. Admin accounts cannot be disabled. Updated both clients and contract. Typecheck, web tests, build, Flutter analysis and host tests passed.

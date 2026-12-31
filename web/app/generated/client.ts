@@ -49,5 +49,9 @@ export function createClient(request: Transport) {
       request('unsubscribe', body) as Promise<operations['unsubscribe']['responses'][200]['content']['application/json']>,
     weather: (body: operations['weather']['requestBody']['content']['application/json']) =>
       request('weather', body) as Promise<operations['weather']['responses'][200]['content']['application/json']>,
+    household: () =>
+      request('admin') as Promise<operations['household']['responses'][200]['content']['application/json']>,
+    setDisabled: (body: operations['setDisabled']['requestBody']['content']['application/json']) =>
+      request('admin', body) as Promise<operations['setDisabled']['responses'][200]['content']['application/json']>,
   }
 }

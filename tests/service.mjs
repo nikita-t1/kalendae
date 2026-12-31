@@ -287,3 +287,13 @@ assert.equal(matches.length,1)
 assert.equal(matches[0].calendarId,target.id)
 console.log('Split, stale move and replay passed')
 }
+await api('admin',null,sam,403)
+const members=(await api('admin',null,token)).users
+const member=members.find(u=>u.name==='sam')
+assert.deepEqual(Object.keys(member).sort(),['admin','disabled','id','name'])
+await api('admin',{id:member.id,disabled:true},sam,403)
+await api('admin',{id:members.find(u=>u.admin).id,disabled:true},token,404)
+await api('admin',{id:member.id,disabled:true},token)
+await api('state',null,sam,401)
+await api('admin',{id:member.id,disabled:false},token)
+console.log('Household access and revocation passed')
