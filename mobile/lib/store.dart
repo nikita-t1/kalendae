@@ -138,8 +138,16 @@ class CalendarStore extends ChangeNotifier {
       'mobile': true,
     });
     if (deviceOnly) {
-      final fresh = await sendRequest('state', url: url, token: res['token']);
-      final snapshot = jsonDecode(utf8.decode(fresh.bodyBytes)) as Json;
+      final session = CalendarApi((path, [body]) async {
+        final response = await sendRequest(
+          path,
+          url: url,
+          token: res['token'],
+          payload: body,
+        );
+        return jsonDecode(utf8.decode(response.bodyBytes)) as Json;
+      }, request);
+      final snapshot = await pull(session, null);
       await storage.write(key: 'url', value: url);
       await storage.write(key: 'token', value: res['token']);
       await db.put(snapshot);

@@ -19,7 +19,7 @@ try {
   await page.locator('.new').waitFor()
   await page.reload()
   await page.locator('.new').waitFor()
-  await page.route('**/api/v1/state', r => r.fulfill({status:401,json:{}}))
+  await page.route('**/api/v1/sync', r => r.fulfill({status:401,json:{}}))
   await page.route('**/api/v1/setup', r => r.fulfill({json:{required:true}}))
   await page.reload()
   await page.getByLabel('Setup token').waitFor()

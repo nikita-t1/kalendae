@@ -2,7 +2,7 @@ import 'calendar_api.dart';
 import 'json.dart';
 
 Future<Json> pull(CalendarApi api, Json? prior) async {
-  final page = await api.pull({'cursor': ?prior?['cursor']});
+  var page = await api.pull({'cursor': ?prior?['cursor']});
   final events = <String, Json>{};
   if (page['reset'] == false &&
       prior != null &&
@@ -16,8 +16,13 @@ Future<Json> pull(CalendarApi api, Json? prior) async {
       }
     }
   }
-  for (final e in (page['events'] as List).cast<Json>()) {
-    events[e['id']] = e;
+  while (true) {
+    if (page['reset'] == true) events.clear();
+    for (final e in (page['events'] as List).cast<Json>()) {
+      events[e['id']] = e;
+    }
+    if (page['more'] != true) break;
+    page = await api.pull({'cursor': page['cursor']});
   }
   return {...page, 'events': events.values.toList()};
 }

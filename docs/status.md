@@ -352,3 +352,7 @@ The six-row grid tracks vertical drags and snaps to adjacent months under fixed 
 ## pull authorized event changes by revision
 
 D1. Both clients merge deltas over the committed snapshot. Calendar membership changes reset the cursor. Legacy GET state remains available. Web unit tests and typecheck passed. Flutter analysis and host tests passed.
+
+## page bootstrap and delta pulls by revision
+
+D2. Page at most 200 resources per response, default 100. Clients stage pages in memory and commit only after the final response. Added single-row pagination parity to service tests. Web tests, typecheck, Flutter analysis and host tests passed.

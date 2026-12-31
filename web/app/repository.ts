@@ -144,16 +144,25 @@ export function newId(): string {
 }
 
 async function pull(prior?: State): Promise<State> {
-  const page = (await client.pull({
+  let page = (await client.pull({
     cursor: prior?.cursor,
-  })) as unknown as State & { reset: boolean; cutoff: string }
+  })) as unknown as State & { reset: boolean; cutoff: string; more: boolean }
   const rows = new Map<string, Entry>()
   if (!page.reset && prior?.user.id === page.user.id) {
     for (const e of prior.events)
       if (!e.deleted || Date.parse(e.deleted) >= Date.parse(page.cutoff))
         rows.set(e.id, e)
   }
-  for (const e of page.events) rows.set(e.id, e)
+  const account = page.user.id
+  while (true) {
+    if (page.reset) rows.clear()
+    for (const e of page.events) rows.set(e.id, e)
+    if (!page.more) break
+    page = (await client.pull({
+      cursor: page.cursor,
+    })) as unknown as typeof page
+    if (page.user.id !== account) throw Error('Sign-in changed')
+  }
   return { ...page, events: [...rows.values()] }
 }
 let rerun = false

@@ -354,7 +354,16 @@ console.log(
   )
   assert.equal(matches.length, 1)
   assert.equal(matches[0].calendarId, target.id)
-  console.log('Split, stale move and replay passed')
+  const paged=[]
+  let cursor
+  do{
+    const page=await api('sync',{limit:1,cursor},token)
+    assert.ok(page.events.length<=1)
+    paged.push(...page.events)
+    cursor=page.more?page.cursor:null
+  }while(cursor)
+  assert.deepEqual(paged.map(e=>e.id),(await api('state',null,token)).events.map(e=>e.id))
+  console.log('Pagination, split, stale move and replay passed')
 }
 await api('admin', null, sam, 403)
 const members = (await api('admin', null, token)).users

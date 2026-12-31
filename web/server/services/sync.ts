@@ -39,6 +39,7 @@ const cursorSchema = z.object({
   rev: z.string().regex(/^\d{1,19}$/),
 })
 export async function pull(user: User, body: Payload) {
+  const limit = z.number().int().min(1).max(200).default(100).parse(body.limit)
   const cursor = cursorSchema.optional().parse(body.cursor)
   return db.transaction(
     async (q) => {
@@ -55,12 +56,16 @@ export async function pull(user: User, body: Payload) {
       const cutoff = new Date(Date.now() - 30 * 86400000).toISOString()
       const rows = await many<Resource>(
         q,
-        sql`select * from resources where cal=any(${sql.param(ids)}::uuid[]) and rev>${after} and ics<>'' and (deleted is null or deleted>=${cutoff}) order by rev`,
+        sql`select * from resources where cal=any(${sql.param(ids)}::uuid[]) and rev>${after} and ics<>'' and (deleted is null or deleted>=${cutoff}) order by rev limit ${limit + 1}`,
       )
       return {
         ...meta,
-        events: rows.map(asEntry),
-        cursor: { scope, rev: String(high) },
+        events: rows.slice(0, limit).map(asEntry),
+        more: rows.length > limit,
+        cursor: {
+          scope,
+          rev: rows.length > limit ? rows[limit - 1]!.rev : String(high),
+        },
         reset,
         cutoff,
       }

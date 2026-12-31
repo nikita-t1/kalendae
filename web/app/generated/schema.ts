@@ -1238,6 +1238,7 @@ export interface operations {
                         scope?: string;
                         rev?: string;
                     };
+                    limit?: number;
                 };
             };
         };
@@ -1255,6 +1256,7 @@ export interface operations {
                         };
                         reset?: boolean;
                         cutoff?: string;
+                        more?: boolean;
                     };
                 };
             };

@@ -1156,6 +1156,11 @@
                         "type": "string"
                       }
                     }
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
                   }
                 }
               }
@@ -1191,6 +1196,9 @@
                         },
                         "cutoff": {
                           "type": "string"
+                        },
+                        "more": {
+                          "type": "boolean"
                         }
                       }
                     }
