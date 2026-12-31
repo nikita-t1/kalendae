@@ -57,6 +57,21 @@ class CalendarStore extends ChangeNotifier {
     return jsonDecode(utf8.decode(response.bodyBytes)) as Json;
   }
 
+  Future<void> editCalendar(String id, String name, String color) async {
+    final changes = {'id': id, 'name': name.trim(), 'color': color};
+    if (deviceOnly) {
+      await device.update(
+        (s) => (s['calendars'] as List)
+            .cast<Json>()
+            .singleWhere((c) => c['id'] == id)
+            .addAll(changes),
+      );
+      return refresh();
+    }
+    await api.saveCalendar(changes);
+    await sync();
+  }
+
   Future<void> createCalendar(String name, String color) async {
     if (deviceOnly) {
       await device.update(

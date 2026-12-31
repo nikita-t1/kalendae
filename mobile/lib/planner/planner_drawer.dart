@@ -204,6 +204,16 @@ class PlannerDrawer extends StatelessWidget {
         ),
         for (final c in store.calendars)
           CheckboxListTile(
+            secondary: c['role'] == 'owner'
+                ? IconButton(
+                    icon: const Icon(LucideIcons.pencil),
+                    tooltip: txt('Edit calendar', 'Kalender bearbeiten'),
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (_) => CreateCalendar(store, calendar: c),
+                    ),
+                  )
+                : null,
             contentPadding: const EdgeInsets.symmetric(horizontal: 22),
             controlAffinity: ListTileControlAffinity.leading,
             checkboxShape: RoundedRectangleBorder(

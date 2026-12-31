@@ -260,3 +260,7 @@ B3. Both editors can move a whole event and retain its UID. Online moves require
 ## add visual weekly and ordinal monthly rule builders
 
 B4. Expand Custom rule to pick an interval, weekdays or a position such as last Friday. Replace rule explicitly before saving. Raw RRULE remains editable. Nuxt typecheck, unit tests, Flutter analysis and host tests passed.
+
+## edit owned calendar names and colors
+
+C1. Pencil actions in the drawer reuse the creation form for server and device calendars. Flutter analysis and host tests passed.

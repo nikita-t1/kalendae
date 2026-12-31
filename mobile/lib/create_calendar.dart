@@ -4,7 +4,8 @@ import 'widgets/choices.dart';
 import 'store.dart';
 
 class CreateCalendar extends StatefulWidget {
-  const CreateCalendar(this.store, {super.key});
+  const CreateCalendar(this.store, {super.key, this.calendar});
+  final Json? calendar;
   final CalendarStore store;
 
   @override
@@ -12,7 +13,8 @@ class CreateCalendar extends StatefulWidget {
 }
 
 class _CreateCalendarState extends State<CreateCalendar> {
-  String name = '', color = '#3F51B5';
+  late String name = widget.calendar?['name'] ?? '',
+      color = widget.calendar?['color'] ?? '#3F51B5';
   bool busy = false, failed = false;
 
   Future<void> save() async {
@@ -22,7 +24,11 @@ class _CreateCalendarState extends State<CreateCalendar> {
       failed = false;
     });
     try {
-      await widget.store.createCalendar(name, color);
+      if (widget.calendar == null) {
+        await widget.store.createCalendar(name, color);
+      } else {
+        await widget.store.editCalendar(widget.calendar!['id'], name, color);
+      }
       if (mounted) Navigator.pop(context);
     } catch (_) {
       if (!mounted) return;
@@ -40,11 +46,16 @@ class _CreateCalendarState extends State<CreateCalendar> {
       canPop: !busy,
       child: AlertDialog(
         scrollable: true,
-        title: Text(txt('Add calendar', 'Kalender hinzufügen')),
+        title: Text(
+          widget.calendar != null
+              ? txt('Edit calendar', 'Kalender bearbeiten')
+              : txt('Add calendar', 'Kalender hinzufügen'),
+        ),
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
+            TextFormField(
+              initialValue: name,
               autofocus: true,
               enabled: !busy,
               maxLength: 100,
@@ -52,15 +63,15 @@ class _CreateCalendarState extends State<CreateCalendar> {
                 labelText: txt('Calendar name', 'Kalendername'),
               ),
               onChanged: (v) => setState(() => name = v),
-              onSubmitted: (_) => save(),
+              onFieldSubmitted: (_) => save(),
             ),
             Text(txt('Color', 'Farbe')),
             ColorChoices(color, busy ? null : (v) => setState(() => color = v)),
             if (failed)
               Text(
                 txt(
-                  'Could not confirm creation. Check your connection and calendars.',
-                  'Erstellung nicht bestätigt. Prüfe Verbindung und Kalender.',
+                  'Could not confirm changes. Check your connection and calendars.',
+                  'Änderung nicht bestätigt. Prüfe Verbindung und Kalender.',
                 ),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
@@ -78,7 +89,11 @@ class _CreateCalendarState extends State<CreateCalendar> {
                     dimension: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(txt('Create', 'Erstellen')),
+                : Text(
+                    widget.calendar != null
+                        ? txt('Save', 'Speichern')
+                        : txt('Create', 'Erstellen'),
+                  ),
           ),
         ],
       ),
