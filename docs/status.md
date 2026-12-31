@@ -212,3 +212,7 @@ Flutter analysis, 21 host tests and the separately seeded live Flutter sync case
 ## Expanded event artwork
 
 Added 67 locally bundled illustrated badges using Lucide artwork with its license. The 92 images cover 617 keywords in both clients. Nuxt checks and eight web tests passed, including asset parity and 18 matches in 20 synthetic example titles. This sample does not estimate actual user coverage.
+
+## match all illustrations to the original filled artwork
+
+Redrew the 67 badges as flat illustrations. Compared the first 25 against fbd4a19 byte for byte, reviewed the gallery and passed all eight web tests.
