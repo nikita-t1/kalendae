@@ -12,8 +12,12 @@ import { access, fail, id, many, one, returning, type DB } from './store'
 // Raw pg queries expose bigint revisions as decimal strings.
 export type Resource = Omit<
   typeof import('../database/schema').resources.$inferSelect,
-  'rev' | 'data'
-> & { rev: string; data: ReturnType<typeof readEvent>['data'] }
+  'rev' | 'data' | 'deleted'
+> & {
+  rev: string
+  deleted: string | null
+  data: ReturnType<typeof readEvent>['data']
+}
 export const asEntry = (r: Resource) => ({
   ...r.data,
   id: r.id,
@@ -21,7 +25,7 @@ export const asEntry = (r: Resource) => ({
   rev: r.rev,
   calendarId: r.cal,
   ics: r.ics,
-  deleted: r.deleted?.toISOString(),
+  deleted: r.deleted ?? undefined,
 })
 export const etag = (r: Pick<Resource, 'id' | 'rev'>) =>
   '"' + r.id + '-' + r.rev + '"'

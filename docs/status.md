@@ -304,3 +304,7 @@ L2. Replaced explicit any annotations in app and server sources with typed rows,
 ## enforce ESLint and Prettier in CI
 
 L3. Added npm run lint and npm run format for application, server and shared source, excluding generated clients. Added stable Vue keys. Lint, formatting checks, Nuxt typecheck and unit tests passed locally.
+
+## preserve PostgreSQL deletion timestamps on raw reads
+
+Live REST deletion caught a TypeError from treating a raw driver timestamp as a Date. Model raw deletion timestamps as strings. Rebuilt and verified live deletion, recovery, split, move and permission checks.
