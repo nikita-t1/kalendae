@@ -122,7 +122,7 @@ class PlannerDrawer extends StatelessWidget {
         ),
         NavigationDrawerDestination(
           icon: const Icon(LucideIcons.search),
-          label: Text(txt('Search', 'Suche')),
+          label: Text(txt('Agenda & search', 'Agenda und Suche')),
         ),
         NavigationDrawerDestination(
           icon: const Icon(LucideIcons.trash2),

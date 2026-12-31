@@ -288,3 +288,7 @@ The initial browser run found five cards instead of three. Moving API fixtures i
 ## manage household accounts from Android
 
 C9. Admins can list, add, disable and re-enable members. Disabling ends all their sessions. Admin accounts cannot be disabled. Updated both clients and contract. Typecheck, web tests, build, Flutter analysis and host tests passed.
+
+## browse and search chronological agenda occurrences
+
+C10. Agenda pages by year, expands recurrence and opens the selected day. Search still includes hidden calendars. Flutter analysis and host tests including year rollover passed. C9 integration also passed with non-admin denials and session revocation.

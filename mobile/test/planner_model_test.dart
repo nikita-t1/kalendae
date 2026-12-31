@@ -12,6 +12,21 @@ void main() {
     planner = PlannerModel(store, Preferences(), {'hidden'});
   });
 
+  test('search expands and orders recurring events by year', () {
+    planner.store.data = {
+      'events': [
+        {
+          'title': 'Trip',
+          'start': '2026-12-30',
+          'end': '2026-12-31',
+          'rule': 'FREQ=DAILY;COUNT=4',
+        },
+      ],
+    };
+    expect(planner.agenda(2026, 'TRIP').map((a) => a.start.day), [30, 31]);
+    expect(planner.agenda(2027, '').map((a) => a.start.day), [1, 2]);
+  });
+
   test('week start changes alignment while the grid stays six rows', () {
     final february = DateTime(2026, 2);
     expect(planner.offset(february), 6);

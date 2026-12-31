@@ -103,8 +103,13 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
     final theme = Theme.of(context);
 
     final model = PlannerModel(store, widget.prefs, hidden);
-    void list(bool trash) =>
-        showEventList(context, model, trash: trash, edit: edit);
+    void list(bool trash) => showEventList(
+      context,
+      model,
+      year: selected.year,
+      trash: trash,
+      edit: edit,
+    );
     const weeks = PlannerModel.weeks;
     final rowHeight = ((MediaQuery.sizeOf(context).height - 350) / weeks).clamp(
       35.0,

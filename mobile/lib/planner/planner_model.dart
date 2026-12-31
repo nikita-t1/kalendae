@@ -21,6 +21,18 @@ class PlannerModel {
     });
   }
 
+  List<Appointment> agenda(int year, String query) {
+    final result = <Appointment>[];
+    for (final e in search(query, trash: false)) {
+      try {
+        result.addAll(expand(e, DateTime(year), DateTime(year + 1)));
+      } on FormatException {
+        continue;
+      }
+    }
+    return result..sort((a, b) => a.start.compareTo(b.start));
+  }
+
   List<Appointment> inRange(DateTime start, int count) {
     final end = date(start, count);
     final appointments = <Appointment>[];

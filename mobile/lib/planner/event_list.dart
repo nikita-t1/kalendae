@@ -9,7 +9,8 @@ void showEventList(
   BuildContext context,
   PlannerModel model, {
   required bool trash,
-  required ValueChanged<Json> edit,
+  required void Function(Json, DateTime) edit,
+  required int year,
 }) {
   String txt(String en, String de) => tr(context, en, de);
   var term = '';
@@ -29,7 +30,7 @@ void showEventList(
         child: Column(
           children: [
             TextField(
-              autofocus: !trash,
+              autofocus: false,
               decoration: InputDecoration(
                 filled: true,
                 border: OutlineInputBorder(
@@ -45,29 +46,74 @@ void showEventList(
               ),
               onChanged: (v) => update(() => term = v),
             ),
-            Expanded(
-              child: ListView(
+            if (!trash) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  for (final e in model.search(term, trash: trash))
-                    ListTile(
-                      title: Text(e['title']),
-                      subtitle: Text(e['start']),
-                      trailing: trash
-                          ? const Icon(LucideIcons.undo2)
-                          : EventArt.thumbnail(e['title']),
-                      enabled: !trash || model.calendar(e)['role'] != 'viewer',
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        if (trash) {
-                          model.store.change('restore', e);
-                        } else {
-                          edit(e);
-                        }
-                      },
-                    ),
+                  IconButton(
+                    icon: const Icon(LucideIcons.chevronLeft),
+                    onPressed: () => update(() => year--),
+                  ),
+                  Text('$year'),
+                  IconButton(
+                    icon: const Icon(LucideIcons.chevronRight),
+                    onPressed: () => update(() => year++),
+                  ),
                 ],
               ),
-            ),
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    final rows = model.agenda(year, term);
+                    if (rows.isEmpty) {
+                      return Center(
+                        child: Text(txt('No events', 'Keine Termine')),
+                      );
+                    }
+                    final local = MaterialLocalizations.of(context);
+                    return ListView.builder(
+                      key: ValueKey((year, term)),
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) {
+                        final a = rows[index];
+                        final day = local.formatMediumDate(a.start);
+                        return ListTile(
+                          title: Text(a.event['title']),
+                          subtitle: Text(
+                            a.allDay
+                                ? day
+                                : '$day · ${local.formatTimeOfDay(TimeOfDay.fromDateTime(a.start))}',
+                          ),
+                          trailing: EventArt.thumbnail(a.event['title']),
+                          onTap: () {
+                            Navigator.pop(ctx);
+                            edit(a.event, a.start);
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ] else
+              Expanded(
+                child: ListView(
+                  children: [
+                    for (final e in model.search(term, trash: trash))
+                      ListTile(
+                        title: Text(e['title']),
+                        subtitle: Text(e['start']),
+                        trailing: const Icon(LucideIcons.undo2),
+                        enabled:
+                            !trash || model.calendar(e)['role'] != 'viewer',
+                        onTap: () {
+                          Navigator.pop(ctx);
+                          model.store.change('restore', e);
+                        },
+                      ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
