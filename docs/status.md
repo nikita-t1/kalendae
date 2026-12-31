@@ -244,3 +244,7 @@ A3 publishes /openapi.json for 23 operations with authentication, schemas and er
 ## generate typed API methods from OpenAPI
 
 A4 adds npm run generate:api in web. Setup checks, access, history, dismissal, logout and queue replay use the generated transport. Nuxt checks and ten tests passed. The build-only openapi-typescript package reports maintenance mode.
+
+## generate Dart API methods from the REST contract
+
+A5 runs node scripts/generate-mobile.mjs at the root. The generated transport delegates to authenticated requests, keeps JSON objects as maps and validates export MIME types. Flutter analysis and host tests passed.

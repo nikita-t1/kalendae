@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 import 'data/api.dart';
+import 'data/calendar_api.dart';
 import 'data/device_calendar.dart';
 import 'data/cache.dart';
 import 'data/json.dart';
@@ -16,6 +17,7 @@ export 'data/json.dart';
 
 class CalendarStore extends ChangeNotifier {
   final Cache db;
+  late final api = CalendarApi(call, request);
   final storage = const FlutterSecureStorage();
   String url = '', token = '', status = '';
   bool syncing = false, rerun = false;
@@ -61,12 +63,12 @@ class CalendarStore extends ChangeNotifier {
       );
       return refresh();
     }
-    await call('calendars', {'name': name.trim(), 'color': color});
+    await api.saveCalendar({'name': name.trim(), 'color': color});
     await sync();
   }
 
   Future<void> saveProfile(String displayName, String avatarColor) async {
-    await call('profile', {
+    await api.saveProfile({
       'displayName': displayName.trim(),
       'avatarColor': avatarColor,
     });
@@ -77,37 +79,28 @@ class CalendarStore extends ChangeNotifier {
     String currentPassword,
     String newPassword,
   ) async {
-    await call('password', {
+    await api.changePassword({
       'currentPassword': currentPassword,
       'newPassword': newPassword,
     });
   }
 
   Future<List<Json>> searchCities(String city, String language) async {
-    final data = await call('weather', {
-      'city': city.trim(),
-      'language': language,
-    });
+    final data = await api.weather({'city': city.trim(), 'language': language});
     return (data['places'] as List).cast<Json>();
   }
 
   Future<Json> forecast(Json place) async {
-    final data = await call('weather', place);
+    final data = await api.weather(place);
     return data['days'] as Json;
   }
 
   Future<void> dismissInbox(String revision) async {
-    await call('dismiss', {'rev': revision});
+    await api.dismiss({'rev': revision});
     await sync();
   }
 
-  Future<Uint8List> exportCalendar(String id) async {
-    final result = await request('export?id=${Uri.encodeQueryComponent(id)}');
-    if (!(result.headers['content-type'] ?? '').startsWith('text/calendar')) {
-      throw const FormatException();
-    }
-    return result.bodyBytes;
-  }
+  Future<Uint8List> exportCalendar(String id) => api.exportCalendar(id);
 
   Future<void> login(
     String address,
@@ -122,7 +115,7 @@ class CalendarStore extends ChangeNotifier {
       throw StateError('Sign in with the same account');
     }
     url = u.origin;
-    final res = await call('login', {
+    final res = await api.login({
       'name': user,
       'password': password,
       'mobile': true,
@@ -149,7 +142,7 @@ class CalendarStore extends ChangeNotifier {
     if (pending > 0 || syncing) throw StateError('Sync first');
     if (token.isNotEmpty) {
       try {
-        await call('logout', {});
+        await api.logout({});
       } on RequestFailed catch (e) {
         if (e.status != 401) rethrow;
       }
@@ -237,7 +230,7 @@ class CalendarStore extends ChangeNotifier {
       for (final row in queue) {
         final op = row.operation;
         try {
-          await call('events', op);
+          await api.mutate(op);
         } on RequestFailed catch (e) {
           if (_background || ![403, 404, 410].contains(e.status)) rethrow;
           warning = e.status == 410
@@ -246,7 +239,7 @@ class CalendarStore extends ChangeNotifier {
         }
         done.add(row.sequence);
       }
-      final fresh = await call('state');
+      final fresh = await api.state();
 
       final applied = await db.reconcile(fresh, done, version);
       if (!applied && !_background) rerun = true;
