@@ -268,8 +268,11 @@ await api('login', { name: creds.name, password: newPassword })
 await api('password', { currentPassword: newPassword, newPassword: currentPassword }, token)
 console.log('Password verification, rotation and other-session revocation passed')
 
+{
+const token=sam
+const calendarId=(await api('state',null,token)).calendars[0].id
 const target = await api('calendars',{name:'Destination',color:'#113355'},token)
-const series = await api('events',{...event,opId:crypto.randomUUID(),id:crypto.randomUUID(),changes:{...event.changes,rule:'FREQ=WEEKLY;COUNT=4'}},token)
+const series = await api('events',{...event,calendarId,opId:crypto.randomUUID(),id:crypto.randomUUID(),changes:{...event.changes,rule:'FREQ=WEEKLY;COUNT=4'}},token)
 const split={opId:crypto.randomUUID(),calendarId,id:series.id,kind:'update',expectedRev:series.rev,futureFrom:'2027-01-04',changes:{title:'Later'}}
 const earlier=await api('events',split,token)
 assert.match(earlier.rule,/COUNT=2/)
@@ -283,3 +286,4 @@ const matches=(await api('events',null,token)).filter(e=>e.uid===series.uid && !
 assert.equal(matches.length,1)
 assert.equal(matches[0].calendarId,target.id)
 console.log('Split, stale move and replay passed')
+}

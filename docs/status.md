@@ -280,3 +280,7 @@ C7. Sessions show expiry dates and require confirmation before revocation. Curre
 ## create and revoke CalDAV app passwords
 
 C8. Named DAV credentials display once in a selectable dialog and can be revoked in Sessions. Flutter analysis and host tests passed.
+
+## isolate split and move fixtures from browser seeds
+
+The initial browser run found five cards instead of three. Moving API fixtures into a separate account resolved this. Disposable PostgreSQL, REST, DAV, restart, Flutter live sync, LAN and offline browser checks passed with original assertions.
