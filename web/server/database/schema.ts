@@ -33,6 +33,19 @@ const who = () =>
   uuid()
     .references(() => accounts.id)
     .notNull()
+export const securityActivity = pgTable(
+  'security_activity',
+  {
+    id: bigserial({ mode: 'bigint' }).primaryKey(),
+    userId: uuid('user_id')
+      .references(() => accounts.id)
+      .notNull(),
+    action: text().notNull(),
+    kind: text().notNull(),
+    at: time().notNull().defaultNow(),
+  },
+  (t) => [index('activity_user_time').on(t.userId, t.at)],
+)
 export const sessions = pgTable('sessions', {
   key: text().primaryKey(),
   userId: uuid('user_id')

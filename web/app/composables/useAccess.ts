@@ -9,6 +9,7 @@ export interface Session {
   created?: string | null
 }
 interface Access {
+  activity?: { at: string; action: string; kind: string }[]
   current?: Session
   members: { name: string; cal: string; role: string }[]
   sessions: Session[]

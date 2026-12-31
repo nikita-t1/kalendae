@@ -1,3 +1,4 @@
+import { recordActivity } from '../utils/store'
 import {
   access,
   db,
@@ -43,26 +44,39 @@ export async function shareCalendar(user: User, payload: Payload) {
 export async function publishFeed(user: User, payload: Payload) {
   const key = token(),
     cal = id.parse(payload.calendarId)
-  await access(db, user.id, cal, 'owner')
-  await db.execute(
-    sql`insert into feeds(key,cal) values(${digest(key)},${cal})`,
-  )
+  await write(async (q) => {
+    await access(q, user.id, cal, 'owner')
+    await q.execute(
+      sql`insert into feeds(key,cal) values(${digest(key)},${cal})`,
+    )
+    await recordActivity(q, user.id, 'feedAdded', 'WebCal')
+  })
   return { url: origin() + '/ical/' + key + '.ics' }
 }
 
 export async function revokeAccess(user: User, payload: Payload) {
   const key = z.string().length(64).parse(payload.key)
-  await db.execute(
-    sql`delete from feeds where key=${key} and cal in (select id from calendars where owner=${user.id})`,
-  )
-  await db.execute(
-    sql`delete from sessions where key=${key} and user_id=${user.id}`,
-  )
+  await write(async (q) => {
+    const feed = await one(
+      q,
+      sql`delete from feeds where key=${key} and cal in (select id from calendars where owner=${user.id}) returning cal`,
+    )
+    const session = await one(
+      q,
+      sql`delete from sessions where key=${key} and user_id=${user.id} returning kind`,
+    )
+    if (feed || session)
+      await recordActivity(q, user.id, 'accessEnded', session?.kind ?? 'WebCal')
+  })
   return { ok: true }
 }
 
 export async function listAccess(user: User) {
   return {
+    activity: await many(
+      db,
+      sql`select action,kind,at from security_activity where user_id=${user.id} and at>=now()-interval '90 days' order by at desc,id desc limit 100`,
+    ),
     current: await one(
       db,
       sql`select key,label,kind,created,seen,expires from sessions where key=${user.key} and user_id=${user.id}`,

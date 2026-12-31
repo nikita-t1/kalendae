@@ -1,3 +1,4 @@
+import { recordActivity } from '../utils/store'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { User, Payload } from '../utils/api'
@@ -25,6 +26,11 @@ export function manageSession(user: User, body: Payload) {
       )
       if (!changed) fail(404, 'Session not found')
     }
+    await recordActivity(
+      q,
+      user.id,
+      'others' in input ? 'othersEnded' : 'deviceNamed',
+    )
     return { ok: true }
   })
 }

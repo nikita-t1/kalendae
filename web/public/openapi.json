@@ -1696,6 +1696,29 @@
               "kind",
               "expires"
             ]
+          },
+          "activity": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "action",
+                "kind"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "required": [

@@ -302,6 +302,11 @@ console.log(
 )
 
 const second = await api('login', { ...creds, mobile: true })
+const audit=(await api('access',null,token)).activity
+assert.ok(audit.some(r=>r.action==='othersEnded'))
+assert.ok(audit.some(r=>r.action==='accessEnded' && r.kind==='dav'))
+assert.ok(audit.every(row=>Object.keys(row).sort().join(',')==='action,at,kind'))
+assert.ok(!(await api('access',null,sam)).activity.some(r=>r.action==='othersEnded'))
 const currentPassword = creds.password
 const newPassword = 'temporary-test-change'
 await api('password', { currentPassword, newPassword }, null, 401)

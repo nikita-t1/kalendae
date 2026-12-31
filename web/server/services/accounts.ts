@@ -1,3 +1,4 @@
+import { recordActivity } from '../utils/store'
 import { db, fail, one, register, write } from '../utils/store'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
@@ -47,7 +48,13 @@ export async function bootstrap(payload: Payload) {
 }
 
 export async function endSession(user: User) {
-  await db.execute(sql`delete from sessions where key=${user.key}`)
+  await write(async (q) => {
+    const row = await one(
+      q,
+      sql`delete from sessions where key=${user.key} returning kind`,
+    )
+    if (row) await recordActivity(q, user.id, 'signedOut', row.kind)
+  })
 
   return { ok: true }
 }

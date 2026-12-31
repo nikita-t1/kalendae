@@ -101,12 +101,23 @@ export async function init() {
  ALTER TABLE sessions ADD COLUMN IF NOT EXISTS created timestamptz;
  ALTER TABLE sessions ADD COLUMN IF NOT EXISTS seen timestamptz;
  INSERT INTO migrations VALUES(6) ON CONFLICT DO NOTHING;
+ CREATE TABLE IF NOT EXISTS security_activity(id bigserial primary key,user_id uuid not null references accounts,action text not null,kind text not null,at timestamptz not null default now());
+ CREATE INDEX IF NOT EXISTS activity_user_time ON security_activity(user_id,at);
+ INSERT INTO migrations VALUES(7) ON CONFLICT DO NOTHING;
  `),
     )
   })
 }
+export function recordActivity(q: DB, user: string, action: string, kind = '') {
+  return q.execute(
+    sql`insert into security_activity(user_id,action,kind) values(${user},${action},${kind})`,
+  )
+}
 export async function clean() {
   await write(async (q) => {
+    await q.execute(
+      sql`delete from security_activity where at<now()-interval '90 days'`,
+    )
     await q.execute(sql`delete from sessions where expires<now()`)
     await q.execute(
       sql`delete from inbox where rev in (select rev from journal where at<now()-interval '30 days')`,
@@ -148,6 +159,7 @@ export async function changePassword(
       returning id`,
     )
     if (!changed) fail(409, 'Sign in again')
+    await recordActivity(q, user.id, 'passwordUpdated')
     await q.execute(
       sql`delete from sessions where user_id=${user.id} and key<>${user.key} and kind in ('web','mobile')`,
     )
@@ -189,7 +201,11 @@ export async function login(e: H3Event, b: Record<string, unknown>) {
     password: string
   }>(db, sql`select * from accounts where name=${name} and not disabled`)
   const password = z.string().max(256).parse(b.password)
-  if (!a || !(await verify(a.password, password))) fail(401, 'Invalid login')
+  if (!a || !(await verify(a.password, password))) {
+    if (a)
+      await recordActivity(db, a.id, 'loginFailed', b.mobile ? 'mobile' : 'web')
+    fail(401, 'Invalid login')
+  }
   return a
 }
 export async function issue(
@@ -209,6 +225,12 @@ export async function issue(
       ))
     )
       fail(401, 'Invalid login')
+    await recordActivity(
+      q,
+      user.id,
+      kind === 'dav' ? 'credentialAdded' : 'signedIn',
+      kind,
+    )
     await q.execute(
       sql`insert into sessions(key,user_id,kind,label,expires,created,seen) values(${digest(key)},${user.id},${kind},${label},now()+${kind === 'web' ? '30 days' : '365 days'}::interval,now(),now())`,
     )

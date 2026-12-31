@@ -138,6 +138,12 @@ function revoke(key: string) {
         {{ t('msgRevoke') }}
       </button>
     </div>
+    <details>
+      <summary>{{ t('securityActivity') }}</summary>
+      <p v-for="(row, i) in accessList.activity" :key="i">
+        {{ date(row.at) }} · {{ t(row.action) }} {{ row.kind }}
+      </p>
+    </details>
     <button @click="run(logout)"><LogOut /> {{ t('msgSignOut') }}</button>
     <output v-if="secret">{{ secret }}</output>
     <p v-if="error" role="alert">{{ error }}</p>

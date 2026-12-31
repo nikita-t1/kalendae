@@ -3,6 +3,24 @@ import 'package:material_ui/material_ui.dart';
 import '../store.dart';
 import 'server_action.dart';
 
+String activityName(BuildContext context, String key) {
+  final l = strings(context);
+  return switch (key) {
+    'signedIn' => l.signedIn,
+    'signedOut' => l.signedOut,
+    'loginFailed' => l.loginFailed,
+    'passwordUpdated' => l.passwordUpdated,
+    'credentialAdded' => l.credentialAdded,
+    'accessEnded' => l.accessEnded,
+    'othersEnded' => l.othersEnded,
+    'feedAdded' => l.feedAdded,
+    'accountDisabled' => l.accountDisabled,
+    'accountEnabled' => l.accountEnabled,
+    'deviceNamed' => l.deviceNamed,
+    _ => key,
+  };
+}
+
 class Session {
   final String label, kind, key;
   final DateTime expires;
@@ -26,6 +44,7 @@ class Sessions extends StatefulWidget {
 class _Sessions extends State<Sessions> with ServerAction {
   List<Session>? sessions;
   Session? current;
+  List<Json> activity = [];
   Future<void> rename(Session session) async {
     final l = strings(context);
     var name = session.label;
@@ -93,6 +112,7 @@ class _Sessions extends State<Sessions> with ServerAction {
 
   Future<void> load() async {
     final data = await widget.store.api.access();
+    activity = (data['activity'] as List? ?? []).cast<Json>();
     current = data['current'] == null ? null : Session(data['current']);
     sessions = (data['sessions'] as List)
         .cast<Json>()
@@ -121,6 +141,18 @@ class _Sessions extends State<Sessions> with ServerAction {
         child: Text(strings(context).msgRefresh),
       ),
       if (busy) const LinearProgressIndicator(),
+      ExpansionTile(
+        title: Text(strings(context).securityActivity),
+        children: [
+          for (final row in activity)
+            ListTile(
+              title: Text(activityName(context, row['action'])),
+              subtitle: Text(
+                "${stamp(DateTime.tryParse(row['at'])?.toLocal())} ${row['kind']}",
+              ),
+            ),
+        ],
+      ),
       if (sessions?.isEmpty == true) Text(strings(context).msgNoOtherSessions),
       TextButton(
         onPressed: busy

@@ -396,3 +396,7 @@ G5. Both clients show event intervals, time zones, location, notes, recurrence, 
 ## identify and manage active devices
 
 F2. Migration 6 adds creation and activity timestamps, updating activity at five-minute intervals. Web and Android mark the current session, support renaming and can revoke other browsers and phones together while keeping DAV credentials. Existing sessions show unknown creation times. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## show private security activity on both clients
+
+M5. Migration 7 records sign-ins, failed password logins for known accounts, logout, credential, WebCal and account changes. Show up to 100 own entries within 90 days. Only time, event type and channel are returned. Added account isolation assertions. Web tests, typecheck, Flutter analysis and host tests passed.

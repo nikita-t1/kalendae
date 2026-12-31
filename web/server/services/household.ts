@@ -1,3 +1,4 @@
+import { recordActivity } from '../utils/store'
 import { accounts } from '../database/schema'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
@@ -21,6 +22,11 @@ export async function setDisabled(admin: boolean, input: unknown) {
       sql`update accounts set disabled=${data.disabled} where id=${data.id} and not admin returning id`,
     )
     if (!user) fail(404, 'Unknown household member')
+    await recordActivity(
+      q,
+      data.id,
+      data.disabled ? 'accountDisabled' : 'accountEnabled',
+    )
     if (data.disabled)
       await q.execute(sql`delete from sessions where user_id=${data.id}`)
     return { ok: true }

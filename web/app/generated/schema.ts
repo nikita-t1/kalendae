@@ -523,6 +523,12 @@ export interface components {
                 /** Format: date-time */
                 seen?: string | null;
             };
+            activity?: {
+                /** Format: date-time */
+                at: string;
+                action: string;
+                kind: string;
+            }[];
         };
         Mutation: {
             /** Format: uuid */
