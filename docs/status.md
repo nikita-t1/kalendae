@@ -232,3 +232,7 @@ Horizontal drags use the day pager across the lower sheet. Flutter analysis and 
 ## adopt Tailwind utilities for settings and reminder layouts
 
 A1 adds Tailwind v4 via Vite without a reset. Settings and reminder layouts use template utilities, preserving shared styles and media rules. Type checking, eight tests and the production build passed.
+
+## manage shared preferences with Pinia
+
+A2 installs the Nuxt Pinia module and moves reactive preferences into a store. Device persistence, weather lifecycle and Dexie replay remain separate. Type checking, eight tests and the production build passed.

@@ -1,26 +1,9 @@
-import { useWeather, type Place } from '~/weather';
+import { useWeather } from '~/weather';
+import { usePreferencesStore } from '~/stores/preferences'
 import type { InjectionKey } from 'vue';
 
 function createPreferences() {
-  const prefs = reactive({
-    lang: navigator.language.startsWith('de') ? 'de' : 'en',
-    theme: 'system',
-    sun: false,
-    ampm: false,
-    zone: 'local',
-    minutes: 60,
-    hour: 9,
-    defaultCalendar: '',
-    defaultReminders: [] as number[],
-    home: 'calendar',
-    chipCount: 3,
-    showLocation: true,
-    weekNumbers: false,
-    place: null as Place | null,
-    weekends: false,
-    hidden: [] as string[],
-    alerts: false,
-  });
+  const { prefs } = usePreferencesStore()
   const t = (en: string, de: string) => (prefs.lang === 'de' ? de : en);
   return { prefs, t, weather: useWeather(prefs) };
 }
