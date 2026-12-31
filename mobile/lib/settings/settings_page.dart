@@ -2,7 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../preferences.dart';
 import '../store.dart';
-import '../login.dart';
+import '../account/login.dart';
 import '../ui.dart';
 import '../widgets/choices.dart';
 import 'subscriptions.dart';

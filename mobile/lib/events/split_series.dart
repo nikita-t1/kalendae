@@ -1,5 +1,5 @@
 import 'package:rrule/rrule.dart';
-import 'json.dart';
+import '../data/json.dart';
 
 Json splitSeries(Json row, Json patch, String day, String id) {
   final rule = row['rule'] as String;

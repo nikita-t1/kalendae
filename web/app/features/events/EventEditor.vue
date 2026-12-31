@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import EventArt from '~/features/events/EventArt.vue'
+import RuleBuilder from '~/features/events/RuleBuilder.vue'
+import ReminderList from '~/features/events/ReminderList.vue'
 import { Trash2, Copy } from 'lucide-vue-next'
 import { client, pending, sync, newId, enqueue } from '~/repository'
 import { fields, editEvent, type Entry } from '~~/shared/calendar'
 import { DateTime as D } from 'luxon'
-import ReminderList from '~/ReminderList.vue'
 const { prefs, t } = usePreferences()
 const { cal, writable, calendarList } = useCalendars()
 const { busy, error, run } = useAction()

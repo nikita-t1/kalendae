@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../dates.dart';
 import '../store.dart';
 import '../ui.dart';
-import '../widgets/event_art.dart';
+import '../events/event_art.dart';
 import 'planner_model.dart';
 
 class DayAgenda extends StatelessWidget {

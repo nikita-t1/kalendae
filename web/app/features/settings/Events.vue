@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import ReminderList from '~/features/events/ReminderList.vue'
 import { CalendarPlus } from 'lucide-vue-next'
-import ReminderList from '~/ReminderList.vue'
 const { prefs, t } = usePreferences()
 const { writable } = useCalendars()
 </script>

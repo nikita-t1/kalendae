@@ -1,16 +1,16 @@
-import 'widgets/rule_builder.dart';
+import 'rule_builder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rrule/rrule.dart';
 import 'package:timezone/timezone.dart' as tz;
-import 'dates.dart';
-import 'preferences.dart';
-import 'ui.dart';
-import 'widgets/choices.dart';
-import 'widgets/event_art.dart';
+import '../dates.dart';
+import '../preferences.dart';
+import '../ui.dart';
+import '../widgets/choices.dart';
+import 'event_art.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'store.dart';
-import 'reminders.dart';
+import '../store.dart';
+import '../reminders.dart';
 
 class Editor extends StatefulWidget {
   final CalendarStore store;

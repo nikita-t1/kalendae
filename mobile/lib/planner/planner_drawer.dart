@@ -1,6 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../create_calendar.dart';
+import '../calendars/create_calendar.dart';
 import '../preferences.dart';
 import '../settings/settings_page.dart';
 import '../store.dart';

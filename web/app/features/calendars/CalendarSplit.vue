@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EventArt from '~/features/events/EventArt.vue'
 import {
   CalendarDays,
   ChevronLeft,

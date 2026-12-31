@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'store.dart';
-import 'ui.dart';
+import '../store.dart';
+import '../ui.dart';
 
 class Login extends StatefulWidget {
   final CalendarStore store;

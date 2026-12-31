@@ -8,7 +8,7 @@ import 'package:uuid/uuid.dart';
 import 'data/api.dart';
 import 'data/calendar_api.dart';
 import 'data/device_calendar.dart';
-import 'data/split_series.dart';
+import 'events/split_series.dart';
 import 'data/cache.dart';
 import 'data/json.dart';
 

@@ -2,7 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../dates.dart';
-import '../editor.dart';
+import '../events/editor.dart';
 import '../preferences.dart';
 import '../store.dart';
 import '../ui.dart';

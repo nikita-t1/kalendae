@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kalendae/data/split_series.dart';
+import 'package:kalendae/events/split_series.dart';
 
 void main() {
   test('split a device series by civil day', () {

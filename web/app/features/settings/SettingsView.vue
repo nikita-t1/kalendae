@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import SettingsAccess from '~/features/settings/Access.vue'
+import SettingsAppearance from '~/features/settings/Appearance.vue'
+import SettingsCalendar from '~/features/settings/Calendar.vue'
+import SettingsEvents from '~/features/settings/Events.vue'
+import SettingsExport from '~/features/settings/Export.vue'
+import SettingsHousehold from '~/features/settings/Household.vue'
+import SettingsInfo from '~/features/settings/Info.vue'
+import SettingsProfile from '~/features/settings/Profile.vue'
+import SettingsWeather from '~/features/settings/Weather.vue'
 import {
   Download,
   Info,

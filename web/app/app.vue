@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import EventArt from '~/features/events/EventArt.vue'
+import EventEditor from '~/features/events/EventEditor.vue'
+import CalendarEditor from '~/features/calendars/CalendarEditor.vue'
+import CalendarSidebar from '~/features/calendars/CalendarSidebar.vue'
+import CalendarSplit from '~/features/calendars/CalendarSplit.vue'
+import SignInForm from '~/features/account/SignInForm.vue'
+import SettingsView from '~/features/settings/SettingsView.vue'
 import {
   ChevronLeft,
   ChevronRight,

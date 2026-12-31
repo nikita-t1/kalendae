@@ -2,7 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../store.dart';
 import '../ui.dart';
-import '../widgets/event_art.dart';
+import '../events/event_art.dart';
 import 'planner_model.dart';
 
 void showEventList(

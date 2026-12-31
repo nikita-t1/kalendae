@@ -312,3 +312,7 @@ Live REST deletion caught a TypeError from treating a raw driver timestamp as a 
 ## move interface labels into Vue and Flutter catalogs
 
 L4. Vue I18n and generated Flutter ARB localizations cover 162 web and 153 mobile message pairs. Some dynamic messages remain inline. A production build exposed two multiline template handlers after formatting, now extracted into named functions. Lint, typecheck, unit, build, Flutter analysis, host tests, live service and bilingual Chromium checks passed.
+
+## organize calendar, account and event features
+
+L5. Vue feature components use explicit imports and Flutter groups account, calendar and event screens beside planner and settings. Web lint, unit, typecheck, production build and Flutter analysis and host tests passed.

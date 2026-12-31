@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'ui.dart';
-import 'widgets/choices.dart';
-import 'store.dart';
+import '../ui.dart';
+import '../widgets/choices.dart';
+import '../store.dart';
 
 class CreateCalendar extends StatefulWidget {
   const CreateCalendar(this.store, {super.key, this.calendar});

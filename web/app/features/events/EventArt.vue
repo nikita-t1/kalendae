@@ -3,14 +3,14 @@ import { eventArt } from '~/eventArt'
 
 const props = defineProps<{ title: string; banner?: boolean }>()
 // Bundle in the offline shell. No network request reveals the selected category.
-const images = import.meta.glob<string>('../assets/event-art/*.webp', {
+const images = import.meta.glob<string>('../../assets/event-art/*.webp', {
   eager: true,
   query: '?inline',
   import: 'default',
 })
 const src = computed(() => {
   const name = eventArt(props.title)
-  return name && images['../assets/event-art/' + name + '.webp']
+  return name && images['../../assets/event-art/' + name + '.webp']
 })
 </script>
 

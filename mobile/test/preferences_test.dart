@@ -6,7 +6,7 @@ import 'package:kalendae/app.dart';
 import 'package:kalendae/ui.dart';
 import 'package:kalendae/settings/settings_page.dart';
 import 'package:kalendae/dates.dart';
-import 'package:kalendae/editor.dart';
+import 'package:kalendae/events/editor.dart';
 import 'package:kalendae/preferences.dart';
 import 'package:kalendae/store.dart';
 import 'package:material_ui/material_ui.dart';
