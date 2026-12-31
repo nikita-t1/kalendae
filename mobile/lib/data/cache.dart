@@ -67,15 +67,26 @@ class Cache extends GeneratedDatabase {
   Future<bool> reconcile(
     Json snapshot,
     List<int> completed,
-    int expectedVersion,
-  ) => transaction(() async {
+    int expectedVersion, [
+    Map<int, Json> rejected = const {},
+  ]) => transaction(() async {
     if (await dataVersion() != expectedVersion) return false;
     await put(snapshot);
+    for (final item in rejected.entries) {
+      await resolve(item.key, item.value);
+    }
     for (final seq in completed) {
       await customStatement('delete from jobs where seq=?', [seq]);
     }
     return true;
   });
+
+  Future<void> resolve(int seq, Json? op) => op == null
+      ? customStatement('delete from jobs where seq=?', [seq])
+      : customStatement('update jobs set payload=? where seq=?', [
+          jsonEncode(op),
+          seq,
+        ]);
 
   Future<void> append(Json op) =>
       customStatement('insert into jobs(payload) values(?)', [jsonEncode(op)]);

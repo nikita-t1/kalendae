@@ -152,5 +152,10 @@
   "msgWeatherUnavailable": "Wetter nicht verfügbar",
   "msgWeekly": "Wöchentlich",
   "msgWk": "KW",
-  "msgYearly": "Jährlich"
+  "msgYearly": "Jährlich",
+  "syncDiscard": "Lokale Änderung verwerfen?",
+  "syncDrop": "Verwerfen",
+  "syncLost": "Kalenderzugriff entzogen",
+  "syncRetry": "Erneut versuchen",
+  "syncReview": "Nicht gesendete Änderungen prüfen"
 }

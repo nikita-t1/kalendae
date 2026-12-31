@@ -34,6 +34,19 @@ const local = new Dexie('kalendae')
 local.version(1).stores({ snap: '', queue: '++seq,owner' })
 const snap = local.table('snap'),
   queue = local.table('queue')
+export type FailedEdit = { seq: number; owner: string; op?: Op; error: number }
+export const rejected = shallowRef<FailedEdit[]>([])
+export async function resolveEdit(job: FailedEdit, retry: boolean) {
+  if (syncing.value || job.owner !== state.value?.user.id) return
+  await local.transaction('rw', snap, queue, async () => {
+    if ((await snap.get('active'))?.user.id !== job.owner) return
+    if (retry && job.op) await queue.update(job.seq, { error: null })
+    else await queue.delete(job.seq)
+    await snap.put(newId(), 'generation')
+  })
+  await refresh()
+  await sync()
+}
 export const state = shallowRef<State>()
 export const pending = ref(0),
   problem = ref(''),
@@ -60,12 +73,15 @@ export const client = createClient(api)
 async function refresh() {
   const s: State = await snap.get('active')
   if (!s) {
+    rejected.value = []
     state.value = undefined
     pending.value = 0
     return
   }
   const jobs = await queue.where('owner').equals(s.user.id).toArray()
-  for (const { op } of jobs) {
+  rejected.value = jobs.filter((j) => j.error)
+  for (const { op, error } of jobs) {
+    if (error) continue
     const i = s.events.findIndex((x) => x.id === op.id)
     const prior = s.events[i]
     if (!s.calendars.some((c) => c.id === op.calendarId)) continue
@@ -190,15 +206,20 @@ export async function sync() {
         throw Error('Account changed. Sign into the original account.')
       const jobs = await queue.where('owner').equals(fresh.user.id).toArray()
       const done: number[] = []
+      const failures: FailedEdit[] = []
       let warning = ''
       const blocked = new Set<string>()
       for (const job of jobs) {
+        if (job.error) {
+          failures.push(job)
+          continue
+        }
         if (
           !fresh.calendars.some(
             (c) => c.id === job.op.calendarId && c.role !== 'viewer',
           )
         ) {
-          done.push(job.seq)
+          failures.push({ ...job, error: 403 })
           warning =
             'Calendar access changed. Local edits could not be uploaded.'
           continue
@@ -215,11 +236,12 @@ export async function sync() {
           ))
             throw err
           if (err.status === 410) {
-            done.push(job.seq)
+            failures.push({ ...job, error: 410 })
             warning = 'Deleted event kept in Trash.'
             continue
           }
-          if (![409, 422, 400].includes(err.status)) throw err
+          if (![403, 404, 409, 422, 400].includes(err.status)) throw err
+          failures.push({ ...job, error: err.status })
           warning = err.message
           blocked.add(job.op.id)
         }
@@ -230,9 +252,14 @@ export async function sync() {
         if ((await snap.get('generation')) !== generation) return
         await snap.put(newId(), 'generation')
         await snap.put(latest, 'active')
+        for (const job of failures) {
+          if (!latest.calendars.some((c) => c.id === job.op?.calendarId))
+            delete job.op
+          await queue.put(job)
+        }
         await queue.bulkDelete(done)
       })
-      problem.value = warning
+      problem.value = failures.length ? 'Review unsent edits' : warning
       await refresh()
     }
     if (navigator.locks)

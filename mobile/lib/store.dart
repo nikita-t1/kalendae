@@ -34,6 +34,19 @@ class CalendarStore extends ChangeNotifier {
   }
 
   int pending = 0;
+  List<PendingEdit> rejected = [];
+  Future<void> resolve(PendingEdit job, bool retry) async {
+    if (syncing) return;
+    await db.resolve(
+      job.sequence,
+      retry
+          ? (Map<String, dynamic>.from(job.operation)..remove('_error'))
+          : null,
+    );
+    await refresh();
+    await sync();
+  }
+
   List<Json> get calendars => (data?['calendars'] as List? ?? []).cast<Json>();
   List<Json> get events => (data?['events'] as List? ?? []).cast<Json>();
   Future<void> Function(bool pending)? scheduleRetry;
@@ -183,10 +196,12 @@ class CalendarStore extends ChangeNotifier {
   Future<void> refresh() async {
     final s = await db.read();
     final jobs = await db.jobs();
+    rejected = jobs.where((j) => j.operation.containsKey('_error')).toList();
     if (s != null) {
       final items = s['events'] as List;
       for (final row in jobs) {
         final op = row.operation;
+        if (op.containsKey('_error')) continue;
         final i = items.indexWhere((e) => e['id'] == op['id']);
         final old = i < 0 ? <String, dynamic>{} : items[i] as Json;
         final merged = <String, dynamic>{
@@ -284,24 +299,42 @@ class CalendarStore extends ChangeNotifier {
         return;
       }
       final done = <int>[];
+      final failed = <int, Json>{};
       var warning = '';
       for (final row in queue) {
         final op = row.operation;
+        if (op.containsKey('_error')) {
+          failed[row.sequence] = op;
+          continue;
+        }
         try {
           await api.mutate(op);
         } on RequestFailed catch (e) {
-          if (_background || ![403, 404, 410].contains(e.status)) rethrow;
+          if (![400, 403, 404, 409, 410, 422].contains(e.status)) rethrow;
+          failed[row.sequence] = {...op, '_error': e.status};
           warning = e.status == 410
               ? 'Deleted event kept in Trash'
-              : 'Calendar no longer writable';
+              : 'Review unsent edits';
+          continue;
         }
         done.add(row.sequence);
       }
       final fresh = await pull(api, await db.read());
 
-      final applied = await db.reconcile(fresh, done, version);
+      final allowed = (fresh['calendars'] as List?)
+          ?.map((c) => c['id'])
+          .toSet();
+      if (allowed != null) {
+        failed.updateAll(
+          (_, op) => allowed.contains(op['calendarId'])
+              ? op
+              : {'_error': 403, '_removed': true},
+        );
+      }
+      final applied = await db.reconcile(fresh, done, version, failed);
       if (!applied && !_background) rerun = true;
-      status = warning;
+      status = failed.isEmpty ? warning : 'Review unsent edits';
+      if (failed.isNotEmpty) _retryable = false;
       await refresh();
       if (done.isNotEmpty && pending == 0) await scheduleRetry?.call(false);
     } on RequestFailed catch (e) {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Bell, ShieldCheck, LogOut } from 'lucide-vue-next'
-import { api, logout } from '~/repository'
+import { rejected, resolveEdit, syncing, api, logout } from '~/repository'
 const { prefs, t } = usePreferences()
 const { cal } = useCalendars()
 const { error, run } = useAction()
@@ -26,6 +26,10 @@ function createPassword() {
   })
 }
 
+function discard(job: import('~/repository').FailedEdit) {
+  if (window.confirm(t('syncDiscard')))
+    return run(() => resolveEdit(job, false))
+}
 function revoke(key: string) {
   return run(async () => {
     await api('revoke', { key })
@@ -37,6 +41,25 @@ function revoke(key: string) {
 <template>
   <section>
     <h2><ShieldCheck />{{ t('msgNotificationsAccess') }}</h2>
+    <h3 v-if="rejected.length">{{ t('syncReview') }}</h3>
+    <details v-for="job in rejected" :key="job.seq">
+      <summary>
+        {{ job.op?.kind ?? t('syncLost') }} · {{ job.error }} · #{{ job.seq }}
+      </summary>
+      <pre class="whitespace-pre-wrap break-all">{{
+        JSON.stringify(job.op?.changes ?? job.op?.ics ?? job.op, null, 2)
+      }}</pre>
+      <button
+        v-if="job.op"
+        :disabled="syncing"
+        @click="run(() => resolveEdit(job, true))"
+      >
+        {{ t('syncRetry') }}
+      </button>
+      <button :disabled="syncing" @click="discard(job)">
+        {{ t('syncDrop') }}
+      </button>
+    </details>
     <button @click="run(toggleAlerts)">
       <Bell />{{ t('msgBrowserAlertsWhileOpen') }} ·
       {{ prefs.alerts ? t('msgOn') : t('msgOff') }}

@@ -356,3 +356,7 @@ D1. Both clients merge deltas over the committed snapshot. Calendar membership c
 ## page bootstrap and delta pulls by revision
 
 D2. Page at most 200 resources per response, default 100. Clients stage pages in memory and commit only after the final response. Added single-row pagination parity to service tests. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## retain rejected operations for review and recovery
+
+D4. Failed local changes are stored atomically with reconciliation. Settings provides selectable data, retry and confirmed discard. Lost calendar access removes content and retains a notice. Web tests, typecheck, Flutter analysis and host tests passed.

@@ -152,5 +152,10 @@
   "msgWeatherUnavailable": "Weather unavailable",
   "msgWeekly": "Weekly",
   "msgWk": "Wk",
-  "msgYearly": "Yearly"
+  "msgYearly": "Yearly",
+  "syncDiscard": "Discard local edit?",
+  "syncDrop": "Discard",
+  "syncLost": "Calendar access removed",
+  "syncRetry": "Retry",
+  "syncReview": "Review unsent edits"
 }

@@ -7,6 +7,7 @@ import '../ui.dart';
 import '../widgets/choices.dart';
 import 'subscriptions.dart';
 import 'sessions.dart';
+import 'rejected_edits.dart';
 import 'household.dart';
 import 'export_settings.dart';
 import 'profile_settings.dart';
@@ -228,6 +229,8 @@ class _SettingsPage extends State<SettingsPage> {
             if (panel == Panel.subscriptions) Subscriptions(widget.store),
             if (panel == Panel.sessions) Sessions(widget.store),
             if (panel == Panel.household) Household(widget.store),
+            if (panel == null && !widget.store.deviceOnly)
+              RejectedEdits(widget.store),
             if (panel == Panel.profile) ProfileSettings(store: widget.store),
             if (panel == Panel.weather)
               WeatherSettings(store: widget.store, prefs: p, apply: apply),

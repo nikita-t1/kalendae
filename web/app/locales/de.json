@@ -167,5 +167,10 @@
   "msgWeekly": "Wöchentlich",
   "msgWeeks": "Wochen",
   "msgWk": "KW",
-  "msgYearly": "Jährlich"
+  "msgYearly": "Jährlich",
+  "syncDiscard": "Lokale Änderung verwerfen?",
+  "syncDrop": "Verwerfen",
+  "syncLost": "Kalenderzugriff entzogen",
+  "syncRetry": "Erneut versuchen",
+  "syncReview": "Nicht gesendete Änderungen prüfen"
 }
