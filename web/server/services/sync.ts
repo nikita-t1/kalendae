@@ -81,6 +81,7 @@ async function metadata(q: import('../utils/store').DB, user: User) {
       name: user.name,
       admin: user.admin,
       displayName: user.display_name,
+      preferences: user.preferences,
       avatarColor: user.avatar_color,
     },
     calendars: await calendars(q, user.id),

@@ -2,6 +2,39 @@
 import ReminderList from '~/features/events/ReminderList.vue'
 import { CalendarPlus } from 'lucide-vue-next'
 const { prefs, t } = usePreferences()
+import { client, state, sync } from '~/repository'
+const { busy, run, error } = useAction()
+const saved = ref(false)
+const defaults = computed(() => state.value?.user.preferences)
+function save() {
+  saved.value = false
+  return run(async () => {
+    const {
+      hour,
+      minutes,
+      defaultReminders: reminders,
+      sun: sunday,
+      ampm,
+      weekNumbers,
+    } = prefs
+    await client.savePreferences({
+      hour,
+      minutes,
+      reminders,
+      sunday,
+      ampm,
+      weekNumbers,
+    })
+    saved.value = true
+    await sync()
+  })
+}
+function apply() {
+  if (!defaults.value) return
+  const { sunday, reminders, ...rest } = defaults.value
+  Object.assign(prefs, rest, { sun: sunday, defaultReminders: [...reminders] })
+  saved.value = true
+}
 const { writable } = useCalendars()
 </script>
 
@@ -44,5 +77,12 @@ const { writable } = useCalendars()
       >
     </div>
     <ReminderList :lang="prefs.lang" v-model="prefs.defaultReminders" />
+    <p>{{ t('defaultsInfo') }}</p>
+    <button :disabled="busy" @click="save">{{ t('defaultsSave') }}</button>
+    <button :disabled="busy || !defaults" @click="apply">
+      {{ t('defaultsApply') }}
+    </button>
+    <p v-if="error" role="alert">{{ error }}</p>
+    <p v-else-if="saved" role="status">{{ t('defaultsOk') }}</p>
   </section>
 </template>

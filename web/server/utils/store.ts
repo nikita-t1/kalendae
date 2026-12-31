@@ -96,6 +96,8 @@ export async function init() {
    END IF;
  END
  $profile$;
+ ALTER TABLE accounts ADD COLUMN IF NOT EXISTS preferences jsonb;
+ INSERT INTO migrations VALUES(5) ON CONFLICT DO NOTHING;
  `),
     )
   })
@@ -242,10 +244,11 @@ export async function auth(e: H3Event, dav = false) {
       admin: boolean
       display_name: string
       avatar_color: string
+      preferences: Record<string, unknown> | null
       key: string
     }>(
       db,
-      sql`select a.id,a.name,a.admin,a.display_name,a.avatar_color,s.key from sessions s join accounts a on a.id=s.user_id where s.key=${digest(key)} and s.kind=${kind} and s.expires>now() and not a.disabled`,
+      sql`select a.id,a.name,a.admin,a.display_name,a.avatar_color,a.preferences,s.key from sessions s join accounts a on a.id=s.user_id where s.key=${digest(key)} and s.kind=${kind} and s.expires>now() and not a.disabled`,
     ))
   if (!a || (dav && a.name !== name?.toLowerCase())) {
     if (dav)

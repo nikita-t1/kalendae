@@ -66,6 +66,7 @@ class _SettingsPage extends State<SettingsPage> {
     Map<T, String> values,
     ValueChanged<T> change,
   ) => DropdownButtonFormField<T>(
+    key: ValueKey((label, value)),
     initialValue: value,
     isExpanded: true,
     decoration: InputDecoration(labelText: label),
@@ -82,6 +83,8 @@ class _SettingsPage extends State<SettingsPage> {
   );
   @override
   Widget build(BuildContext context) {
+    final defaults = widget.store.data?['user']?['preferences'] as Json?;
+    final l = strings(context);
     final panel = widget.panel;
     final menu = {
       if (!widget.store.deviceOnly)
@@ -227,6 +230,50 @@ class _SettingsPage extends State<SettingsPage> {
               }, (v) => p.minutes = v),
               const SizedBox(height: 18),
               ReminderList(p.reminders, (v) => apply(() => p.reminders = v)),
+              if (!widget.store.deviceOnly) ...[
+                Text(l.defaultsInfo),
+                OutlinedButton(
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      await widget.store.api.savePreferences({
+                        'hour': p.hour,
+                        'minutes': p.minutes,
+                        'reminders': p.reminders,
+                        'sunday': p.sunday,
+                        'ampm': p.ampm,
+                        'weekNumbers': p.weekNumbers,
+                      });
+                      await widget.store.sync();
+                      if (!mounted) return;
+                      setState(() {});
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(l.defaultsOk)),
+                      );
+                    } catch (_) {
+                      if (mounted) {
+                        messenger.showSnackBar(
+                          SnackBar(content: Text(l.msgCouldNotSavePreferences)),
+                        );
+                      }
+                    }
+                  },
+                  child: Text(l.defaultsSave),
+                ),
+                OutlinedButton(
+                  onPressed: defaults == null
+                      ? null
+                      : () => apply(() {
+                          p.hour = defaults['hour'];
+                          p.minutes = defaults['minutes'];
+                          p.reminders = List<int>.from(defaults['reminders']);
+                          p.sunday = defaults['sunday'];
+                          p.weekNumbers = defaults['weekNumbers'];
+                          p.ampm = defaults['ampm'];
+                        }),
+                  child: Text(l.defaultsApply),
+                ),
+              ],
             ],
 
             if (panel == Panel.subscriptions) Subscriptions(widget.store),

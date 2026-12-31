@@ -26,6 +26,7 @@ export const accounts = pgTable('accounts', {
   admin: boolean().default(false),
   disabled: boolean().default(false),
   displayName: text('display_name').notNull().default(''),
+  preferences: jsonb(),
   avatarColor: text('avatar_color').notNull().default('#3F51B5'),
 })
 const who = () =>

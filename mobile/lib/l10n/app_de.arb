@@ -1,5 +1,9 @@
 {
   "@@locale": "de",
+  "defaultsApply": "Synchronisierte Vorgaben übernehmen",
+  "defaultsInfo": "Startzeit, Dauer, Erinnerungen, Wochenbeginn, Kalenderwochen und Zeitformat teilen. Auf jedem Gerät bei Bedarf übernehmen.",
+  "defaultsOk": "Vorgaben gespeichert",
+  "defaultsSave": "Vorgaben im Konto speichern",
   "msg12HourClock": "12-Stunden-Format",
   "msg1DayBefore": "1 Tag vorher",
   "msg1HourBefore": "1 Stunde vorher",

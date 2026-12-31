@@ -1209,6 +1209,57 @@
           }
         }
       }
+    },
+    "/preferences": {
+      "post": {
+        "operationId": "savePreferences",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hour": {
+                    "type": "integer"
+                  },
+                  "minutes": {
+                    "type": "integer"
+                  },
+                  "sunday": {
+                    "type": "boolean"
+                  },
+                  "ampm": {
+                    "type": "boolean"
+                  },
+                  "weekNumbers": {
+                    "type": "boolean"
+                  },
+                  "reminders": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

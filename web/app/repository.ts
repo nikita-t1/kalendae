@@ -16,6 +16,14 @@ type State = {
     name: string
     admin: boolean
     displayName?: string
+    preferences?: {
+      hour: number
+      minutes: number
+      reminders: number[]
+      sunday: boolean
+      ampm: boolean
+      weekNumbers: boolean
+    }
     avatarColor?: string
   }
   calendars: Calendar[]

@@ -1,4 +1,8 @@
 {
+  "defaultsApply": "Apply synced defaults here",
+  "defaultsInfo": "Share start time, duration, reminders, week start, week numbers and clock format. Apply on each device when ready.",
+  "defaultsOk": "Defaults saved",
+  "defaultsSave": "Save defaults to account",
   "msg12HourClock": "12-hour clock",
   "msg1DayBefore": "1 day before",
   "msg1HourBefore": "1 hour before",

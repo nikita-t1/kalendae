@@ -376,3 +376,7 @@ D5. Settings show persisted last pull time, waiting and rejected counts, retry, 
 ## add a sync troubleshooting screen
 
 O9. Open sync details from Settings or the navigation drawer footer for account, origin, retry, edit review and Android background guidance. Local calendars keep the device-only footer. Flutter analysis and host tests passed.
+
+## synchronize personal defaults across clients
+
+D10. Save six defaults under New events. They travel with account sync. Apply explicitly on another device to preserve device overrides. Theme, language, calendar visibility and weather location remain local. Migration 5 adds nullable account preferences. Web tests, typecheck, Flutter analysis and host tests passed.

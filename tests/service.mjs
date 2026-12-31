@@ -81,6 +81,10 @@ await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN }, null, 409)
 const { token, id } = await api('login', { ...creds, mobile: true })
 const calendarId = (await api('state', null, token)).calendars[0].id
 await api('missing-endpoint', null, token, 404)
+const defaults = {hour:8,minutes:45,reminders:[15],sunday:true,ampm:false,weekNumbers:true}
+await api('preferences',{...defaults,hour:24},token,400)
+await api('preferences',defaults,token)
+assert.deepEqual((await api('sync',{},token)).user.preferences,defaults)
 const profile = {
   displayName: '  Alex Example  ',
   avatarColor: '#008577',
