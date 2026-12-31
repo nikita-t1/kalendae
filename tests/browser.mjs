@@ -106,7 +106,18 @@ try {
   await p.locator('.fab').click()
   await p.locator('dialog input[required]').first().fill('Train ride')
   await p.locator('dialog img').evaluate((img) => img.decode())
-  await p.getByRole('button', { name: 'Save', exact: true }).click()
+  const saveOffline = p.getByRole('button', { name: 'Save', exact: true })
+  let warning = ''
+  p.once('dialog', async (dialog) => {
+    warning = dialog.message()
+    await dialog.dismiss()
+  })
+  await saveOffline.click()
+  assert.match(warning, /Overlapping appointments/)
+  assert.match(warning, /Team call/)
+  assert.equal(await p.locator('.card em').count(), 0)
+  p.once('dialog', (dialog) => dialog.accept())
+  await saveOffline.click()
   await p.waitForSelector('.card em')
   await p.close()
   p = await context.newPage()
@@ -167,6 +178,52 @@ try {
     .locator('aside')
     .getByText('Browser fixture', { exact: true })
     .waitFor()
+  const editCalendar = p
+    .locator('aside .row')
+    .filter({ hasText: 'Browser fixture' })
+    .locator('.more')
+  const previewFile = async () => {
+    await editCalendar.click()
+    await p.locator('dialog input[type=file]').setInputFiles({
+      name: 'review.ics',
+      mimeType: 'text/calendar',
+      buffer: Buffer.from(
+        [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          ...['Keep', 'Skip'].flatMap((title) => [
+            'BEGIN:VEVENT',
+            'UID:' + title + '@example.invalid',
+            'DTSTART;VALUE=DATE:20280101',
+            'DTEND;VALUE=DATE:20280102',
+            'SUMMARY:' + title,
+            'END:VEVENT',
+          ]),
+          'END:VCALENDAR',
+          '',
+        ].join('\r\n'),
+      ),
+    })
+  }
+  await previewFile()
+  await p.getByRole('checkbox', { name: 'Skip' }).uncheck()
+  const imported = p.waitForResponse(
+    (r) =>
+      r.url().endsWith('/api/v1/events') && r.request().method() === 'POST',
+  )
+  await p.getByRole('button', { name: 'Import .ics · 1' }).click()
+  assert.ok((await imported).ok())
+  await previewFile()
+  await p.getByText('Already in calendar or Trash').waitFor()
+  assert.equal(
+    await p.getByRole('checkbox', { name: /Keep/ }).isDisabled(),
+    true,
+  )
+  assert.equal(
+    await p.getByRole('checkbox', { name: 'Skip' }).isChecked(),
+    true,
+  )
+  await p.getByRole('button', { name: 'Close', exact: true }).click()
   await p.getByRole('button', { name: 'Administration', exact: true }).click()
   await p.waitForURL('**/admin')
   await p.getByText('sam', { exact: true }).waitFor()
@@ -195,6 +252,21 @@ try {
   await settings.getByText('Profile saved').waitFor()
   await p.locator('.settings-page header').getByText('Alex Mobile').waitFor()
   await settings.getByLabel('Current password').waitFor()
+  await menu('Notifications & access')
+  await settings.getByText(/Last successful sync/).waitFor()
+  await settings.locator('summary').filter({ hasText: 'This device' }).click()
+  await settings.getByRole('button', { name: 'Rename session' }).click()
+  await settings
+    .locator('dialog')
+    .getByLabel('Rename session')
+    .fill('Browser test')
+  await settings.locator('dialog').getByRole('button', { name: 'Save' }).click()
+  await settings
+    .locator('summary')
+    .filter({ hasText: 'Browser test' })
+    .waitFor()
+  await settings.getByText(/Security activity/).click()
+  assert.ok((await settings.getByText(/Session renamed/).count()) >= 2)
   await menu('Info')
   await settings.getByText('AGPL-3.0-or-later').waitFor()
   if (process.env.KALENDAE_REVISION) {
@@ -303,7 +375,13 @@ try {
   assert.ok(await form.getByLabel('15 Min. vorher').isChecked())
   await form.getByLabel('1 Stunde vorher').check()
   await p.screenshot({ path: (process.env.OUTPUT_DIR || '.') + '/event2.png' })
+  let germanWarning = ''
+  p.once('dialog', async (dialog) => {
+    germanWarning = dialog.message()
+    await dialog.accept()
+  })
   await form.getByRole('button', { name: 'Speichern', exact: true }).click()
+  assert.match(germanWarning, /Terminüberschneidungen/)
   await p.waitForSelector('.card em')
   await context.setOffline(false)
   await p.waitForSelector('.card em', { state: 'detached' })
@@ -326,7 +404,7 @@ try {
   await p.screenshot({
     path: (process.env.OUTPUT_DIR || '.') + '/event-phone.png',
   })
-  await p.getByRole('button', { name: 'Close', exact: true }).click()
+  await p.getByRole('button', { name: 'Schließen', exact: true }).click()
   await p.getByRole('button', { name: 'Menu', exact: true }).click()
   await p.getByRole('button', { name: 'Einstellungen', exact: true }).click()
   await p.waitForURL('**/settings')

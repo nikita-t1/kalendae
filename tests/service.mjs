@@ -81,17 +81,38 @@ await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN }, null, 409)
 const { token, id } = await api('login', { ...creds, mobile: true })
 const calendarId = (await api('state', null, token)).calendars[0].id
 await api('missing-endpoint', null, token, 404)
-const sampleIcs=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:preview-only','DTSTART;VALUE=DATE:20270501','DTEND;VALUE=DATE:20270502','SUMMARY:Test','END:VEVENT','END:VCALENDAR',''].join('\r\n')
-await api('import',{ics:sampleIcs},null,401)
-await api('import',{ics:'invalid'},token,400)
-const preview=await api('import',{ics:sampleIcs},token)
-assert.equal(preview.events[0].uid,'preview-only')
-assert.equal(preview.events[0].data.start,'2027-05-01')
-assert.equal((await api('events',null,token)).some(e=>e.uid==='preview-only'),false)
-const defaults = {hour:8,minutes:45,reminders:[15],sunday:true,ampm:false,weekNumbers:true}
-await api('preferences',{...defaults,hour:24},token,400)
-await api('preferences',defaults,token)
-assert.deepEqual((await api('sync',{},token)).user.preferences,defaults)
+const sampleIcs = [
+  'BEGIN:VCALENDAR',
+  'VERSION:2.0',
+  'BEGIN:VEVENT',
+  'UID:preview-only',
+  'DTSTART;VALUE=DATE:20270501',
+  'DTEND;VALUE=DATE:20270502',
+  'SUMMARY:Test',
+  'END:VEVENT',
+  'END:VCALENDAR',
+  '',
+].join('\r\n')
+await api('import', { ics: sampleIcs }, null, 401)
+await api('import', { ics: 'invalid' }, token, 400)
+const preview = await api('import', { ics: sampleIcs }, token)
+assert.equal(preview.events[0].uid, 'preview-only')
+assert.equal(preview.events[0].data.start, '2027-05-01')
+assert.equal(
+  (await api('events', null, token)).some((e) => e.uid === 'preview-only'),
+  false,
+)
+const defaults = {
+  hour: 8,
+  minutes: 45,
+  reminders: [15],
+  sunday: true,
+  ampm: false,
+  weekNumbers: true,
+}
+await api('preferences', { ...defaults, hour: 24 }, token, 400)
+await api('preferences', defaults, token)
+assert.deepEqual((await api('sync', {}, token)).user.preferences, defaults)
 const profile = {
   displayName: '  Alex Example  ',
   avatarColor: '#008577',
@@ -118,13 +139,16 @@ const event = {
     zone: 'Europe/Berlin',
   },
 }
-const emptyPull=await api('sync',{},token)
-assert.equal(emptyPull.reset,true)
+const emptyPull = await api('sync', {}, token)
+assert.equal(emptyPull.reset, true)
 const first = await api('events', event, token)
-const deltaPull=await api('sync',{cursor:emptyPull.cursor},token)
-assert.equal(deltaPull.reset,false)
-assert.equal(deltaPull.events[0].id,first.id)
-assert.deepEqual((await api('sync',{cursor:deltaPull.cursor},token)).events,[])
+const deltaPull = await api('sync', { cursor: emptyPull.cursor }, token)
+assert.equal(deltaPull.reset, false)
+assert.equal(deltaPull.events[0].id, first.id)
+assert.deepEqual(
+  (await api('sync', { cursor: deltaPull.cursor }, token)).events,
+  [],
+)
 assert.equal((await api('events', event, token)).rev, first.rev)
 console.log('Bootstrap, login and idempotent REST write passed')
 const { token: pw } = await api('passwords', { label: 'Thunderbird' }, token)
@@ -285,13 +309,13 @@ assert.match(
   (await call(dir, 'REPORT', syncBody(cursorOf(delta)), dav, 207)).text,
   /404 Not Found/,
 )
-const device=(await api('access',null,token)).current
+const device = (await api('access', null, token)).current
 assert.ok(device.created && device.seen)
-await api('sessions',{key:device.key,label:'Test phone'},sam,404)
-await api('sessions',{key:device.key,label:'Test phone'},token)
-assert.equal((await api('access',null,token)).current.label,'Test phone')
-await api('sessions',{others:true},token)
-await call(file,'GET',undefined,dav)
+await api('sessions', { key: device.key, label: 'Test phone' }, sam, 404)
+await api('sessions', { key: device.key, label: 'Test phone' }, token)
+assert.equal((await api('access', null, token)).current.label, 'Test phone')
+await api('sessions', { others: true }, token)
+await call(file, 'GET', undefined, dav)
 const davKey = (await api('access', null, token)).sessions.find(
   (x) => x.kind === 'dav',
 ).key
@@ -302,11 +326,17 @@ console.log(
 )
 
 const second = await api('login', { ...creds, mobile: true })
-const audit=(await api('access',null,token)).activity
-assert.ok(audit.some(r=>r.action==='othersEnded'))
-assert.ok(audit.some(r=>r.action==='accessEnded' && r.kind==='dav'))
-assert.ok(audit.every(row=>Object.keys(row).sort().join(',')==='action,at,kind'))
-assert.ok(!(await api('access',null,sam)).activity.some(r=>r.action==='othersEnded'))
+const audit = (await api('access', null, token)).activity
+assert.ok(audit.some((r) => r.action === 'othersEnded'))
+assert.ok(audit.some((r) => r.action === 'accessEnded' && r.kind === 'dav'))
+assert.ok(
+  audit.every((row) => Object.keys(row).sort().join(',') === 'action,at,kind'),
+)
+assert.ok(
+  !(await api('access', null, sam)).activity.some(
+    (r) => r.action === 'othersEnded',
+  ),
+)
 const currentPassword = creds.password
 const newPassword = 'temporary-test-change'
 await api('password', { currentPassword, newPassword }, null, 401)
@@ -377,15 +407,18 @@ console.log(
   )
   assert.equal(matches.length, 1)
   assert.equal(matches[0].calendarId, target.id)
-  const paged=[]
+  const paged = []
   let cursor
-  do{
-    const page=await api('sync',{limit:1,cursor},token)
-    assert.ok(page.events.length<=1)
+  do {
+    const page = await api('sync', { limit: 1, cursor }, token)
+    assert.ok(page.events.length <= 1)
     paged.push(...page.events)
-    cursor=page.more?page.cursor:null
-  }while(cursor)
-  assert.deepEqual(paged.map(e=>e.id),(await api('state',null,token)).events.map(e=>e.id))
+    cursor = page.more ? page.cursor : null
+  } while (cursor)
+  assert.deepEqual(
+    paged.map((e) => e.id),
+    (await api('state', null, token)).events.map((e) => e.id),
+  )
   console.log('Pagination, split, stale move and replay passed')
 }
 await api('admin', null, sam, 403)
