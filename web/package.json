@@ -13,7 +13,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "predev": "node zones.mjs",
     "precheck": "node zones.mjs",
-    "prebuild": "node zones.mjs"
+    "prebuild": "node zones.mjs",
+    "generate:api": "openapi-typescript public/openapi.json -o app/generated/schema.ts && node generate-client.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
@@ -39,6 +40,7 @@
     "@types/luxon": "^3.7.6",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
+    "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vue-tsc": "^3.4.4"

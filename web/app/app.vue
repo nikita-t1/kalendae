@@ -11,7 +11,7 @@ import {
   Menu,
   X,
 } from 'lucide-vue-next';
-import { api, newId, start, sync, state, expired, enqueue } from '~/repository';
+import { client, newId, start, sync, state, expired, enqueue } from '~/repository';
 import { sections, type Section } from '~/navigation';
 import { type Entry, type Calendar } from '~~/shared/calendar';
 import { DateTime as D } from 'luxon';
@@ -174,7 +174,7 @@ watch(
 // A reset server can reject the session from a previous IndexedDB snapshot.
 async function checkSetup() {
   try {
-    setup.value = (await api('setup')).required;
+    setup.value = (await client.setupStatus()).required;
   } catch {
     error.value = t('Server unavailable', 'Server nicht erreichbar');
   }
@@ -193,7 +193,7 @@ onUnmounted(() => window.removeEventListener('keydown', keypress));
 function dismissInbox() {
   return run(async () => {
     const latest = state.value?.inbox[0];
-    if (latest) await api('dismiss', { rev: latest.rev });
+    if (latest) await client.dismiss({ rev: latest.rev });
     await sync();
     close();
   });

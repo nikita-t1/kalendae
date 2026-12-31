@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Trash2, Copy } from 'lucide-vue-next';
-import { api, newId, enqueue } from '~/repository';
+import { client, newId, enqueue } from '~/repository';
 import { fields, editEvent, type Entry } from '~~/shared/calendar';
 import { DateTime as D } from 'luxon';
 import ReminderList from '~/ReminderList.vue';
@@ -106,7 +106,7 @@ function save() {
 function showHistory() {
   return run(async () => {
     if (original.value)
-      versions.value = await api('history?id=' + original.value.id);
+      versions.value = await client.history(original.value.id);
   });
 }
 </script>

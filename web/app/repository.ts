@@ -1,3 +1,4 @@
+import { createClient } from './generated/client'
 import Dexie from 'dexie'
 import { ref, shallowRef } from 'vue'
 import {
@@ -38,6 +39,7 @@ export async function api(route: string, data?: any) {
     body: JSON.stringify(data),
     signal: AbortSignal.timeout(15000),
   })
+  if (response.ok && route.startsWith('export?')) return response.text()
   const result = await response.json()
   if (!response.ok)
     throw Object.assign(
@@ -46,6 +48,8 @@ export async function api(route: string, data?: any) {
     )
   return result
 }
+export const client = createClient(api)
+
 async function refresh() {
   const s: State = await snap.get('active')
   if (!s) {
@@ -108,7 +112,7 @@ export async function login(route: string, b: any) {
 export async function logout() {
   if (pending.value || syncing.value)
     throw Error('Finish syncing before signing out.')
-  await api('logout', {})
+  await client.logout({})
   await local.transaction('rw', snap, async () => {
     await snap.delete('active')
     await snap.put(newId(), 'generation')
@@ -169,7 +173,7 @@ export async function sync() {
         }
         if (blocked.has(job.op.id)) continue
         try {
-          await api('events', job.op)
+          await client.mutate(job.op)
           done.push(job.seq)
         } catch (err: any) {
           if (err.status === 410) {

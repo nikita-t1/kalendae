@@ -14,3 +14,13 @@ test('every method-specific REST handler maps to a unique OpenAPI operation', ()
     }))
   assert.deepEqual(routes.sort(), handlers.sort())
 })
+
+test('generated web client encodes query values and keeps operation IDs', async () => {
+  const { createClient } = await import('../app/generated/client.ts')
+  const calls: unknown[] = []
+  const api = createClient(async (path, body) => { calls.push([path, body]) })
+  await api.history('a&b')
+  const op = { id: 'a', calendarId: 'b', opId: 'c', kind: 'delete' as const }
+  await api.mutate(op)
+  assert.deepEqual(calls, [['history?id=a%26b', undefined], ['events', op]])
+})

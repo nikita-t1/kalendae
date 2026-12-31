@@ -1,4 +1,4 @@
-import { api } from '~/repository';
+import { client } from '~/repository';
 
 interface Access {
   members: { name: string; cal: string; role: string }[];
@@ -9,7 +9,7 @@ interface Access {
 export function useAccess() {
   const accessList = ref<Access>({ members: [], sessions: [], feeds: [] });
   async function refreshAccess() {
-    accessList.value = await api('access');
+    accessList.value = await client.access();
   }
   return { accessList, refreshAccess };
 }

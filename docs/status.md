@@ -240,3 +240,7 @@ A2 installs the Nuxt Pinia module and moves reactive preferences into a store. D
 ## publish the REST contract and verify route coverage
 
 A3 publishes /openapi.json for 23 operations with authentication, schemas and errors. Nuxt checks and nine tests passed, including method and operation ID parity.
+
+## generate typed API methods from OpenAPI
+
+A4 adds npm run generate:api in web. Setup checks, access, history, dismissal, logout and queue replay use the generated transport. Nuxt checks and ten tests passed. The build-only openapi-typescript package reports maintenance mode.
