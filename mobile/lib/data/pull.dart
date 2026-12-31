@@ -24,5 +24,9 @@ Future<Json> pull(CalendarApi api, Json? prior) async {
     if (page['more'] != true) break;
     page = await api.pull({'cursor': page['cursor']});
   }
-  return {...page, 'events': events.values.toList()};
+  return {
+    ...page,
+    'lastSync': DateTime.now().toUtc().toIso8601String(),
+    'events': events.values.toList(),
+  };
 }

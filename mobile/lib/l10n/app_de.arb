@@ -153,9 +153,16 @@
   "msgWeekly": "Wöchentlich",
   "msgWk": "KW",
   "msgYearly": "Jährlich",
+  "syncActive": "Synchronisierung läuft…",
+  "syncBlocked": "Löse zuerst die frühere Änderung für diesen Termin.",
   "syncDiscard": "Lokale Änderung verwerfen?",
   "syncDrop": "Verwerfen",
+  "syncFix": "Kopiere gewünschte Änderungen. Prüfe Kalenderrechte und Papierkorb vor dem nächsten Versuch.",
+  "syncLast": "Letzte erfolgreiche Synchronisierung",
   "syncLost": "Kalenderzugriff entzogen",
+  "syncNetwork": "Prüfe Verbindung und Serveradresse und versuche es erneut.",
   "syncRetry": "Erneut versuchen",
-  "syncReview": "Nicht gesendete Änderungen prüfen"
+  "syncReview": "Nicht gesendete Änderungen prüfen",
+  "syncTitle": "Synchronisierung",
+  "syncWaiting": "Ausstehende Übertragungen"
 }

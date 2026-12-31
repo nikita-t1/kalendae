@@ -153,9 +153,16 @@
   "msgWeekly": "Weekly",
   "msgWk": "Wk",
   "msgYearly": "Yearly",
+  "syncActive": "Synchronizing…",
+  "syncBlocked": "Resolve the earlier edit for this event first.",
   "syncDiscard": "Discard local edit?",
   "syncDrop": "Discard",
+  "syncFix": "Copy any changes you want to keep. Check the calendar permissions and the Trash before retrying.",
+  "syncLast": "Last successful sync",
   "syncLost": "Calendar access removed",
+  "syncNetwork": "Check your connection and server address, then retry.",
   "syncRetry": "Retry",
-  "syncReview": "Review unsent edits"
+  "syncReview": "Review unsent edits",
+  "syncTitle": "Synchronization",
+  "syncWaiting": "Waiting to upload"
 }

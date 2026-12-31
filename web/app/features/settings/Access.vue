@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { Bell, ShieldCheck, LogOut } from 'lucide-vue-next'
-import { rejected, resolveEdit, syncing, api, logout } from '~/repository'
+import {
+  state,
+  sync,
+  pending,
+  problem,
+  rejected,
+  resolveEdit,
+  syncing,
+  api,
+  logout,
+} from '~/repository'
 const { prefs, t } = usePreferences()
 const { cal } = useCalendars()
 const { error, run } = useAction()
@@ -41,16 +51,38 @@ function revoke(key: string) {
 <template>
   <section>
     <h2><ShieldCheck />{{ t('msgNotificationsAccess') }}</h2>
+    <h3>{{ t('syncTitle') }}</h3>
+    <p>
+      {{ t('syncLast') }} ·
+      {{
+        state?.lastSync
+          ? new Date(state.lastSync).toLocaleString(prefs.lang)
+          : '—'
+      }}
+    </p>
+    <p>
+      {{ t('syncWaiting') }} · {{ pending - rejected.length }} ·
+      {{ t('syncReview') }} · {{ rejected.length }}
+    </p>
+    <p v-if="problem && problem !== 'Review unsent edits'" role="alert">
+      {{ problem }} · {{ t('syncNetwork') }}
+    </p>
+    <button :disabled="syncing" @click="sync">
+      {{ t(syncing ? 'syncActive' : 'syncRetry') }}
+    </button>
     <h3 v-if="rejected.length">{{ t('syncReview') }}</h3>
     <details v-for="job in rejected" :key="job.seq">
       <summary>
         {{ job.op?.kind ?? t('syncLost') }} · {{ job.error }} · #{{ job.seq }}
       </summary>
+      <p v-if="job.op">
+        {{ t(job.error === 424 ? 'syncBlocked' : 'syncFix') }}
+      </p>
       <pre class="whitespace-pre-wrap break-all">{{
         JSON.stringify(job.op?.changes ?? job.op?.ics ?? job.op, null, 2)
       }}</pre>
       <button
-        v-if="job.op"
+        v-if="job.op && job.error !== 424"
         :disabled="syncing"
         @click="run(() => resolveEdit(job, true))"
       >

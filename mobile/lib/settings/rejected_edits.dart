@@ -11,9 +11,27 @@ class RejectedEdits extends StatelessWidget {
     listenable: store,
     builder: (context, _) {
       final l = strings(context);
+      final last = DateTime.tryParse(store.data?['lastSync'] ?? '')?.toLocal();
+      final format = MaterialLocalizations.of(context);
       return Column(
         children: [
-          if (store.rejected.isNotEmpty) Text(l.syncReview),
+          ListTile(
+            title: Text(l.syncLast),
+            subtitle: Text(
+              last == null
+                  ? '—'
+                  : '${format.formatMediumDate(last)} · ${format.formatTimeOfDay(TimeOfDay.fromDateTime(last))}',
+            ),
+          ),
+          Text('${l.syncWaiting} · ${store.pending - store.rejected.length}'),
+          if (store.status.isNotEmpty && store.status != 'Review unsent edits')
+            Text('${store.status} · ${l.syncNetwork}'),
+          OutlinedButton(
+            onPressed: store.syncing ? null : store.sync,
+            child: Text(store.syncing ? l.syncActive : l.syncRetry),
+          ),
+          if (store.rejected.isNotEmpty)
+            Text('${l.syncReview} · ${store.rejected.length}'),
           for (final job in store.rejected)
             ExpansionTile(
               title: Text(
@@ -21,17 +39,21 @@ class RejectedEdits extends StatelessWidget {
               ),
               children: [
                 if (job.operation['_removed'] != true) ...[
+                  Text(
+                    job.operation['_error'] == 424 ? l.syncBlocked : l.syncFix,
+                  ),
                   SelectableText(
                     const JsonEncoder.withIndent(
                       '  ',
                     ).convert(job.operation['changes'] ?? job.operation),
                   ),
-                  TextButton(
-                    onPressed: store.syncing
-                        ? null
-                        : () => store.resolve(job, true),
-                    child: Text(l.syncRetry),
-                  ),
+                  if (job.operation['_error'] != 424)
+                    TextButton(
+                      onPressed: store.syncing
+                          ? null
+                          : () => store.resolve(job, true),
+                      child: Text(l.syncRetry),
+                    ),
                 ],
                 TextButton(
                   onPressed: store.syncing

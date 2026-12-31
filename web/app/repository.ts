@@ -9,6 +9,7 @@ import {
 } from '../shared/calendar'
 
 type State = {
+  lastSync?: string
   cursor?: { rev: string; scope: string }
   user: {
     id: string
@@ -179,7 +180,11 @@ async function pull(prior?: State): Promise<State> {
     })) as unknown as typeof page
     if (page.user.id !== account) throw Error('Sign-in changed')
   }
-  return { ...page, events: [...rows.values()] }
+  return {
+    ...page,
+    lastSync: new Date().toISOString(),
+    events: [...rows.values()],
+  }
 }
 let rerun = false
 let retryTimer: ReturnType<typeof setTimeout> | undefined
