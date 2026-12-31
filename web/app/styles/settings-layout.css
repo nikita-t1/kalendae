@@ -1,28 +1,3 @@
-.settings-page {
-  background: var(--canvas);
-  overflow-y: auto;
-}
-.settings-page header {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-}
-.settings-page header span {
-  margin-left: auto;
-  max-width: 34%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.preferences {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  align-items: start;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  gap: 12px 24px;
-  padding-bottom: 16px;
-}
 .preferences > section {
   background: var(--surface);
   padding: 18px;
@@ -32,10 +7,6 @@
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-}
-.preferences nav {
-  display: grid;
-  gap: 2px;
 }
 .preferences nav button {
   border: none;
@@ -48,13 +19,6 @@
   background: color-mix(in srgb, var(--focus) 11%, transparent);
   color: var(--focus);
 }
-.preferences .panel-picker {
-  display: none;
-}
-.settings-feedback {
-  grid-column: -2/-1;
-  overflow-wrap: anywhere;
-}
 .data-row {
   border-top: 1px solid var(--line);
   padding-top: 10px;
@@ -64,25 +28,4 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.about {
-  text-align: center;
-}
-.about img {
-  align-self: center;
-}
-.about details {
-  text-align: left;
-}
-.about summary {
-  cursor: pointer;
-  color: var(--focus);
-}
-.city-search {
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-}
-.city-search input {
-  flex: 1;
 }

@@ -228,3 +228,7 @@ The grid uses 42 cells for either week start. Dart analysis and Flutter host tes
 ## swipe the entire agenda including its handle
 
 Horizontal drags use the day pager across the lower sheet. Flutter analysis and host tests cover a populated row, return via handle, vertical scrolling and empty days.
+
+## adopt Tailwind utilities for settings and reminder layouts
+
+A1 adds Tailwind v4 via Vite without a reset. Settings and reminder layouts use template utilities, preserving shared styles and media rules. Type checking, eight tests and the production build passed.

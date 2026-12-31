@@ -6,9 +6,9 @@ const { builtAt: buildDate, revision } = useRuntimeConfig().public;
 </script>
 
 <template>
-  <section class="about">
+  <section class="about text-center">
     <h2><Info />Info</h2>
-    <img src="/icon.svg" width="72" height="72" alt="" />
+    <img class="self-center" src="/icon.svg" width="72" height="72" alt="" />
     <h3>kalendae</h3>
     <p>
       {{
@@ -38,8 +38,8 @@ const { builtAt: buildDate, revision } = useRuntimeConfig().public;
         >AGPL-3.0-or-later</a
       >
     </div>
-    <details>
-      <summary>{{ t('Quick guide', 'Kurzanleitung') }}</summary>
+    <details class="text-left">
+      <summary class="cursor-pointer text-[var(--focus)]">{{ t('Quick guide', 'Kurzanleitung') }}</summary>
       <p>
         {{
           t(

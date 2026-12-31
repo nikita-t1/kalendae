@@ -35,7 +35,7 @@ const {
     <p role="status" v-if="unavailable || searchStatus === 'failed'">
       {{ t('Weather unavailable', 'Wetter nicht verfügbar') }}
     </p>
-    <form class="city-search" @submit.prevent="searchCity">
+    <form class="city-search flex flex-row gap-2 [&>input]:flex-1" @submit.prevent="searchCity">
       <input
         v-model="city"
         :placeholder="t('City or postal code', 'Ort oder Postleitzahl')"

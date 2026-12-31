@@ -17,8 +17,8 @@ function label(m: number) {
 </script>
 <template>
   <fieldset class="reminders">
-    <legend>{{ t('Reminders', 'Erinnerungen') }}</legend>
-    <div class="check-grid">
+    <legend class="mb-[7px] text-[14px] font-semibold">{{ t('Reminders', 'Erinnerungen') }}</legend>
+    <div class="check-grid grid grid-cols-2 gap-x-[6px] gap-y-[2px]">
       <label v-for="m in choices" :key="m" class="line">
         <input
           type="checkbox"

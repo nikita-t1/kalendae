@@ -48,16 +48,16 @@ const panels = computed(() => [
 </script>
 
 <template>
-  <section v-if="state" class="workspace settings-page">
-    <header>
+  <section v-if="state" class="workspace settings-page overflow-y-auto bg-[var(--canvas)]">
+    <header class="mx-auto w-full max-w-[1100px]">
       <button @click="emit('back')" :aria-label="labels.calendar">
         <ArrowLeft />
       </button>
       <h1>{{ labels.settings }}</h1>
-      <span>{{ state.user.displayName || state.user.name }}</span>
+      <span class="ml-auto max-w-[34%] overflow-hidden text-ellipsis">{{ state.user.displayName || state.user.name }}</span>
     </header>
-    <main class="preferences">
-      <nav :aria-label="labels.settings">
+    <main class="preferences mx-auto grid w-full max-w-[1100px] grid-cols-[220px_minmax(0,1fr)] items-start gap-x-6 gap-y-3 pb-4">
+      <nav class="grid gap-0.5" :aria-label="labels.settings">
         <button
           v-for="item in panels"
           :key="item.id"
@@ -68,7 +68,7 @@ const panels = computed(() => [
         </button>
       </nav>
       <select
-        class="panel-picker"
+        class="panel-picker hidden"
         :aria-label="labels.settings"
         v-model="panel"
       >

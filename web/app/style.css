@@ -1,3 +1,6 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' source('./');
+
 /* Keep the cascade in this order across desktop and phone layouts. */
 @import './styles/base.css';
 @import './styles/shell.css';
