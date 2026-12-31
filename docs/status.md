@@ -324,3 +324,7 @@ L6. Method-specific handlers delegate database work to domain services. HTTP hea
 ## opt into predictive back callbacks
 
 O2. Enabled the Android manifest flag and verified that both themes use the predictive transition already provided by this Flutter SDK. Flutter analysis and host tests passed. Physical gesture verification is outstanding.
+
+## add a dedicated household administration dashboard
+
+P1. The admin-only /admin page shows account totals, creation and controls for disabling and re-enabling members. The shell cache version was increased. Lint, typecheck, unit, production build and live suites passed. Chromium exercised disable and re-enable on a fixture account.

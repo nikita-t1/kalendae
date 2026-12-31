@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { Users } from 'lucide-vue-next'
-import { api, state } from '~/repository'
+import { client, state } from '~/repository'
 const { t } = usePreferences()
-const { error, run } = useAction()
+const emit = defineEmits<{ created: [] }>()
+const { busy, error, run } = useAction()
 const confirmation = ref('')
 const newUser = reactive({ name: '', password: '' })
 
 function createAccount() {
   return run(async () => {
-    await api('users', newUser)
+    await client.createUser(newUser)
+    emit('created')
     newUser.name = ''
     newUser.password = ''
     confirmation.value = t('msgAccountCreated')
@@ -34,9 +36,12 @@ function createAccount() {
           minlength="12"
           :placeholder="t('msgPassword')"
         />
-        <button class="primary">{{ t('msgCreate') }}</button>
+        <button class="primary" :disabled="busy">{{ t('msgCreate') }}</button>
       </form></template
     >
+    <NuxtLink v-if="$route.path !== '/admin'" to="/admin">{{
+      t('msgAdmin')
+    }}</NuxtLink>
     <output v-if="confirmation">{{ confirmation }}</output>
     <p v-if="error" role="alert">{{ error }}</p>
   </section>

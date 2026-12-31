@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminDashboard from '~/features/admin/AdminDashboard.vue'
 import EventArt from '~/features/events/EventArt.vue'
 import EventEditor from '~/features/events/EventEditor.vue'
 import CalendarEditor from '~/features/calendars/CalendarEditor.vue'
@@ -50,11 +51,16 @@ const route = useRoute()
 const view = computed(
   () => sections.find((key) => route.path === '/' + key) ?? 'calendar',
 )
+watchEffect(() => {
+  if (route.path === '/admin' && state.value && !state.value.user.admin)
+    void router.replace('/calendar')
+})
 const labels = computed(() => ({
   calendar: t('msgCalendar'),
   agenda: t('msgAgenda'),
   trash: t('msgTrash'),
   settings: t('msgSettings'),
+  admin: t('msgAdmin'),
 }))
 useHead(() => ({
   title: state.value ? labels.value[view.value] + ' · kalendae' : 'kalendae',
@@ -138,7 +144,7 @@ function change(row: Entry, kind: string, version?: string) {
 }
 function keypress(e: KeyboardEvent) {
   if (!state.value || modal.value) return
-  if (view.value === 'settings') {
+  if (view.value === 'settings' || view.value === 'admin') {
     if (e.key === 'Escape') goto('calendar')
     return
   }
@@ -237,8 +243,12 @@ function dismissInbox() {
       @navigate="goto"
       @inbox="modalOpen('inbox')"
     />
+    <AdminDashboard
+      v-if="view === 'admin' && state.user.admin"
+      @back="goto('calendar')"
+    />
     <SettingsView
-      v-if="view === 'settings'"
+      v-else-if="view === 'settings'"
       v-model="panel"
       :labels="labels"
       @back="goto('calendar')"

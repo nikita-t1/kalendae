@@ -1,5 +1,5 @@
 // The install step caches the shell and its versioned assets. No user responses are cached.
-const cacheName = 'kalendae-shell-13';
+const cacheName = 'kalendae-shell-14';
 const publicAssets = [
   '/app.webmanifest',
   '/icon.svg',
@@ -8,7 +8,7 @@ const publicAssets = [
   '/icon-maskable.png',
   '/apple-touch-icon.png',
 ];
-const pages = new Set(['/', '/calendar', '/agenda', '/trash', '/settings']);
+const pages = new Set(['/', '/calendar', '/agenda', '/trash', '/settings','/admin']);
 self.addEventListener('install', (e) =>
   e.waitUntil(
     (async () => {

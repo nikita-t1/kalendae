@@ -5,6 +5,7 @@ import {
   Trash2,
   Plus,
   Check,
+  ShieldCheck,
   Settings,
   Settings2,
   Bell,
@@ -95,6 +96,15 @@ function toggleCalendar(id: string) {
       </button>
     </div>
     <footer>
+      <button
+        v-if="state.user.admin"
+        :title="labels.admin"
+        :aria-label="labels.admin"
+        :class="{ active: view === 'admin' }"
+        @click="emit('navigate', 'admin')"
+      >
+        <ShieldCheck /><span>{{ labels.admin }}</span>
+      </button>
       <button v-if="state.inbox?.length" @click="emit('inbox')">
         <Bell /><span>{{ t('msgChanges') }} · {{ state.inbox.length }}</span>
       </button>
