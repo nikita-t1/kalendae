@@ -400,3 +400,7 @@ F2. Migration 6 adds creation and activity timestamps, updating activity at five
 ## show private security activity on both clients
 
 M5. Migration 7 records sign-ins, failed password logins for known accounts, logout, credential, WebCal and account changes. Show up to 100 own entries within 90 days. Only time, event type and channel are returned. Added account isolation assertions. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## reuse native dialogs and form controls
+
+L7. Nuxt components share modal dismissal, labelled fields, busy submit buttons and status or alert semantics. The calendar, inbox, event and session dialogs retain native focus management. Web tests and typecheck passed.

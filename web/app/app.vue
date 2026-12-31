@@ -69,7 +69,7 @@ const collapsed = ref(false),
   drawer = ref(false),
   week = ref(false),
   query = ref('')
-const dialog = ref<HTMLDialogElement>(),
+const dialog = ref<{ showModal: () => void; close: () => void }>(),
   modal = ref(''),
   ready = ref(false),
   setup = ref(false),
@@ -344,8 +344,7 @@ function dismissInbox() {
         <Plus />
       </button>
     </section>
-    <dialog ref="dialog" @cancel="close">
-      <button class="x" @click="close" aria-label="Close"><X /></button>
+    <AppDialog ref="dialog" @dismiss="close">
       <EventEditor
         v-if="modal === 'event'"
         :entry="eventToEdit"
@@ -369,7 +368,7 @@ function dismissInbox() {
           {{ t('msgMarkAsRead') }}
         </button>
       </template>
-      <p v-if="error" role="alert">{{ error }}</p>
-    </dialog>
+      <FormNotice :error="error" />
+    </AppDialog>
   </div>
 </template>

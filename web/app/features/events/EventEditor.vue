@@ -252,5 +252,5 @@ function showHistory() {
       </button>
     </fieldset>
   </form>
-  <p v-if="error" role="alert">{{ error }}</p>
+  <FormNotice :error="error" />
 </template>

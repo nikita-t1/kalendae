@@ -5,6 +5,7 @@
   "alreadyImported": "Already in calendar or Trash",
   "chooseAll": "Select all",
   "chooseNone": "Deselect all",
+  "closeDialog": "Close",
   "credentialAdded": "App password created",
   "defaultsApply": "Apply synced defaults here",
   "defaultsInfo": "Share start time, duration, reminders, week start, week numbers and clock format. Apply on each device when ready.",

@@ -63,7 +63,7 @@ onMounted(refresh)
             <strong class="block text-2xl">{{ count }}</strong>{{ label }}
           </div>
         </div>
-        <p v-if="error" role="alert">{{ error }}</p>
+        <FormNotice :error="error" />
         <div
           v-for="account in accounts"
           :key="account.id"

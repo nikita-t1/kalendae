@@ -49,11 +49,28 @@ const devices = computed(() =>
 function date(value?: string | null) {
   return value ? new Date(value).toLocaleString(prefs.lang) : '—'
 }
+const renameDialog = ref<{ showModal: () => void; close: () => void }>()
+const sessionKey = ref('')
+const newLabel = ref('')
 function manage(key?: string, name?: string) {
-  const label = key ? window.prompt(t('sessionName'), name)?.trim() : undefined
-  if (key ? !label : !window.confirm(t('sessionEnd') + '?')) return
+  if (key) {
+    sessionKey.value = key
+    newLabel.value = name ?? ''
+    renameDialog.value?.showModal()
+  } else if (window.confirm(t('sessionEnd') + '?')) {
+    return run(async () => {
+      await client.manageSession({ others: true })
+      await refreshAccess()
+    })
+  }
+}
+function rename() {
+  renameDialog.value?.close()
   return run(async () => {
-    await client.manageSession(key ? { key, label } : { others: true })
+    await client.manageSession({
+      key: sessionKey.value,
+      label: newLabel.value.trim(),
+    })
     await refreshAccess()
   })
 }
@@ -68,6 +85,17 @@ function revoke(key: string) {
 <template>
   <section>
     <h2><ShieldCheck />{{ t('msgNotificationsAccess') }}</h2>
+    <AppDialog ref="renameDialog">
+      <form @submit.prevent="rename">
+        <TextField
+          v-model="newLabel"
+          :label="t('sessionName')"
+          required
+          maxlength="80"
+        />
+        <ActionButton primary>{{ t('msgSave') }}</ActionButton>
+      </form>
+    </AppDialog>
     <h3>{{ t('syncTitle') }}</h3>
     <p>
       {{ t('syncLast') }} ·
@@ -145,7 +173,7 @@ function revoke(key: string) {
       </p>
     </details>
     <button @click="run(logout)"><LogOut /> {{ t('msgSignOut') }}</button>
-    <output v-if="secret">{{ secret }}</output>
-    <p v-if="error" role="alert">{{ error }}</p>
+    <FormNotice :message="secret" />
+    <FormNotice :error="error" />
   </section>
 </template>

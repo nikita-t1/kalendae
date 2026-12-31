@@ -207,6 +207,6 @@ function createLink() {
       </button>
     </template></template
   >
-  <output v-if="secret">{{ secret }}</output>
-  <p v-if="error" role="alert">{{ error }}</p>
+  <FormNotice :message="secret" />
+  <FormNotice :error="error" />
 </template>

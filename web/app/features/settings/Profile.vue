@@ -77,16 +77,14 @@ function submitPassword(event: Event) {
       >
     </div>
     <form @submit.prevent="saveProfile" @input="profileMessage = ''">
-      <label
-        >{{ t('msgDisplayName') }}
-        <input
-          v-model="displayName"
-          maxlength="64"
-          :placeholder="state.user.name"
-          :disabled="busy"
-          autocomplete="nickname"
-        />
-      </label>
+      <TextField
+        :label="t('msgDisplayName')"
+        v-model="displayName"
+        maxlength="64"
+        :placeholder="state.user.name"
+        :disabled="busy"
+        autocomplete="nickname"
+      />
       <label
         >{{ t('msgAvatarColor') }}
         <select v-model="avatarColor" :disabled="busy">
@@ -95,12 +93,10 @@ function submitPassword(event: Event) {
           </option>
         </select>
       </label>
-      <button :disabled="busy">
-        {{ t('msgSaveProfile') }}
-      </button>
-      <output v-if="profileMessage">{{ profileMessage }}</output>
+      <ActionButton :busy="busy">{{ t('msgSaveProfile') }}</ActionButton>
+      <FormNotice :message="profileMessage" />
     </form>
-    <p v-if="error" role="alert">{{ error }}</p>
+    <FormNotice :error="error" />
     <h3>{{ t('msgChangePassword') }}</h3>
     <form @submit.prevent="submitPassword" @input="passwordMessage = ''">
       <label
@@ -135,10 +131,8 @@ function submitPassword(event: Event) {
         />
       </label>
       <small>{{ t('msgOtherBrowsersAndPhonesWillBeSignedOut') }}</small>
-      <button :disabled="busy">
-        {{ t('msgChangePassword') }}
-      </button>
-      <output v-if="passwordMessage">{{ passwordMessage }}</output>
+      <ActionButton :busy="busy">{{ t('msgChangePassword') }}</ActionButton>
+      <FormNotice :message="passwordMessage" />
     </form>
   </section>
 </template>

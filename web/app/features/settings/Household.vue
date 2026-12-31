@@ -24,25 +24,27 @@ function createAccount() {
     <template v-if="state.user.admin"
       ><h3>{{ t('msgNewAccount') }}</h3>
       <form @submit.prevent="createAccount">
-        <input
+        <TextField
+          :label="t('msgUsername')"
           v-model="newUser.name"
           required
           :placeholder="t('msgUsername')"
         />
-        <input
+        <TextField
+          :label="t('msgPassword')"
           type="password"
           v-model="newUser.password"
           required
           minlength="12"
           :placeholder="t('msgPassword')"
         />
-        <button class="primary" :disabled="busy">{{ t('msgCreate') }}</button>
+        <ActionButton primary :busy="busy">{{ t('msgCreate') }}</ActionButton>
       </form></template
     >
     <NuxtLink v-if="$route.path !== '/admin'" to="/admin">{{
       t('msgAdmin')
     }}</NuxtLink>
-    <output v-if="confirmation">{{ confirmation }}</output>
-    <p v-if="error" role="alert">{{ error }}</p>
+    <FormNotice :message="confirmation" />
+    <FormNotice :error="error" />
   </section>
 </template>
