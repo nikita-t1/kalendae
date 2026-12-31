@@ -1294,6 +1294,45 @@
           }
         }
       }
+    },
+    "/sessions": {
+      "post": {
+        "operationId": "manageSession",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "others": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1562,6 +1601,16 @@
                 "expires": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "created": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
+                },
+                "seen": {
+                  "type": "string",
+                  "format": "date-time",
+                  "nullable": true
                 }
               },
               "required": [
@@ -1613,6 +1662,40 @@
                 "role"
               ]
             }
+          },
+          "current": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "expires": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "created": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              },
+              "seen": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              }
+            },
+            "required": [
+              "key",
+              "label",
+              "kind",
+              "expires"
+            ]
           }
         },
         "required": [

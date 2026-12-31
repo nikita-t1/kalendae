@@ -1,8 +1,17 @@
 import { client } from '~/repository'
 
+export interface Session {
+  key: string
+  label: string
+  kind: string
+  expires: string
+  seen?: string | null
+  created?: string | null
+}
 interface Access {
+  current?: Session
   members: { name: string; cal: string; role: string }[]
-  sessions: { key: string; label: string; cal?: never }[]
+  sessions: Session[]
   feeds: { key: string; cal: string; label?: never }[]
 }
 

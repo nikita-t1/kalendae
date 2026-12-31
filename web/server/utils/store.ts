@@ -98,6 +98,9 @@ export async function init() {
  $profile$;
  ALTER TABLE accounts ADD COLUMN IF NOT EXISTS preferences jsonb;
  INSERT INTO migrations VALUES(5) ON CONFLICT DO NOTHING;
+ ALTER TABLE sessions ADD COLUMN IF NOT EXISTS created timestamptz;
+ ALTER TABLE sessions ADD COLUMN IF NOT EXISTS seen timestamptz;
+ INSERT INTO migrations VALUES(6) ON CONFLICT DO NOTHING;
  `),
     )
   })
@@ -207,7 +210,7 @@ export async function issue(
     )
       fail(401, 'Invalid login')
     await q.execute(
-      sql`insert into sessions values(${digest(key)},${user.id},${kind},${label},now()+${kind === 'web' ? '30 days' : '365 days'}::interval)`,
+      sql`insert into sessions(key,user_id,kind,label,expires,created,seen) values(${digest(key)},${user.id},${kind},${label},now()+${kind === 'web' ? '30 days' : '365 days'}::interval,now(),now())`,
     )
   })
   if (kind === 'web')
@@ -259,6 +262,9 @@ export async function auth(e: H3Event, dav = false) {
       )
     fail(401, 'Sign in required')
   }
+  await db.execute(
+    sql`update sessions set seen=now() where key=${a.key} and (seen is null or seen<now()-interval '5 minutes')`,
+  )
   return a
 }
 export function calendars(q: DB, user: string) {

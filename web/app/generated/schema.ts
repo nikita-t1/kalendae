@@ -404,6 +404,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["manageSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -480,6 +496,10 @@ export interface components {
                 kind: string;
                 /** Format: date-time */
                 expires: string;
+                /** Format: date-time */
+                created?: string | null;
+                /** Format: date-time */
+                seen?: string | null;
             }[];
             feeds: {
                 key: string;
@@ -492,6 +512,17 @@ export interface components {
                 name: string;
                 role: string;
             }[];
+            current?: {
+                key: string;
+                label: string;
+                kind: string;
+                /** Format: date-time */
+                expires: string;
+                /** Format: date-time */
+                created?: string | null;
+                /** Format: date-time */
+                seen?: string | null;
+            };
         };
         Mutation: {
             /** Format: uuid */
@@ -1338,6 +1369,36 @@ export interface operations {
             content: {
                 "application/json": {
                     ics?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    manageSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    key?: string;
+                    label?: string;
+                    others?: boolean;
                 };
             };
         };

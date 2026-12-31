@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { client } from '~/repository'
 import { Bell, ShieldCheck, LogOut } from 'lucide-vue-next'
 import {
   state,
@@ -39,6 +40,22 @@ function createPassword() {
 function discard(job: import('~/repository').FailedEdit) {
   if (window.confirm(t('syncDiscard')))
     return run(() => resolveEdit(job, false))
+}
+const devices = computed(() =>
+  accessList.value.current
+    ? [accessList.value.current, ...accessList.value.sessions]
+    : accessList.value.sessions,
+)
+function date(value?: string | null) {
+  return value ? new Date(value).toLocaleString(prefs.lang) : '—'
+}
+function manage(key?: string, name?: string) {
+  const label = key ? window.prompt(t('sessionName'), name)?.trim() : undefined
+  if (key ? !label : !window.confirm(t('sessionEnd') + '?')) return
+  return run(async () => {
+    await client.manageSession(key ? { key, label } : { others: true })
+    await refreshAccess()
+  })
 }
 function revoke(key: string) {
   return run(async () => {
@@ -101,11 +118,21 @@ function revoke(key: string) {
       {{ t('msgCreateAppPassword') }}
     </button>
     <h3>{{ t('msgOtherSessionsFeeds') }}</h3>
-    <div
-      class="row"
-      v-for="s in [...accessList.sessions, ...accessList.feeds]"
-      :key="s.key"
-    >
+    <details v-for="s in devices" :key="s.key">
+      <summary>
+        {{ s.label }} · {{ s.kind }}
+        {{ s.key === accessList.current?.key ? t('sessionHere') : '' }}
+      </summary>
+      <p>{{ t('sessionCreated') }} · {{ date(s.created) }}</p>
+      <p>{{ t('sessionSeen') }} · {{ date(s.seen) }}</p>
+      <p>{{ t('sessionExpires') }} · {{ date(s.expires) }}</p>
+      <button @click="manage(s.key, s.label)">{{ t('sessionName') }}</button>
+      <button v-if="s.key !== accessList.current?.key" @click="revoke(s.key)">
+        {{ t('msgRevoke') }}
+      </button>
+    </details>
+    <button @click="manage()">{{ t('sessionEnd') }}</button>
+    <div class="row" v-for="s in accessList.feeds" :key="s.key">
       {{ s.label || (s.cal && cal(s.cal)?.name) }} · {{ s.key.slice(0, 6)
       }}<button @click="revoke(s.key)">
         {{ t('msgRevoke') }}

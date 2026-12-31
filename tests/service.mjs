@@ -285,6 +285,13 @@ assert.match(
   (await call(dir, 'REPORT', syncBody(cursorOf(delta)), dav, 207)).text,
   /404 Not Found/,
 )
+const device=(await api('access',null,token)).current
+assert.ok(device.created && device.seen)
+await api('sessions',{key:device.key,label:'Test phone'},sam,404)
+await api('sessions',{key:device.key,label:'Test phone'},token)
+assert.equal((await api('access',null,token)).current.label,'Test phone')
+await api('sessions',{others:true},token)
+await call(file,'GET',undefined,dav)
 const davKey = (await api('access', null, token)).sessions.find(
   (x) => x.kind === 'dav',
 ).key

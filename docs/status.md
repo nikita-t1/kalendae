@@ -392,3 +392,7 @@ C4. Signed-in users can choose a writable calendar and UTF-8 file up to 1.5 MB. 
 ## review and select ICS series before saving
 
 G5. Both clients show event intervals, time zones, location, notes, recurrence, reminder offsets, exception counts and complete ICS by UID. Duplicates remain visible and disabled. Users can select series or cancel before queuing writes. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## identify and manage active devices
+
+F2. Migration 6 adds creation and activity timestamps, updating activity at five-minute intervals. Web and Android mark the current session, support renaming and can revoke other browsers and phones together while keeping DAV credentials. Existing sessions show unknown creation times. Web tests, typecheck, Flutter analysis and host tests passed.

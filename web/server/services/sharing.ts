@@ -63,9 +63,13 @@ export async function revokeAccess(user: User, payload: Payload) {
 
 export async function listAccess(user: User) {
   return {
+    current: await one(
+      db,
+      sql`select key,label,kind,created,seen,expires from sessions where key=${user.key} and user_id=${user.id}`,
+    ),
     sessions: await many(
       db,
-      sql`select key,label,kind,expires from sessions where user_id=${user.id} and key<>${user.key}`,
+      sql`select key,label,kind,created,seen,expires from sessions where user_id=${user.id} and key<>${user.key} and expires>now() order by seen desc nulls last`,
     ),
     feeds: await many(
       db,

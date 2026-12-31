@@ -6,8 +6,11 @@ import 'server_action.dart';
 class Session {
   final String label, kind, key;
   final DateTime expires;
+  final DateTime? seen, created;
   Session(Json row)
-    : label = row['label'],
+    : seen = DateTime.tryParse(row['seen'] ?? '')?.toLocal(),
+      created = DateTime.tryParse(row['created'] ?? '')?.toLocal(),
+      label = row['label'],
       kind = row['kind'],
       key = row['key'],
       expires = DateTime.parse(row['expires']).toLocal();
@@ -22,6 +25,37 @@ class Sessions extends StatefulWidget {
 
 class _Sessions extends State<Sessions> with ServerAction {
   List<Session>? sessions;
+  Session? current;
+  Future<void> rename(Session session) async {
+    final l = strings(context);
+    var name = session.label;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.sessionName),
+        content: TextFormField(
+          initialValue: name,
+          onChanged: (v) => name = v,
+          maxLength: 80,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.msgCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, name.trim()),
+            child: Text(l.msgSave),
+          ),
+        ],
+      ),
+    );
+    if (value == null || value.isEmpty) return;
+    await widget.store.api.manageSession({'key': session.key, 'label': value});
+    await load();
+  }
+
+  String stamp(DateTime? t) => t?.toString().split('.').first ?? '—';
   final label = TextEditingController();
   @override
   void dispose() {
@@ -59,6 +93,7 @@ class _Sessions extends State<Sessions> with ServerAction {
 
   Future<void> load() async {
     final data = await widget.store.api.access();
+    current = data['current'] == null ? null : Session(data['current']);
     sessions = (data['sessions'] as List)
         .cast<Json>()
         .map(Session.new)
@@ -87,25 +122,50 @@ class _Sessions extends State<Sessions> with ServerAction {
       ),
       if (busy) const LinearProgressIndicator(),
       if (sessions?.isEmpty == true) Text(strings(context).msgNoOtherSessions),
-      for (final session in sessions ?? <Session>[])
-        ListTile(
+      TextButton(
+        onPressed: busy
+            ? null
+            : () => run(() async {
+                if (await confirm('${strings(context).sessionEnd}?')) {
+                  await widget.store.api.manageSession({'others': true});
+                  await load();
+                }
+              }),
+        child: Text(strings(context).sessionEnd),
+      ),
+      for (final session in [?current, ...?sessions])
+        ExpansionTile(
           title: Text(session.label),
           subtitle: Text(
-            '${session.kind} · ${strings(context).msgExpires} ${MaterialLocalizations.of(context).formatCompactDate(session.expires)}',
+            session == current ? strings(context).sessionHere : session.kind,
           ),
-          trailing: TextButton(
-            onPressed: busy
-                ? null
-                : () => run(() async {
-                    if (await confirm(
-                      '${strings(context).msgRevoke} · ${session.label}?',
-                    )) {
-                      await widget.store.api.revoke({'key': session.key});
-                      await load();
-                    }
-                  }),
-            child: Text(strings(context).msgRevoke),
-          ),
+          children: [
+            Text(
+              '${strings(context).sessionCreated} · ${stamp(session.created)}',
+            ),
+            Text('${strings(context).sessionSeen} · ${stamp(session.seen)}'),
+            Text(
+              '${strings(context).sessionExpires} · ${stamp(session.expires)}',
+            ),
+            TextButton(
+              onPressed: busy ? null : () => run(() => rename(session)),
+              child: Text(strings(context).sessionName),
+            ),
+            if (session != current)
+              TextButton(
+                onPressed: busy
+                    ? null
+                    : () => run(() async {
+                        if (await confirm(
+                          '${strings(context).msgRevoke} · ${session.label}?',
+                        )) {
+                          await widget.store.api.revoke({'key': session.key});
+                          await load();
+                        }
+                      }),
+                child: Text(strings(context).msgRevoke),
+              ),
+          ],
         ),
     ],
   );

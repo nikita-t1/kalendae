@@ -40,6 +40,8 @@ export const sessions = pgTable('sessions', {
     .notNull(),
   kind: text().notNull(),
   label: text().notNull(),
+  created: time(),
+  seen: time(),
   expires: time().notNull(),
 })
 export const calendars = pgTable('calendars', {

@@ -59,5 +59,7 @@ export function createClient(request: Transport) {
       request('preferences', body) as Promise<operations['savePreferences']['responses'][200]['content']['application/json']>,
     previewImport: (body: operations['previewImport']['requestBody']['content']['application/json']) =>
       request('import', body) as Promise<operations['previewImport']['responses'][200]['content']['application/json']>,
+    manageSession: (body: operations['manageSession']['requestBody']['content']['application/json']) =>
+      request('sessions', body) as Promise<operations['manageSession']['responses'][200]['content']['application/json']>,
   }
 }
