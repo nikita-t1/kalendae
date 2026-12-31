@@ -93,7 +93,7 @@ async function refresh() {
       }
       continue
     }
-    if (prior?.deleted) continue
+    if (prior?.deleted || (!prior && op.kind !== 'create')) continue
     const item = op.ics
       ? readEvent(op.ics)
       : editEvent(
@@ -210,7 +210,8 @@ export async function sync() {
       let warning = ''
       const blocked = new Set<string>()
       for (const job of jobs) {
-        if (job.error) {
+        if (job.error && job.error !== 424) {
+          if (job.op) blocked.add(job.op.id)
           failures.push(job)
           continue
         }
@@ -219,12 +220,16 @@ export async function sync() {
             (c) => c.id === job.op.calendarId && c.role !== 'viewer',
           )
         ) {
+          blocked.add(job.op.id)
           failures.push({ ...job, error: 403 })
           warning =
             'Calendar access changed. Local edits could not be uploaded.'
           continue
         }
-        if (blocked.has(job.op.id)) continue
+        if (blocked.has(job.op.id)) {
+          failures.push({ ...job, error: 424 })
+          continue
+        }
         try {
           await client.mutate(job.op)
           done.push(job.seq)
@@ -236,6 +241,7 @@ export async function sync() {
           ))
             throw err
           if (err.status === 410) {
+            blocked.add(job.op.id)
             failures.push({ ...job, error: 410 })
             warning = 'Deleted event kept in Trash.'
             continue

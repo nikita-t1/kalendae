@@ -9,13 +9,16 @@ class Worker extends CalendarStore {
   }
   final submitted = <Json>[];
   int? failure;
+  String? failId;
   Future<void> Function()? beforePull;
 
   @override
   Future<Json> call(String path, [Json? payload]) async {
     if (path == 'events') {
       submitted.add(payload!);
-      if (failure != null) throw RequestFailed(failure!, 'HTTP $failure');
+      if (failure != null && (failId == null || payload['id'] == failId)) {
+        throw RequestFailed(failure!, 'HTTP $failure');
+      }
       return {};
     }
     expect(path, 'sync');
@@ -25,6 +28,24 @@ class Worker extends CalendarStore {
 }
 
 void main() {
+  test('a rejected event blocks only dependent edits until retry', () async {
+    final db = Cache(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.put({'events': []});
+    for (final id in ['a', 'a', 'b']) {
+      await db.append({'id': id, 'kind': 'create'});
+    }
+    final worker = Worker(db)
+      ..failure = 422
+      ..failId = 'a';
+    await worker.sync();
+    expect(worker.submitted.map((e) => e['id']), ['a', 'b']);
+    expect(worker.rejected.map((j) => j.operation['_error']), [422, 424]);
+    worker.failure = null;
+    await worker.resolve(worker.rejected.first, true);
+    expect(worker.submitted.map((e) => e['id']), ['a', 'b', 'a', 'a']);
+    expect(await db.jobs(), isEmpty);
+  });
   test(
     'offline save schedules work, transient retry reuses IDs and clears the queue',
     () async {

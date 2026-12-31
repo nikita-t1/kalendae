@@ -203,6 +203,7 @@ class CalendarStore extends ChangeNotifier {
         final op = row.operation;
         if (op.containsKey('_error')) continue;
         final i = items.indexWhere((e) => e['id'] == op['id']);
+        if (i < 0 && op['kind'] != 'create') continue;
         final old = i < 0 ? <String, dynamic>{} : items[i] as Json;
         final merged = <String, dynamic>{
           ...old,
@@ -300,11 +301,14 @@ class CalendarStore extends ChangeNotifier {
       }
       final done = <int>[];
       final failed = <int, Json>{};
-      var warning = '';
+      final blocked = <String>{};
       for (final row in queue) {
         final op = row.operation;
-        if (op.containsKey('_error')) {
-          failed[row.sequence] = op;
+        final id = op['id'] as String?;
+        if (op['_error'] == 424) op.remove('_error');
+        if (op.containsKey('_error') || blocked.contains(id)) {
+          if (id != null) blocked.add(id);
+          failed[row.sequence] = {...op, '_error': op['_error'] ?? 424};
           continue;
         }
         try {
@@ -312,9 +316,7 @@ class CalendarStore extends ChangeNotifier {
         } on RequestFailed catch (e) {
           if (![400, 403, 404, 409, 410, 422].contains(e.status)) rethrow;
           failed[row.sequence] = {...op, '_error': e.status};
-          warning = e.status == 410
-              ? 'Deleted event kept in Trash'
-              : 'Review unsent edits';
+          if (id != null) blocked.add(id);
           continue;
         }
         done.add(row.sequence);
@@ -333,7 +335,7 @@ class CalendarStore extends ChangeNotifier {
       }
       final applied = await db.reconcile(fresh, done, version, failed);
       if (!applied && !_background) rerun = true;
-      status = failed.isEmpty ? warning : 'Review unsent edits';
+      status = failed.isEmpty ? '' : 'Review unsent edits';
       if (failed.isNotEmpty) _retryable = false;
       await refresh();
       if (done.isNotEmpty && pending == 0) await scheduleRetry?.call(false);
