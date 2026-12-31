@@ -107,7 +107,13 @@ const event = {
     zone: 'Europe/Berlin',
   },
 }
+const emptyPull=await api('sync',{},token)
+assert.equal(emptyPull.reset,true)
 const first = await api('events', event, token)
+const deltaPull=await api('sync',{cursor:emptyPull.cursor},token)
+assert.equal(deltaPull.reset,false)
+assert.equal(deltaPull.events[0].id,first.id)
+assert.deepEqual((await api('sync',{cursor:deltaPull.cursor},token)).events,[])
 assert.equal((await api('events', event, token)).rev, first.rev)
 console.log('Bootstrap, login and idempotent REST write passed')
 const { token: pw } = await api('passwords', { label: 'Thunderbird' }, token)

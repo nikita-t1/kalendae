@@ -53,5 +53,7 @@ export function createClient(request: Transport) {
       request('admin') as Promise<operations['household']['responses'][200]['content']['application/json']>,
     setDisabled: (body: operations['setDisabled']['requestBody']['content']['application/json']) =>
       request('admin', body) as Promise<operations['setDisabled']['responses'][200]['content']['application/json']>,
+    pull: (body: operations['pull']['requestBody']['content']['application/json']) =>
+      request('sync', body) as Promise<operations['pull']['responses'][200]['content']['application/json']>,
   }
 }

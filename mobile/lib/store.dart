@@ -1,3 +1,4 @@
+import 'data/pull.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -288,7 +289,7 @@ class CalendarStore extends ChangeNotifier {
         }
         done.add(row.sequence);
       }
-      final fresh = await api.state();
+      final fresh = await pull(api, await db.read());
 
       final applied = await db.reconcile(fresh, done, version);
       if (!applied && !_background) rerun = true;

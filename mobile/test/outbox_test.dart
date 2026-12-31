@@ -18,7 +18,7 @@ class Worker extends CalendarStore {
       if (failure != null) throw RequestFailed(failure!, 'HTTP $failure');
       return {};
     }
-    expect(path, 'state');
+    expect(path, 'sync');
     await beforePull?.call();
     return {'events': [], 'version': 'server'};
   }

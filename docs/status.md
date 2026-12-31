@@ -348,3 +348,7 @@ The Android widget test applies multiple weekdays and an ordinal month. Chromium
 ## animate vertical month swipes in the calendar
 
 The six-row grid tracks vertical drags and snaps to adjacent months under fixed weekday labels. Horizontal month and week paging, day swipes and the divider remain independent. Paging restores the preferred day after a shorter month. The agenda slides and fades with reduced-motion support. Flutter analysis and 29 host tests passed, including partial drags, month-end reversal, year boundaries and reduced motion. The separate live API case was skipped for this UI change. Debug APK 63049018 passed signing and alignment checks with the prior certificate. Handoff checksums passed. Physical device behavior was not verified.
+
+## pull authorized event changes by revision
+
+D1. Both clients merge deltas over the committed snapshot. Calendar membership changes reset the cursor. Legacy GET state remains available. Web unit tests and typecheck passed. Flutter analysis and host tests passed.

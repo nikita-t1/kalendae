@@ -51,4 +51,5 @@ class CalendarApi {
   Future<Json> weather(Json body) => call('weather', body);
   Future<Json> household() => call('admin');
   Future<Json> setDisabled(Json body) => call('admin', body);
+  Future<Json> pull(Json body) => call('sync', body);
 }
