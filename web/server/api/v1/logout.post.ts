@@ -1,9 +1,7 @@
 import { defineApiPost } from '../../utils/api'
-import { db } from '../../utils/store'
-import { sql } from 'drizzle-orm'
-
+import { endSession } from '../../services/accounts'
 export default defineApiPost(async (user, _payload, event) => {
-  await db.execute(sql`delete from sessions where key=${user.key}`)
+  const result = await endSession(user)
   deleteCookie(event, 'kalendae', { path: '/' })
-  return { ok: true }
+  return result
 })

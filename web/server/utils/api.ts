@@ -2,8 +2,8 @@ import type { H3Event } from 'h3'
 import { z } from 'zod'
 import { auth, body, fail, origin, safeError } from './store'
 
-type User = Awaited<ReturnType<typeof auth>>
-type Payload = Record<string, unknown>
+export type User = Awaited<ReturnType<typeof auth>>
+export type Payload = Record<string, unknown>
 
 async function readPayload(event: H3Event): Promise<Payload> {
   if (

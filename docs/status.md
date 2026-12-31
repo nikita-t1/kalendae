@@ -316,3 +316,7 @@ L4. Vue I18n and generated Flutter ARB localizations cover 162 web and 153 mobil
 ## organize calendar, account and event features
 
 L5. Vue feature components use explicit imports and Flutter groups account, calendar and event screens beside planner and settings. Web lint, unit, typecheck, production build and Flutter analysis and host tests passed.
+
+## extract account, sharing, calendar and sync services
+
+L6. Method-specific handlers delegate database work to domain services. HTTP headers, cookies and request parsing stay at the transport boundary. Lint, typecheck, unit, build, disposable PostgreSQL, DAV, live Flutter and browser suites passed.
