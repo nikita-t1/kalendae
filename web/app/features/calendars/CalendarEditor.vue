@@ -49,7 +49,14 @@ function importEvents(selected: ReturnType<typeof splitCalendar>) {
 const c = props.calendar
 if (c) {
   Object.assign(calForm, { id: c.id, name: c.name, color: c.color })
-  onMounted(() => run(refreshAccess))
+  // Retrieving members must not swallow a file selection while the request runs.
+  onMounted(async () => {
+    try {
+      await refreshAccess()
+    } catch (cause) {
+      if (!error.value && cause instanceof Error) error.value = cause.message
+    }
+  })
 }
 
 function saveCalendar() {
@@ -171,7 +178,11 @@ function createLink() {
     >
     <a :href="'/api/v1/export?id=' + calForm.id">Export .ics</a>
     <label v-if="cal(calForm.id)?.role !== 'viewer'"
-      >Import .ics<input type="file" accept=".ics" @change="importFile"
+      >Import .ics<input
+        type="file"
+        :disabled="busy"
+        accept=".ics"
+        @change="importFile"
     /></label>
     <ImportPreview
       v-if="imported.length"
