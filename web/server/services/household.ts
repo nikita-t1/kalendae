@@ -1,10 +1,11 @@
+import {accounts} from '../database/schema'
 import {sql} from 'drizzle-orm'
 import {z} from 'zod'
-import {db,fail,id,many,one,write} from '../utils/store'
+import {db,fail,id,one,write} from '../utils/store'
 
 export async function household(admin:boolean){
  if(!admin)fail(403,'Admin only')
- return {users:await many(db,sql`select id,name,admin,disabled from accounts order by name`)}
+ return {users:await db.query.accounts.findMany({columns:{id:true,name:true,admin:true,disabled:true},orderBy:accounts.name})}
 }
 export async function setDisabled(admin:boolean,input:unknown){
  if(!admin)fail(403,'Admin only')

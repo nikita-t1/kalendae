@@ -292,3 +292,7 @@ C9. Admins can list, add, disable and re-enable members. Disabling ends all thei
 ## browse and search chronological agenda occurrences
 
 C10. Agenda pages by year, expands recurrence and opens the selected day. Search still includes hidden calendars. Flutter analysis and host tests including year rollover passed. C9 integration also passed with non-admin denials and session revocation.
+
+## map PostgreSQL tables and relations with Drizzle
+
+L1. All 13 tables are mapped, including resource JSON and the membership relations. The household query uses the typed schema. Existing startup migrations remain authoritative. Nuxt typecheck and unit tests passed.

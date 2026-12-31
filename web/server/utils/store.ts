@@ -1,3 +1,4 @@
+import * as schema from '../database/schema'
 import { allowedOrigin } from './origin'
 import { Pool } from 'pg'
 import { drizzle } from 'drizzle-orm/node-postgres'
@@ -29,7 +30,7 @@ const pool = new Pool({
   statement_timeout: 15000,
 })
 pool.on('error', () => console.error('Database connection lost'))
-export const db = drizzle(pool)
+export const db = drizzle(pool,{schema})
 export type DB = Pick<typeof db, 'execute'>
 export async function many(q: DB, query: ReturnType<typeof sql>) {
   return (await q.execute(query)).rows as any[]
