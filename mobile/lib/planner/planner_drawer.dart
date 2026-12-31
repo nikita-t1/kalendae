@@ -66,7 +66,17 @@ class PlannerDrawer extends StatelessWidget {
                       ? "${store.pending} ${strings(context).msgPending}"
                       : strings(context).msgAllSynced,
                 ),
-                onTap: store.syncing ? null : store.sync,
+                subtitle: Text(strings(context).syncHelp),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          SettingsPage(store, prefs, update, panel: Panel.sync),
+                    ),
+                  );
+                },
               ),
             ),
       header: Padding(

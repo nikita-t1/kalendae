@@ -372,3 +372,7 @@ D7. Transient failures get up to six foreground retries with jitter capped at 60
 ## show last successful sync and actionable queue status
 
 D5. Settings show persisted last pull time, waiting and rejected counts, retry, connectivity guidance and dependency recovery on both clients. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## add a sync troubleshooting screen
+
+O9. Open sync details from Settings or the navigation drawer footer for account, origin, retry, edit review and Android background guidance. Local calendars keep the device-only footer. Flutter analysis and host tests passed.

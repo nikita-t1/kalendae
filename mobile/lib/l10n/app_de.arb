@@ -158,11 +158,13 @@
   "syncDiscard": "Lokale Änderung verwerfen?",
   "syncDrop": "Verwerfen",
   "syncFix": "Kopiere gewünschte Änderungen. Prüfe Kalenderrechte und Papierkorb vor dem nächsten Versuch.",
+  "syncHelp": "Synchronisierungsprobleme beheben",
   "syncLast": "Letzte erfolgreiche Synchronisierung",
   "syncLost": "Kalenderzugriff entzogen",
   "syncNetwork": "Prüfe Verbindung und Serveradresse und versuche es erneut.",
   "syncRetry": "Erneut versuchen",
   "syncReview": "Nicht gesendete Änderungen prüfen",
+  "syncTips": "Bleib angemeldet. Prüfe bei ausstehenden Übertragungen die Hintergrunddaten und den Energiesparmodus von Android. Versuche es hier erneut, bevor du dich abmeldest.",
   "syncTitle": "Synchronisierung",
   "syncWaiting": "Ausstehende Übertragungen"
 }

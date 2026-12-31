@@ -15,6 +15,7 @@ import 'weather_settings.dart';
 
 enum Panel {
   household,
+  sync,
   sessions,
   subscriptions,
   profile,
@@ -106,6 +107,8 @@ class _SettingsPage extends State<SettingsPage> {
           LucideIcons.calendarDays,
           strings(context).msgSubscriptions,
         ),
+      if (!widget.store.deviceOnly)
+        Panel.sync: (LucideIcons.cloud, strings(context).syncHelp),
       if (!widget.store.deviceOnly)
         Panel.sessions: (
           LucideIcons.shield,
@@ -229,8 +232,15 @@ class _SettingsPage extends State<SettingsPage> {
             if (panel == Panel.subscriptions) Subscriptions(widget.store),
             if (panel == Panel.sessions) Sessions(widget.store),
             if (panel == Panel.household) Household(widget.store),
-            if (panel == null && !widget.store.deviceOnly)
+            if (panel == Panel.sync) ...[
+              ListTile(
+                title: Text(widget.store.url),
+                subtitle: Text(widget.store.data?['user']?['name'] ?? ''),
+              ),
               RejectedEdits(widget.store),
+              const Divider(),
+              Text(strings(context).syncTips),
+            ],
             if (panel == Panel.profile) ProfileSettings(store: widget.store),
             if (panel == Panel.weather)
               WeatherSettings(store: widget.store, prefs: p, apply: apply),
