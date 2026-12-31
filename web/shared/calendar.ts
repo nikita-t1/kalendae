@@ -214,12 +214,15 @@ export function editEvent(uid: string, input: Fields, previous?: string) {
 export function splitCalendar(raw: string) {
   const c = parseCalendar(raw),
     groups = new Map<string, ICAL.Component>()
+  const zones = c.getAllSubcomponents('vtimezone')
+  const zoneSize = zones.reduce((n, z) => n + z.toString().length, 0)
   for (const e of c.getAllSubcomponents('vevent')) {
     const uid = val(e, 'uid')
     if (!groups.has(uid)) {
+      if ((groups.size + 1) * zoneSize > 12_000_000)
+        throw Error('Too much timezone data')
       const g = fresh()
-      for (const tz of c.getAllSubcomponents('vtimezone'))
-        g.addSubcomponent(new ICAL.Component(tz.toJSON()))
+      for (const tz of zones) g.addSubcomponent(new ICAL.Component(tz.toJSON()))
       groups.set(uid, g)
     }
     groups.get(uid)!.addSubcomponent(new ICAL.Component(e.toJSON()))

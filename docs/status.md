@@ -384,3 +384,7 @@ D10. Save six defaults under New events. They travel with account sync. Apply ex
 ## manage private WebCal links
 
 C3. Settings lists owner feeds by creation time and identifier. Show a new read-only URL once for copying and confirm revocation. No raw feed URLs are persisted by the client. The longer settings list requires scrolling to Info in the widget test. Flutter analysis and host tests passed.
+
+## import ICS files through the system picker
+
+C4. Signed-in users can choose a writable calendar and UTF-8 file up to 1.5 MB. The authenticated server parses it without writing. Confirmation enqueues original series atomically and skips existing UIDs including Trash. Device-only import is unavailable. Added a queue regression and service cases. Web tests, typecheck, Flutter analysis and host tests passed.

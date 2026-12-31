@@ -11,6 +11,7 @@ import 'webcal_links.dart';
 import 'rejected_edits.dart';
 import 'household.dart';
 import 'export_settings.dart';
+import 'import_settings.dart';
 import 'profile_settings.dart';
 import 'weather_settings.dart';
 
@@ -25,6 +26,7 @@ enum Panel {
   calendar,
   events,
   weather,
+  importFile,
   export,
   info,
 }
@@ -102,6 +104,8 @@ class _SettingsPage extends State<SettingsPage> {
       Panel.events: (LucideIcons.calendarPlus, strings(context).msgNewEvents),
       if (!widget.store.deviceOnly)
         Panel.weather: (LucideIcons.cloudSun, strings(context).msgWeather),
+      if (!widget.store.deviceOnly)
+        Panel.importFile: (LucideIcons.upload, l.importTitle),
       if (!widget.store.deviceOnly)
         Panel.export: (
           LucideIcons.download,
@@ -296,6 +300,7 @@ class _SettingsPage extends State<SettingsPage> {
             if (panel == Panel.profile) ProfileSettings(store: widget.store),
             if (panel == Panel.weather)
               WeatherSettings(store: widget.store, prefs: p, apply: apply),
+            if (panel == Panel.importFile) ImportSettings(widget.store),
             if (panel == Panel.export) ExportSettings(store: widget.store),
             if (panel == Panel.info) ...[
               Image.asset('assets/kalendae.png', height: 76),

@@ -53,4 +53,5 @@ class CalendarApi {
   Future<Json> setDisabled(Json body) => call('admin', body);
   Future<Json> pull(Json body) => call('sync', body);
   Future<Json> savePreferences(Json body) => call('preferences', body);
+  Future<Json> previewImport(Json body) => call('import', body);
 }

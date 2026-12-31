@@ -120,11 +120,8 @@ void main() {
     expect(find.text('Passwords do not match'), findsOneWidget);
     await tester.tap(find.byIcon(LucideIcons.arrowLeft));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Info'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.drag(find.byType(ListView).last, const Offset(0, -450));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Info'));
     await tester.pumpAndSettle();
     expect(find.text('AGPL-3.0-or-later'), findsOneWidget);

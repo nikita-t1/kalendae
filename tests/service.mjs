@@ -81,6 +81,13 @@ await api('setup', { ...creds, setupToken: process.env.SETUP_TOKEN }, null, 409)
 const { token, id } = await api('login', { ...creds, mobile: true })
 const calendarId = (await api('state', null, token)).calendars[0].id
 await api('missing-endpoint', null, token, 404)
+const sampleIcs=['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT','UID:preview-only','DTSTART;VALUE=DATE:20270501','DTEND;VALUE=DATE:20270502','SUMMARY:Test','END:VEVENT','END:VCALENDAR',''].join('\r\n')
+await api('import',{ics:sampleIcs},null,401)
+await api('import',{ics:'invalid'},token,400)
+const preview=await api('import',{ics:sampleIcs},token)
+assert.equal(preview.events[0].uid,'preview-only')
+assert.equal(preview.events[0].data.start,'2027-05-01')
+assert.equal((await api('events',null,token)).some(e=>e.uid==='preview-only'),false)
 const defaults = {hour:8,minutes:45,reminders:[15],sunday:true,ampm:false,weekNumbers:true}
 await api('preferences',{...defaults,hour:24},token,400)
 await api('preferences',defaults,token)

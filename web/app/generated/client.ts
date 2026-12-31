@@ -57,5 +57,7 @@ export function createClient(request: Transport) {
       request('sync', body) as Promise<operations['pull']['responses'][200]['content']['application/json']>,
     savePreferences: (body: operations['savePreferences']['requestBody']['content']['application/json']) =>
       request('preferences', body) as Promise<operations['savePreferences']['responses'][200]['content']['application/json']>,
+    previewImport: (body: operations['previewImport']['requestBody']['content']['application/json']) =>
+      request('import', body) as Promise<operations['previewImport']['responses'][200]['content']['application/json']>,
   }
 }
