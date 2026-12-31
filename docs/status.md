@@ -364,3 +364,7 @@ D4. Failed local changes are stored atomically with reconciliation. Settings pro
 ## isolate rejected edits and preserve event ordering
 
 D6. Both queues continue with independent events and hold later edits to the rejected event with status 424. A worker regression covers retry order. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## bound and randomize transient retries
+
+D7. Transient failures get up to six foreground retries with jitter capped at 60 seconds. Successful sync resets the counter. Manual and reconnect triggers remain available. Android JobScheduler starts exponential retries at 30–60 seconds. Web tests, typecheck, Flutter analysis and host tests passed.

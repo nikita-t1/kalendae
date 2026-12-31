@@ -32,7 +32,7 @@ public final class SyncJob extends JobService {
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setPersisted(true)
                 .setMinimumLatency(15000)
-                .setBackoffCriteria(30000, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
+                .setBackoffCriteria(java.util.concurrent.ThreadLocalRandom.current().nextLong(30000, 60001), JobInfo.BACKOFF_POLICY_EXPONENTIAL)
                 .build();
         return scheduler.schedule(job) == JobScheduler.RESULT_SUCCESS;
     }

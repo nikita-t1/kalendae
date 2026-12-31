@@ -183,7 +183,7 @@ async function pull(prior?: State): Promise<State> {
 }
 let rerun = false
 let retryTimer: ReturnType<typeof setTimeout> | undefined
-let retryDelay = 2000
+let attempt = 0
 export async function sync() {
   if (syncing.value) {
     rerun = true
@@ -271,7 +271,7 @@ export async function sync() {
     if (navigator.locks)
       await navigator.locks.request('kalendae-sync', reconcile)
     else await reconcile()
-    retryDelay = 2000
+    attempt = 0
   } catch (cause) {
     const err =
       cause instanceof Error &&
@@ -283,17 +283,21 @@ export async function sync() {
     problem.value = err.status ? err.message : 'Offline'
     // A tab opened offline can regain connectivity without an online event.
     if (
-      pending.value &&
+      pending.value > rejected.value.length &&
+      attempt < 6 &&
       !expired.value &&
       (!err.status ||
         err.status === 408 ||
         err.status === 429 ||
         err.status >= 500)
     ) {
-      retryTimer = setTimeout(() => {
-        if (pending.value && !expired.value) void sync()
-      }, retryDelay)
-      retryDelay = Math.min(retryDelay * 2, 60000)
+      const floor = Math.min(30000, 1000 * 2 ** attempt++)
+      retryTimer = setTimeout(
+        () => {
+          if (pending.value && !expired.value) void sync()
+        },
+        floor * (1 + Math.random()),
+      )
     }
   } finally {
     syncing.value = false

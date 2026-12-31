@@ -1,5 +1,6 @@
 import 'data/pull.dart';
 import 'dart:async';
+import 'dart:math';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -52,6 +53,31 @@ class CalendarStore extends ChangeNotifier {
   Future<void> Function(bool pending)? scheduleRetry;
   final bool _background;
   int? _openedVersion;
+  Timer? _retry;
+  int _attempt = 0;
+  bool _disposed = false;
+  @override
+  void dispose() {
+    _disposed = true;
+    _retry?.cancel();
+    super.dispose();
+  }
+
+  void _backoff() {
+    if (_disposed ||
+        _background ||
+        !_retryable ||
+        pending <= rejected.length ||
+        _attempt >= 6) {
+      return;
+    }
+    final floor = min(30000, 1000 << _attempt++);
+    _retry = Timer(
+      Duration(milliseconds: floor + Random().nextInt(floor)),
+      sync,
+    );
+  }
+
   bool _retryable = false;
   CalendarStore(this.db, {bool background = false}) : _background = background;
   static Future<CalendarStore> open({bool background = false}) async {
@@ -185,6 +211,8 @@ class CalendarStore extends ChangeNotifier {
         if (e.status != 401) rethrow;
       }
     }
+    _retry?.cancel();
+    _attempt = 0;
     await db.clearSnapshot();
     await storage.deleteAll();
     token = '';
@@ -289,6 +317,7 @@ class CalendarStore extends ChangeNotifier {
       rerun = true;
       return;
     }
+    _retry?.cancel();
     syncing = true;
     _retryable = true;
     notifyListeners();
@@ -334,6 +363,7 @@ class CalendarStore extends ChangeNotifier {
         );
       }
       final applied = await db.reconcile(fresh, done, version, failed);
+      _attempt = 0;
       if (!applied && !_background) rerun = true;
       status = failed.isEmpty ? '' : 'Review unsent edits';
       if (failed.isNotEmpty) _retryable = false;
@@ -342,8 +372,10 @@ class CalendarStore extends ChangeNotifier {
     } on RequestFailed catch (e) {
       _retryable = e.status == 408 || e.status == 429 || e.status >= 500;
       status = e.status == 401 ? 'Sign in again' : e.message;
+      _backoff();
     } catch (_) {
       status = 'Offline';
+      _backoff();
     } finally {
       syncing = false;
       notifyListeners();
