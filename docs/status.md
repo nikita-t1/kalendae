@@ -332,3 +332,7 @@ P1. The admin-only /admin page shows account totals, creation and controls for d
 ## open server login safely from device-only settings
 
 A device snapshot has no account. Added a widget test for Skip → Settings → Connect and a live test for keeping device events private through login and logout. Flutter analysis, 25 host tests, separate live sync and the browser suites passed.
+
+## preserve detached and skipped dates across series splits
+
+B2 follow-up. Future edits now partition EXDATE and detached events by original recurrence date while updating future UIDs. Unsupported exceptions at the boundary, re-anchoring an exceptional series and incompatible reference zones still fail safely. The handoff fixture expands to the same dates across DST. All 13 web tests, lint, typecheck and production build passed.

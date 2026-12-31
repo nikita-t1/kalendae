@@ -40,15 +40,49 @@ test('Berlin wall clock and alarms', () => {
   assert.deepEqual(expand(e), ['2026-03-23T09:00', '2026-03-30T09:00'])
 })
 
-import {splitSeries} from '../shared/calendar.ts'
-test('a split preserves earlier dates and remaining count',()=>{
-  const e=editEvent('a',fields.parse({title:'Before',start:'2026-03-20',end:'2026-03-21',rule:'FREQ=WEEKLY;COUNT=5'}))
-  const {past,future}=splitSeries(e.ics,'2026-04-03',{...e.data,title:'After'},'b')
-  assert.equal(past.data.rule,'FREQ=WEEKLY;COUNT=2')
-  assert.equal(future.data.rule,'FREQ=WEEKLY;COUNT=3')
-  assert.equal(future.data.end,'2026-04-04')
-  assert.equal(future.uid,'b')
-  assert.throws(()=>splitSeries(e.ics,'2026-04-02',e.data,'b'))
-  const complex=splitCalendar(fixture('recurrence.ics'))[0]!
-  assert.throws(()=>splitSeries(complex.ics,'2026-04-03',complex.data,'b'))
+import { splitSeries } from '../shared/calendar.ts'
+test('a split preserves earlier dates and remaining count', () => {
+  const e = editEvent(
+    'a',
+    fields.parse({
+      title: 'Before',
+      start: '2026-03-20',
+      end: '2026-03-21',
+      rule: 'FREQ=WEEKLY;COUNT=5',
+    }),
+  )
+  const { past, future } = splitSeries(
+    e.ics,
+    '2026-04-03',
+    { ...e.data, title: 'After' },
+    'b',
+  )
+  assert.equal(past.data.rule, 'FREQ=WEEKLY;COUNT=2')
+  assert.equal(future.data.rule, 'FREQ=WEEKLY;COUNT=3')
+  assert.equal(future.data.end, '2026-04-04')
+  assert.equal(future.uid, 'b')
+  assert.throws(() => splitSeries(e.ics, '2026-04-02', e.data, 'b'))
+  const complex = splitCalendar(fixture('recurrence.ics'))[0]!
+  assert.throws(() => splitSeries(complex.ics, '2026-04-03', complex.data, 'b'))
+})
+
+test('future edits partition recurring overrides without duplicating them', () => {
+  const source = splitCalendar(fixture('recurrence.ics'))[0]!
+  const { past, future } = splitSeries(
+    source.ics,
+    '2026-03-30',
+    { ...source.data, title: 'Updated' },
+    'future',
+  )
+  assert.equal(past.data.exceptions.length, 0)
+  assert.deepEqual(future.data.exceptions, source.data.exceptions)
+  assert.deepEqual(
+    [...expand(past), ...expand(future)],
+    expected.weeklyStartsLocal,
+  )
+  assert.equal(future.ics.match(/UID:future/g)?.length, 2)
+  assert.throws(() => splitSeries(source.ics, '2026-04-06', source.data, 'bad'))
+  assert.throws(() =>
+    splitSeries(source.ics, '2026-03-30', { ...source.data, rule: '' }, 'bad'),
+  )
 })

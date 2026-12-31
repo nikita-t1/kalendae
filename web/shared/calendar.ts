@@ -290,8 +290,39 @@ export function occurrences(resource: Entry, from: DateTime, to: DateTime) {
   return result
 }
 
-// A split is safe only when each side can be represented by one RRULE.
-// Refuse imported overrides rather than dropping or re-anchoring them.
+// Partition by the original recurrence date, even if an override was moved
+// across the boundary. Preserve the parameters on multi-value EXDATE lines.
+function seriesPart(raw: string, day: string, future: boolean, uid: string) {
+  const calendar = parseCalendar(raw)
+  const base = master(calendar)
+  const belongs = (value: unknown) =>
+    String(value).slice(0, 10) >= day === future
+  const zone = base.getFirstProperty('dtstart')?.getParameter('tzid')
+  const utc = val(base, 'dtstart').endsWith('Z')
+  function compatible(prop: ICAL.Property) {
+    if (
+      prop.getParameter('tzid') !== zone ||
+      prop.getParameter('range') ||
+      prop.getValues().some((value) => String(value).endsWith('Z') !== utc)
+    )
+      throw Error('Unsupported recurrence reference')
+  }
+  for (const property of [...base.getAllProperties('exdate')]) {
+    compatible(property)
+    const dates = property.getValues().filter(belongs)
+    if (dates.length) property.setValues(dates)
+    else base.removeProperty(property)
+  }
+  for (const event of [...calendar.getAllSubcomponents('vevent')]) {
+    if (event === base) continue
+    const recurrence = event.getFirstProperty('recurrence-id')!
+    compatible(recurrence)
+    if (!belongs(recurrence.getFirstValue())) calendar.removeSubcomponent(event)
+    else event.updatePropertyWithValue('uid', uid)
+  }
+  return calendar.toString()
+}
+
 export function splitSeries(
   raw: string,
   day: string,
@@ -301,7 +332,11 @@ export function splitSeries(
   const { data, uid: original } = readEvent(raw)
   const m = master(parseCalendar(raw))
   if (
-    data.exceptions.length ||
+    (data.exceptions.length &&
+      (patch.start !== data.start ||
+        patch.rule !== data.rule ||
+        patch.zone !== data.zone ||
+        data.exceptions.some((e) => e.original.slice(0, 10) === day))) ||
     m.hasProperty('rdate') ||
     m.hasProperty('exrule') ||
     m.getAllProperties('rrule').length !== 1 ||
@@ -309,7 +344,7 @@ export function splitSeries(
   )
     throw Error('Unsupported split')
   const rule = ICAL.Recur.fromString(data.rule)
-  const iterator = rule.iterator(ICAL.Time.fromString(data.start, null))
+  const iterator = rule.iterator(new ICAL.Event(m).startDate)
   for (let i = 0; i < 50000; i++) {
     const next = iterator.next()
     if (!next) break
@@ -333,12 +368,16 @@ export function splitSeries(
         end: shift(patch.end),
         rule: patch.rule === data.rule ? rule.toString() : patch.rule,
       },
-      raw,
+      seriesPart(raw, day, true, uid),
     )
     rule.count = i
     rule.until = null
     return {
-      past: editEvent(original, { ...data, rule: rule.toString() }, raw),
+      past: editEvent(
+        original,
+        { ...data, rule: rule.toString() },
+        seriesPart(raw, day, false, original),
+      ),
       future,
     }
   }
