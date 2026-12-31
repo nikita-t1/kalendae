@@ -19,7 +19,7 @@ class _Login extends State<Login> {
   void initState() {
     super.initState();
     host.text = widget.store.url;
-    name.text = widget.store.data?['user']['name'] ?? '';
+    name.text = widget.store.data?['user']?['name'] ?? '';
   }
 
   @override

@@ -16,7 +16,22 @@ void main() {
       addTearDown(db.close);
       FlutterSecureStorage.setMockInitialValues({});
       final store = CalendarStore(db);
+      await store.useDevice('Local');
+      await store.change(
+        'create',
+        {'calendarId': store.calendars.single['id']},
+        {
+          'title': 'Private fixture',
+          'start': '2027-01-03',
+          'end': '2027-01-04',
+        },
+      );
       await store.login(origin, 'alex', 'test-password-only', allowLan: true);
+      expect(store.deviceOnly, isFalse);
+      expect(
+        store.events.any((event) => event['title'] == 'Private fixture'),
+        isFalse,
+      );
       final token = store.token;
       expect(store.status, isEmpty);
       final event = store.events.firstWhere(
@@ -54,7 +69,9 @@ void main() {
       );
       expect(created['color'], '#008577');
       expect(created['role'], 'owner');
-      await second.call('logout', {});
+      await store.logout();
+      expect(store.deviceOnly, isTrue);
+      expect(store.events.single['title'], 'Private fixture');
     },
     skip: origin == null
         ? 'Requires the disposable tests/service.mjs seed'

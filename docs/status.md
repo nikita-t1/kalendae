@@ -328,3 +328,7 @@ O2. Enabled the Android manifest flag and verified that both themes use the pred
 ## add a dedicated household administration dashboard
 
 P1. The admin-only /admin page shows account totals, creation and controls for disabling and re-enabling members. The shell cache version was increased. Lint, typecheck, unit, production build and live suites passed. Chromium exercised disable and re-enable on a fixture account.
+
+## open server login safely from device-only settings
+
+A device snapshot has no account. Added a widget test for Skip → Settings → Connect and a live test for keeping device events private through login and logout. Flutter analysis, 25 host tests, separate live sync and the browser suites passed.
