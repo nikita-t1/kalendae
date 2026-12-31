@@ -12,13 +12,13 @@ void main() {
     planner = PlannerModel(store, Preferences(), {'hidden'});
   });
 
-  test('week start changes both grid alignment and row count', () {
+  test('week start changes alignment while the grid stays six rows', () {
     final february = DateTime(2026, 2);
     expect(planner.offset(february), 6);
-    expect(planner.rows(february), 5);
+    expect(PlannerModel.weeks, 6);
     planner.prefs.sunday = true;
     expect(planner.offset(february), 0);
-    expect(planner.rows(february), 4);
+    expect(PlannerModel.weeks, 6);
   });
 
   test(

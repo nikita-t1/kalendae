@@ -40,7 +40,7 @@ class MonthGrid extends StatelessWidget {
     final base = DateTime(focus.year, focus.month);
     final selectedRow = (model.offset(base) + focus.day - 1) ~/ 7;
     final start = date(base, -model.offset(base));
-    final weeks = model.rows(focus);
+    const weeks = PlannerModel.weeks;
     final appointments = model.inRange(start, weeks * 7);
     return OverflowBox(
       alignment: Alignment.topCenter,

@@ -105,7 +105,7 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
     final model = PlannerModel(store, widget.prefs, hidden);
     void list(bool trash) =>
         showEventList(context, model, trash: trash, edit: edit);
-    final weeks = model.rows(selected);
+    const weeks = PlannerModel.weeks;
     final rowHeight = ((MediaQuery.sizeOf(context).height - 350) / weeks).clamp(
       35.0,
       56.0,
@@ -163,21 +163,14 @@ class _Planner extends State<Planner> with SingleTickerProviderStateMixin {
         top: false,
         child: Column(
           children: [
-            TweenAnimationBuilder<double>(
-              duration: motion,
-              curve: Curves.easeOutCubic,
-              tween: Tween(end: rowHeight * (weeks - 1)),
-              builder: (_, travel, child) => AnimatedBuilder(
-                animation: collapse,
-                builder: (_, grid) => SizedBox(
-                  height:
-                      rowHeight +
-                      travel * (1 - collapse.value) +
-                      28 +
-                      MediaQuery.textScalerOf(context).scale(12) * 1.5,
-                  child: grid,
-                ),
-                child: child,
+            AnimatedBuilder(
+              animation: collapse,
+              builder: (_, grid) => SizedBox(
+                height:
+                    rowHeight * (1 + (weeks - 1) * (1 - collapse.value)) +
+                    28 +
+                    MediaQuery.textScalerOf(context).scale(12) * 1.5,
+                child: grid,
               ),
               child: PageView.builder(
                 controller: months,

@@ -220,3 +220,7 @@ Redrew the 67 badges as flat illustrations. Compared the first 25 against fbd4a1
 ## allow device-only calendars and optional server login
 
 Skip login to work in a separate SQLite snapshot. Settings offers server login. Device events remain private and return on sign-out. Flutter analysis and 22 host tests passed including device storage isolation.
+
+## keep the expanded calendar at six rows
+
+The grid uses 42 cells for either week start. Dart analysis and Flutter host tests passed.

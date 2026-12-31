@@ -39,9 +39,5 @@ class PlannerModel {
 
   int offset(DateTime d) => prefs.sunday ? d.weekday % 7 : d.weekday - 1;
 
-  int rows(DateTime day) {
-    final first = DateTime(day.year, day.month);
-    final daysInMonth = DateTime(day.year, day.month + 1, 0).day;
-    return ((offset(first) + daysInMonth) / 7).ceil();
-  }
+  static const weeks = 6;
 }
