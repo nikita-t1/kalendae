@@ -408,3 +408,7 @@ L7. Nuxt components share modal dismissal, labelled fields, busy submit buttons 
 ## share brand and avatar design tokens
 
 L8. The Nuxt and Flutter brand, accent and avatar colors come from web/shared/design.json. Regenerate with node scripts/generate-design.mjs and verify with --check. Preserve platform-specific theme surfaces and layout. Web tests, typecheck, Flutter analysis and host tests passed.
+
+## warn before saving overlapping appointments
+
+N7. Both editors offer cancel or save anyway on timing conflicts across accessible calendars. Compare exclusive ends, exclude the edited event and Trash and expand recurring dates up to 366 days from the relevant date. Added web and Flutter overlap regressions. Web tests, typecheck, Flutter analysis and host tests passed.

@@ -1,4 +1,5 @@
 import 'rule_builder.dart';
+import 'overlaps.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rrule/rrule.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -146,6 +147,52 @@ class _Editor extends State<Editor> {
         throw const FormatException('Invalid reminder');
       }
       fields['reminders'] = reminders;
+      if (!existing ||
+          boundary != null ||
+          [
+            'start',
+            'end',
+            'zone',
+            'rule',
+          ].any((k) => fields[k] != widget.event?[k])) {
+        final matches = overlaps(
+          {if (existing) ...widget.event!, ...fields},
+          widget.store.events,
+          boundary ?? (existing ? widget.day : start),
+        );
+        if (matches.isNotEmpty) {
+          final l = strings(context);
+          final format = MaterialLocalizations.of(context);
+          final proceed = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              scrollable: true,
+              title: Text('${l.overlapTitle} · ${matches.length}'),
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final match in matches.take(5))
+                    Text(
+                      '${format.formatMediumDate(match.at)} · ${format.formatTimeOfDay(TimeOfDay.fromDateTime(match.at))} · ${match.title}',
+                    ),
+                  if (fields['rule'] != '') Text(l.overlapYear),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(l.msgCancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(l.saveAnyway),
+                ),
+              ],
+            ),
+          );
+          if (proceed != true || !mounted) return;
+        }
+      }
       if (reminders.isNotEmpty) await Reminders.permission();
       if (existing) {
         fields.removeWhere(

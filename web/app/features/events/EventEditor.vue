@@ -3,7 +3,8 @@ import EventArt from '~/features/events/EventArt.vue'
 import RuleBuilder from '~/features/events/RuleBuilder.vue'
 import ReminderList from '~/features/events/ReminderList.vue'
 import { Trash2, Copy } from 'lucide-vue-next'
-import { client, pending, sync, newId, enqueue } from '~/repository'
+import { overlaps } from '~~/shared/overlaps'
+import { client, state, pending, sync, newId, enqueue } from '~/repository'
 import { fields, editEvent, type Entry } from '~~/shared/calendar'
 import { DateTime as D } from 'luxon'
 const { prefs, t } = usePreferences()
@@ -87,13 +88,50 @@ function save() {
       start: d.start + (allDay.value ? '' : ':00'),
       end: d.end + (allDay.value ? '' : ':00'),
     })
-    editEvent(x?.uid || uid + '@kalendae', changes, x?.ics)
+    const preview = editEvent(x?.uid || uid + '@kalendae', changes, x?.ics)
     const patch = Object.fromEntries(
       Object.entries(changes).filter(
         ([k, v]) =>
           !x || JSON.stringify(x[k as keyof Entry]) !== JSON.stringify(v),
       ),
     )
+    if (
+      !x ||
+      future.value ||
+      ['start', 'end', 'zone', 'rule'].some((key) => key in patch)
+    ) {
+      const matches = overlaps(
+        {
+          ...preview,
+          ...preview.data,
+          id: uid,
+          calendarId: d.calendarId,
+          rev: x?.rev ?? '0',
+        },
+        state.value?.events ?? [],
+        future.value
+          ? boundary.value
+          : x
+            ? props.day.toISODate()!
+            : changes.start.slice(0, 10),
+      )
+      if (matches.length) {
+        const message = [
+          t('overlapTitle') + ' · ' + matches.length,
+          ...matches
+            .slice(0, 5)
+            .map(
+              (m) =>
+                m.at.setLocale(prefs.lang).toLocaleString(D.DATETIME_SHORT) +
+                ' · ' +
+                m.title,
+            ),
+          changes.rule ? t('overlapYear') : '',
+          t('saveAnyway'),
+        ].join('\n')
+        if (!window.confirm(message)) return
+      }
+    }
     if (x && (future.value || x.calendarId !== d.calendarId)) {
       if (pending.value) throw Error(t('msgSyncFirst'))
       await client.mutate({
