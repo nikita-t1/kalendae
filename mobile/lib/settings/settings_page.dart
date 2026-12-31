@@ -6,11 +6,13 @@ import '../login.dart';
 import '../ui.dart';
 import '../widgets/choices.dart';
 import 'subscriptions.dart';
+import 'sessions.dart';
 import 'export_settings.dart';
 import 'profile_settings.dart';
 import 'weather_settings.dart';
 
 enum Panel {
+  sessions,
   subscriptions,
   profile,
   appearance,
@@ -109,6 +111,11 @@ class _SettingsPage extends State<SettingsPage> {
         Panel.subscriptions: (
           LucideIcons.calendarDays,
           t('Subscriptions', 'Abonnements'),
+        ),
+      if (!widget.store.deviceOnly)
+        Panel.sessions: (
+          LucideIcons.shield,
+          t('Other sessions', 'Weitere Sitzungen'),
         ),
       Panel.info: (LucideIcons.info, 'Info'),
     };
@@ -225,6 +232,7 @@ class _SettingsPage extends State<SettingsPage> {
             ],
 
             if (panel == Panel.subscriptions) Subscriptions(widget.store),
+            if (panel == Panel.sessions) Sessions(widget.store),
             if (panel == Panel.profile) ProfileSettings(store: widget.store),
             if (panel == Panel.weather)
               WeatherSettings(store: widget.store, prefs: p, apply: apply),

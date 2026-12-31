@@ -272,3 +272,7 @@ C5. Connected users can add HTTPS ICS URLs, refresh and confirm removal in Setti
 ## configure regional holiday calendars
 
 C6. The subscriptions panel supports country, optional region and current interface language. Flutter analysis and host tests passed.
+
+## list and revoke other signed-in devices
+
+C7. Sessions show expiry dates and require confirmation before revocation. Current login is excluded. Flutter analysis and host tests passed.
