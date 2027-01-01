@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import palette from '~~/shared/design.json'
 import { UserRound } from 'lucide-vue-next'
-import { api, sync } from '~/repository'
+import { client, sync } from '~/repository'
 import { useRepositoryState } from '~/stores/session'
 const { user } = useRepositoryState()
 
@@ -30,7 +30,7 @@ watch(
 function saveProfile() {
   profileMessage.value = ''
   void run(async () => {
-    await api('profile', {
+    await client.saveProfile({
       displayName: displayName.value.trim(),
       avatarColor: avatarColor.value,
     })
@@ -46,9 +46,9 @@ function submitPassword(event: Event) {
     if (fields.get('newPassword') !== fields.get('confirmPassword'))
       throw new LocalizedError(t('msgPasswordsDoNotMatch'))
     try {
-      await api('password', {
-        currentPassword: fields.get('currentPassword'),
-        newPassword: fields.get('newPassword'),
+      await client.changePassword({
+        currentPassword: String(fields.get('currentPassword') ?? ''),
+        newPassword: String(fields.get('newPassword') ?? ''),
       })
     } catch (err) {
       throw new LocalizedError(

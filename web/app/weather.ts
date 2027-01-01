@@ -1,4 +1,4 @@
-import { api } from '~/repository'
+import { client } from '~/repository'
 import { useRepositoryState } from '~/stores/session'
 
 export type Place = { name: string; latitude: number; longitude: number }
@@ -18,11 +18,12 @@ export function useWeather(prefs: { place: Place | null; lang: string }) {
     searchStatus.value = ''
     searching.value = true
     try {
-      const result = await api('weather', {
+      const result = await client.weather({
         city: city.value.trim(),
         language: prefs.lang,
       })
       if (user.value !== uid) return
+      if (!('places' in result)) throw new Error()
       places.value = result.places
       if (!places.value.length) searchStatus.value = 'empty'
     } catch {
@@ -43,9 +44,11 @@ export function useWeather(prefs: { place: Place | null; lang: string }) {
     if (!uid || !place) return
     let active = true
     async function update() {
+      if (!place) return
       try {
-        const res = await api('weather', place)
+        const res = await client.weather(place)
         if (active) {
+          if (!('days' in res)) throw new Error()
           days.value = res.days
           unavailable.value = false
         }

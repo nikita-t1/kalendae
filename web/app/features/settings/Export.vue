@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { client } from '~/repository'
 import { Download } from 'lucide-vue-next'
 const { t } = usePreferences()
 const { calendarList } = useCalendars()
@@ -18,7 +19,7 @@ const { calendarList } = useCalendars()
       :key="c.id"
     >
       <span>{{ c.name }}</span>
-      <a :href="'/api/v1/export?id=' + c.id" :download="c.name + '.ics'"
+      <a :href="client.exportCalendarUrl(c.id)" :download="c.name + '.ics'"
         ><Download /> .ics</a
       >
     </div>

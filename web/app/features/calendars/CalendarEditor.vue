@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ImportPreview from './ImportPreview.vue'
-import { api, newId, sync, enqueue } from '~/repository'
+import { client, newId, sync, enqueue } from '~/repository'
 import { splitCalendar, type Calendar } from '~~/shared/calendar'
 const { prefs, t } = usePreferences()
 const { cal } = useCalendars()
@@ -12,13 +12,16 @@ const { accessList, refreshAccess } = useAccess()
 const secret = ref('')
 const confirm = window.confirm.bind(window)
 const subscription = reactive({
-  type: 'holidays',
+  type: 'holidays' as 'holidays' | 'ics',
   country: 'DE',
   region: '',
   url: '',
   name: '',
 })
-const sharing = reactive({ name: '', role: 'viewer' }),
+const sharing = reactive({
+    name: '',
+    role: 'viewer' as 'viewer' | 'editor' | 'remove',
+  }),
   calForm = reactive({ id: '', color: '#4398EE', name: '' })
 const imported = ref<ReturnType<typeof splitCalendar>>([])
 function importFile(e: Event) {
@@ -62,7 +65,7 @@ if (c) {
 
 function saveCalendar() {
   return run(async () => {
-    await api('calendars', calForm)
+    await client.saveCalendar(calForm)
     await sync()
     close()
   })
@@ -70,7 +73,7 @@ function saveCalendar() {
 
 function subscribe() {
   return run(async () => {
-    await api('subscribe', { ...subscription, lang: prefs.lang })
+    await client.subscribe({ ...subscription, lang: prefs.lang })
     subscription.url = ''
     await sync()
     close()
@@ -79,7 +82,7 @@ function subscribe() {
 
 function refreshSubscription() {
   return run(async () => {
-    await api('refresh', { id: calForm.id })
+    await client.refresh({ id: calForm.id })
     await sync()
   })
 }
@@ -87,7 +90,7 @@ function refreshSubscription() {
 function unsubscribe() {
   return run(async () => {
     if (!confirm(t('msgRemoveSubscription'))) return
-    await api('unsubscribe', { id: calForm.id })
+    await client.unsubscribe({ id: calForm.id })
     await sync()
     close()
   })
@@ -95,14 +98,14 @@ function unsubscribe() {
 
 function share() {
   return run(async () => {
-    await api('share', { ...sharing, calendarId: calForm.id })
+    await client.share({ ...sharing, calendarId: calForm.id })
     await refreshAccess()
   })
 }
 
 function createLink() {
   return run(async () => {
-    const feed = await api('feeds', { calendarId: calForm.id })
+    const feed = await client.createFeed({ calendarId: calForm.id })
     secret.value = feed.url
   })
 }
@@ -177,7 +180,7 @@ function createLink() {
         {{ t('msgUnsubscribe') }}
       </ActionButton></template
     >
-    <a :href="'/api/v1/export?id=' + calForm.id">{{ t('exportFile') }}</a>
+    <a :href="client.exportCalendarUrl(calForm.id)">{{ t('exportFile') }}</a>
     <label v-if="cal(calForm.id)?.role !== 'viewer'"
       >{{ t('importTitle')
       }}<input type="file" :disabled="busy" accept=".ics" @change="importFile"

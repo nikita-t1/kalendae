@@ -39,6 +39,7 @@ export function createClient(request: Transport) {
       request('revoke', body) as Promise<operations['revoke']['responses'][200]['content']['application/json']>,
     history: (id: string) =>
       request('history' + '?id=' + encodeURIComponent(id)) as Promise<operations['history']['responses'][200]['content']['application/json']>,
+    exportCalendarUrl: (id:string) => '/api/v1/' + 'export' + '?id=' + encodeURIComponent(id),
     exportCalendar: (id: string) =>
       request('export' + '?id=' + encodeURIComponent(id)) as Promise<operations['exportCalendar']['responses'][200]['content']['text/calendar']>,
     subscribe: (body: operations['subscribe']['requestBody']['content']['application/json']) =>

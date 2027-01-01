@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { client } from '~/repository'
 import { Bell, ShieldCheck, LogOut } from 'lucide-vue-next'
-import { sync, resolveEdit, api, logout } from '~/repository'
+import { sync, resolveEdit, logout } from '~/repository'
 import { useRepositoryState } from '~/stores/session'
 const { state, pending, problem, rejected, syncing } = useRepositoryState()
 
@@ -24,7 +24,8 @@ async function toggleAlerts() {
 
 function createPassword() {
   return run(async () => {
-    const password = await api('passwords', { label: 'Thunderbird' })
+    const password = await client.createAppPassword({ label: 'Thunderbird' })
+    if (!password.token) throw new LocalizedError(t('msgServerUnavailable'))
     secret.value = password.token
     await refreshAccess()
   })
@@ -69,7 +70,7 @@ function rename() {
 }
 function revoke(key: string) {
   return run(async () => {
-    await api('revoke', { key })
+    await client.revoke({ key })
     await refreshAccess()
   })
 }

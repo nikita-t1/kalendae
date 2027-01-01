@@ -19,6 +19,7 @@ test('generated web client encodes query values and keeps operation IDs', async 
   const { createClient } = await import('../app/generated/client.ts')
   const calls: unknown[] = []
   const api = createClient(async (path, body) => { calls.push([path, body]) })
+  assert.equal(api.exportCalendarUrl('a&b'),'/api/v1/export?id=a%26b')
   await api.history('a&b')
   const op = { id: 'a', calendarId: 'b', opId: 'c', kind: 'delete' as const }
   await api.mutate(op)

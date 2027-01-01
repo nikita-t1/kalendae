@@ -462,3 +462,7 @@ A2 Pinia setup stores own shared state. Account identity derives from the atomic
 ## specify sync and import models and operation errors
 
 A3 The 29-operation contract documents concrete success shapes, cursor fields, exceptions, nullable timestamps, preference constraints and error examples. Regenerated both clients and extended parity checks. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed.
+
+## route every REST operation through the generated client
+
+A4 Converted authentication, account, calendar, sharing and weather calls. Generated download URLs retain browser download behavior. Only the shared transport calls fetch. Added URL encoding regression. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

@@ -56,7 +56,7 @@ export async function resolveEdit(job: FailedEdit, retry: boolean) {
   await refresh()
   await sync()
 }
-export async function api(route: string, data?: unknown) {
+async function request(route: string, data?: unknown): Promise<unknown> {
   const response = await fetch('/api/v1/' + route, {
     method: data ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json' },
@@ -72,7 +72,7 @@ export async function api(route: string, data?: unknown) {
     )
   return result
 }
-export const client = createClient(api)
+export const client = createClient(request)
 
 async function refresh() {
   const { rejected, state, pending } = useRepositoryState()
@@ -130,9 +130,12 @@ export async function enqueue(ops: Op[]) {
   await refresh()
   void sync()
 }
-export async function login(route: string, b: unknown) {
+export async function login(
+  route: 'setup' | 'login',
+  b: Parameters<typeof client.setup>[0],
+) {
   const { state, pending, expired, problem } = useRepositoryState()
-  const user = await api(route, b)
+  const user = await client[route](b)
   if (state.value && state.value.user.id !== user.id && pending.value)
     throw Error('requestAccount')
   expired.value = false

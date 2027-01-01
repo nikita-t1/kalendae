@@ -15,6 +15,7 @@ for (const [path, methods] of Object.entries(spec.paths)) {
     const arg = op.requestBody ? "body: " + type + "['requestBody']['content']['application/json']" : op.parameters ? 'id: string' : ''
     const route = "'" + path.slice(1) + "'" + (op.parameters ? " + '?id=' + encodeURIComponent(id)" : '')
     const mime = Object.keys(op.responses[200].content)[0]
+    if(mime==='text/calendar') lines.push("    "+name+"Url: (id:string) => '/api/v1/' + "+route+",")
     const output = type + "['responses'][200]['content']['" + mime + "']"
     lines.push('    ' + name + ': (' + arg + ') =>', '      request(' + route + (op.requestBody ? ', body' : '') + ') as Promise<' + output + '>,')
   }
