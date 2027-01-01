@@ -77,10 +77,13 @@
                   },
                   "password": {
                     "type": "string",
-                    "format": "password"
+                    "format": "password",
+                    "maxLength": 256,
+                    "minLength": 12
                   },
                   "setupToken": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 20
                   }
                 },
                 "required": [
@@ -125,7 +128,8 @@
                   },
                   "password": {
                     "type": "string",
-                    "format": "password"
+                    "format": "password",
+                    "maxLength": 256
                   },
                   "mobile": {
                     "type": "boolean"
@@ -260,7 +264,9 @@
                   },
                   "password": {
                     "type": "string",
-                    "format": "password"
+                    "format": "password",
+                    "maxLength": 256,
+                    "minLength": 12
                   }
                 },
                 "required": [
@@ -1086,6 +1092,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
           }
         }
       },
@@ -1109,6 +1118,9 @@
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
           }
         },
         "requestBody": {
@@ -1147,15 +1159,7 @@
                 "type": "object",
                 "properties": {
                   "cursor": {
-                    "type": "object",
-                    "properties": {
-                      "scope": {
-                        "type": "string"
-                      },
-                      "rev": {
-                        "type": "string"
-                      }
-                    }
+                    "$ref": "#/components/schemas/Cursor"
                   },
                   "limit": {
                     "type": "integer",
@@ -1173,39 +1177,81 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/State"
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "$ref": "#/components/schemas/User"
                     },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "cursor": {
-                          "type": "object",
-                          "properties": {
-                            "scope": {
-                              "type": "string"
-                            },
-                            "rev": {
-                              "type": "string"
-                            }
+                    "calendars": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Calendar"
+                      }
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Event"
+                      }
+                    },
+                    "inbox": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rev": {
+                            "type": "string"
+                          },
+                          "cal": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "removed": {
+                            "type": "boolean"
+                          },
+                          "at": {
+                            "type": "string",
+                            "format": "date-time"
                           }
                         },
-                        "reset": {
-                          "type": "boolean"
-                        },
-                        "cutoff": {
-                          "type": "string"
-                        },
-                        "more": {
-                          "type": "boolean"
-                        }
+                        "required": [
+                          "rev",
+                          "cal",
+                          "removed",
+                          "at"
+                        ]
                       }
+                    },
+                    "cursor": {
+                      "$ref": "#/components/schemas/Cursor"
+                    },
+                    "reset": {
+                      "type": "boolean"
+                    },
+                    "cutoff": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "more": {
+                      "type": "boolean"
                     }
+                  },
+                  "required": [
+                    "user",
+                    "calendars",
+                    "events",
+                    "inbox",
+                    "cursor",
+                    "reset",
+                    "cutoff",
+                    "more"
                   ]
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
           }
         }
       }
@@ -1218,30 +1264,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "hour": {
-                    "type": "integer"
-                  },
-                  "minutes": {
-                    "type": "integer"
-                  },
-                  "sunday": {
-                    "type": "boolean"
-                  },
-                  "ampm": {
-                    "type": "boolean"
-                  },
-                  "weekNumbers": {
-                    "type": "boolean"
-                  },
-                  "reminders": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer"
-                    }
-                  }
-                }
+                "$ref": "#/components/schemas/Preferences"
               }
             }
           }
@@ -1252,11 +1275,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/Ok"
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
           }
         }
       }
@@ -1275,7 +1300,10 @@
                     "type": "string",
                     "maxLength": 1500000
                   }
-                }
+                },
+                "required": [
+                  "ics"
+                ]
               }
             }
           }
@@ -1287,10 +1315,23 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Series"
+                      }
+                    }
+                  },
+                  "required": [
+                    "events"
+                  ]
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
           }
         }
       }
@@ -1303,18 +1344,41 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "key": {
-                    "type": "string"
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "minLength": 64,
+                        "maxLength": 64
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "label"
+                    ],
+                    "additionalProperties": false
                   },
-                  "label": {
-                    "type": "string"
-                  },
-                  "others": {
-                    "type": "boolean"
+                  {
+                    "type": "object",
+                    "properties": {
+                      "others": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "others"
+                    ],
+                    "additionalProperties": false
                   }
-                }
+                ]
               }
             }
           }
@@ -1325,11 +1389,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true
+                  "$ref": "#/components/schemas/Ok"
                 }
               }
             }
+          },
+          "default": {
+            "$ref": "#/components/responses/Failure"
           }
         }
       }
@@ -1347,7 +1413,9 @@
             "type": "string"
           }
         },
-        "required": []
+        "required": [
+          "statusCode"
+        ]
       },
       "Ok": {
         "type": "object",
@@ -1401,6 +1469,16 @@
           },
           "avatarColor": {
             "type": "string"
+          },
+          "preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Preferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1514,6 +1592,12 @@
               "string",
               "null"
             ]
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exception"
+            }
           }
         },
         "required": [
@@ -1524,7 +1608,14 @@
           "ics",
           "title",
           "start",
-          "end"
+          "end",
+          "rule",
+          "zone",
+          "notes",
+          "location",
+          "url",
+          "reminders",
+          "exceptions"
         ]
       },
       "State": {
@@ -1603,14 +1694,18 @@
                   "format": "date-time"
                 },
                 "created": {
-                  "type": "string",
-                  "format": "date-time",
-                  "nullable": true
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
                 },
                 "seen": {
-                  "type": "string",
-                  "format": "date-time",
-                  "nullable": true
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
                 }
               },
               "required": [
@@ -1632,6 +1727,10 @@
                 "cal": {
                   "type": "string",
                   "format": "uuid"
+                },
+                "created": {
+                  "type": "string",
+                  "format": "date-time"
                 }
               },
               "required": [
@@ -1680,14 +1779,18 @@
                 "format": "date-time"
               },
               "created": {
-                "type": "string",
-                "format": "date-time",
-                "nullable": true
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
               },
               "seen": {
-                "type": "string",
-                "format": "date-time",
-                "nullable": true
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
               }
             },
             "required": [
@@ -1724,7 +1827,8 @@
         "required": [
           "sessions",
           "feeds",
-          "members"
+          "members",
+          "activity"
         ]
       },
       "Mutation": {
@@ -1781,8 +1885,11 @@
               "reminders": {
                 "type": "array",
                 "items": {
-                  "type": "integer"
-                }
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 525600
+                },
+                "maxItems": 8
               }
             },
             "required": []
@@ -1811,6 +1918,189 @@
           "id",
           "kind"
         ]
+      },
+      "Preferences": {
+        "type": "object",
+        "properties": {
+          "hour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "minutes": {
+            "type": "integer",
+            "enum": [
+              15,
+              30,
+              45,
+              60,
+              90,
+              120,
+              180
+            ]
+          },
+          "sunday": {
+            "type": "boolean"
+          },
+          "ampm": {
+            "type": "boolean"
+          },
+          "weekNumbers": {
+            "type": "boolean"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 525600
+            },
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "hour",
+          "minutes",
+          "sunday",
+          "ampm",
+          "weekNumbers",
+          "reminders"
+        ]
+      },
+      "Exception": {
+        "type": "object",
+        "properties": {
+          "original": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 525600
+            },
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "original"
+        ]
+      },
+      "Fields": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 525600
+            },
+            "maxItems": 8
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Exception"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "start",
+          "end",
+          "rule",
+          "zone",
+          "notes",
+          "location",
+          "url",
+          "reminders",
+          "exceptions"
+        ]
+      },
+      "Series": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "ics": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Fields"
+          }
+        },
+        "required": [
+          "uid",
+          "ics",
+          "data"
+        ]
+      },
+      "Cursor": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "rev": {
+            "type": "string",
+            "pattern": "^[0-9]{1,19}$"
+          }
+        },
+        "required": [
+          "scope",
+          "rev"
+        ]
       }
     },
     "securitySchemes": {
@@ -1832,9 +2122,43 @@
             "schema": {
               "$ref": "#/components/schemas/Error"
             },
-            "example": {
-              "statusCode": 403,
-              "statusMessage": "Forbidden"
+            "examples": {
+              "input": {
+                "value": {
+                  "statusCode": 400,
+                  "statusMessage": "Invalid input"
+                }
+              },
+              "login": {
+                "value": {
+                  "statusCode": 401,
+                  "statusMessage": "Sign in required"
+                }
+              },
+              "access": {
+                "value": {
+                  "statusCode": 403,
+                  "statusMessage": "Forbidden"
+                }
+              },
+              "conflict": {
+                "value": {
+                  "statusCode": 409,
+                  "statusMessage": "Already exists"
+                }
+              },
+              "expired": {
+                "value": {
+                  "statusCode": 410,
+                  "statusMessage": "Event expired"
+                }
+              },
+              "limit": {
+                "value": {
+                  "statusCode": 429,
+                  "statusMessage": "Try later"
+                }
+              }
             }
           }
         }

@@ -20,6 +20,16 @@ function save() {
       ampm,
       weekNumbers,
     } = prefs
+    if (
+      minutes !== 15 &&
+      minutes !== 30 &&
+      minutes !== 45 &&
+      minutes !== 60 &&
+      minutes !== 90 &&
+      minutes !== 120 &&
+      minutes !== 180
+    )
+      throw new LocalizedError(t('requestInvalid'))
     await client.savePreferences({
       hour,
       minutes,

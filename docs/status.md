@@ -458,3 +458,7 @@ L4 Translate accessible navigation, rejected operations and account, permission,
 ## move account calendar and sync state into Pinia
 
 A2 Pinia setup stores own shared state. Account identity derives from the atomic calendar snapshot. Dexie and replay stay in the repository. Added a store isolation and permission regression. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## specify sync and import models and operation errors
+
+A3 The 29-operation contract documents concrete success shapes, cursor fields, exceptions, nullable timestamps, preference constraints and error examples. Regenerated both clients and extended parity checks. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed.

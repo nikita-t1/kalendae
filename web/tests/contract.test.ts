@@ -24,3 +24,18 @@ test('generated web client encodes query values and keeps operation IDs', async 
   await api.mutate(op)
   assert.deepEqual(calls, [['history?id=a%26b', undefined], ['events', op]])
 })
+
+test('every operation specifies errors and concrete success payloads', () => {
+  for (const methods of Object.values(spec.paths)) {
+    for (const op of Object.values(methods)) {
+      assert.equal(op.responses.default.$ref,'#/components/responses/Failure')
+      for (const entry of Object.values(op.responses[200].content)) {
+        const schema=entry.schema
+        assert.ok(!('additionalProperties' in schema && schema.additionalProperties===true))
+      }
+    }
+  }
+  assert.ok(spec.components.schemas.Preferences.required.includes('reminders'))
+  assert.ok(spec.paths['/sync'].post.responses[200].content['application/json'].schema.required.includes('cursor'))
+  assert.equal(spec.components.schemas.Series.properties.data.$ref, '#/components/schemas/Fields')
+})

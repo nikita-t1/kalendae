@@ -6,7 +6,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 |---|---|---|
 | A1 | Implemented | Tailwind throughout application layouts, visible sidebar controls and no obsolete stylesheet overrides |
 | A2 | Implemented | Pinia owns shared account, calendar, sync and preference state |
-| A3 | Open | REST operations, request and response schemas, error examples and parity checks |
+| A3 | Implemented | REST operations, request and response schemas, error examples and parity checks |
 | A4 | Open | Generated TypeScript methods replace handwritten endpoint calls |
 | A5 | Open | Generated typed Dart requests and responses with validated decoding |
 | B2 | Open | Future splits preserve exceptions and handle boundary cases |
@@ -59,3 +59,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **L4** Translate accessible navigation, rejected operations and account, permission, input and offline failures. Keep proper names, protocol identifiers, user content and file formats intact. Added German UI and catalog regressions. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
 
 - **A2** Pinia setup stores own shared state. Account identity derives from the atomic calendar snapshot. Dexie and replay stay in the repository. Added a store isolation and permission regression. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **A3** The 29-operation contract documents concrete success shapes, cursor fields, exceptions, nullable timestamps, preference constraints and error examples. Regenerated both clients and extended parity checks. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed.

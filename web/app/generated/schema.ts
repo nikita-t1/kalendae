@@ -425,7 +425,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Error: {
-            statusCode?: number;
+            statusCode: number;
             statusMessage?: string;
         };
         Ok: {
@@ -445,6 +445,7 @@ export interface components {
             admin: boolean;
             displayName: string;
             avatarColor: string;
+            preferences?: components["schemas"]["Preferences"] | null;
         };
         Calendar: {
             /** Format: uuid */
@@ -468,13 +469,14 @@ export interface components {
             title: string;
             start: string;
             end: string;
-            rule?: string;
-            zone?: string;
-            notes?: string;
-            location?: string;
-            url?: string;
-            reminders?: number[];
+            rule: string;
+            zone: string;
+            notes: string;
+            location: string;
+            url: string;
+            reminders: number[];
             deleted?: string | null;
+            exceptions: components["schemas"]["Exception"][];
         };
         State: {
             user: components["schemas"]["User"];
@@ -505,6 +507,8 @@ export interface components {
                 key: string;
                 /** Format: uuid */
                 cal: string;
+                /** Format: date-time */
+                created?: string;
             }[];
             members: {
                 /** Format: uuid */
@@ -523,7 +527,7 @@ export interface components {
                 /** Format: date-time */
                 seen?: string | null;
             };
-            activity?: {
+            activity: {
                 /** Format: date-time */
                 at: string;
                 action: string;
@@ -558,6 +562,48 @@ export interface components {
             /** Format: uuid */
             moveTo?: string;
         };
+        Preferences: {
+            hour: number;
+            /** @enum {integer} */
+            minutes: 15 | 30 | 45 | 60 | 90 | 120 | 180;
+            sunday: boolean;
+            ampm: boolean;
+            weekNumbers: boolean;
+            reminders: number[];
+        };
+        Exception: {
+            original: string;
+            title?: string;
+            start?: string;
+            end?: string;
+            rule?: string;
+            zone?: string;
+            notes?: string;
+            location?: string;
+            url?: string;
+            reminders?: number[];
+        };
+        Fields: {
+            title: string;
+            start: string;
+            end: string;
+            rule: string;
+            zone: string;
+            notes: string;
+            location: string;
+            url: string;
+            reminders: number[];
+            exceptions: components["schemas"]["Exception"][];
+        };
+        Series: {
+            uid: string;
+            ics: string;
+            data: components["schemas"]["Fields"];
+        };
+        Cursor: {
+            scope: string;
+            rev: string;
+        };
     };
     responses: {
         /** @description Request rejected */
@@ -566,12 +612,6 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                /**
-                 * @example {
-                 *       "statusCode": 403,
-                 *       "statusMessage": "Forbidden"
-                 *     }
-                 */
                 "application/json": components["schemas"]["Error"];
             };
         };
@@ -1261,6 +1301,7 @@ export interface operations {
                     };
                 };
             };
+            default: components["responses"]["Failure"];
         };
     };
     setDisabled: {
@@ -1291,6 +1332,7 @@ export interface operations {
                     };
                 };
             };
+            default: components["responses"]["Failure"];
         };
     };
     pull: {
@@ -1303,10 +1345,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    cursor?: {
-                        scope?: string;
-                        rev?: string;
-                    };
+                    cursor?: components["schemas"]["Cursor"];
                     limit?: number;
                 };
             };
@@ -1318,17 +1357,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["State"] & {
-                        cursor?: {
-                            scope?: string;
-                            rev?: string;
-                        };
-                        reset?: boolean;
-                        cutoff?: string;
-                        more?: boolean;
+                    "application/json": {
+                        user: components["schemas"]["User"];
+                        calendars: components["schemas"]["Calendar"][];
+                        events: components["schemas"]["Event"][];
+                        inbox: {
+                            rev: string;
+                            /** Format: uuid */
+                            cal: string;
+                            removed: boolean;
+                            /** Format: date-time */
+                            at: string;
+                        }[];
+                        cursor: components["schemas"]["Cursor"];
+                        reset: boolean;
+                        /** Format: date-time */
+                        cutoff: string;
+                        more: boolean;
                     };
                 };
             };
+            default: components["responses"]["Failure"];
         };
     };
     savePreferences: {
@@ -1340,14 +1389,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    hour?: number;
-                    minutes?: number;
-                    sunday?: boolean;
-                    ampm?: boolean;
-                    weekNumbers?: boolean;
-                    reminders?: number[];
-                };
+                "application/json": components["schemas"]["Preferences"];
             };
         };
         responses: {
@@ -1357,11 +1399,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
+            default: components["responses"]["Failure"];
         };
     };
     previewImport: {
@@ -1374,7 +1415,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    ics?: string;
+                    ics: string;
                 };
             };
         };
@@ -1386,10 +1427,11 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: unknown;
+                        events: components["schemas"]["Series"][];
                     };
                 };
             };
+            default: components["responses"]["Failure"];
         };
     };
     manageSession: {
@@ -1402,9 +1444,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    key?: string;
-                    label?: string;
-                    others?: boolean;
+                    key: string;
+                    label: string;
+                } | {
+                    /** @constant */
+                    others: true;
                 };
             };
         };
@@ -1415,11 +1459,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
+            default: components["responses"]["Failure"];
         };
     };
 }
