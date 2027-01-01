@@ -19,11 +19,44 @@ class Worker extends CalendarStore {
       if (failure != null && (failId == null || payload['id'] == failId)) {
         throw RequestFailed(failure!, 'HTTP $failure');
       }
-      return {};
+      return {
+        'id': payload['id'],
+        'calendarId': 'one',
+        'uid': 'fixture',
+        'ics': 'fixture',
+        'title': 'Example',
+        'start': '2027-01-01',
+        'end': '2027-01-02',
+        'rule': '',
+        'zone': '',
+        'notes': '',
+        'location': '',
+        'url': '',
+        'exceptions': [],
+        'reminders': [],
+        'rev': '1',
+      };
     }
     expect(path, 'sync');
     await beforePull?.call();
-    return {'events': [], 'version': 'server'};
+    return {
+      'events': [],
+      'cursor': {'scope': 'server', 'rev': '1'},
+      'reset': true,
+      'more': false,
+      'cutoff': '2026-01-01',
+      'user': {
+        'id': 'one',
+        'name': 'user',
+        'admin': false,
+        'displayName': 'User',
+        'avatarColor': '#3F51B5',
+      },
+      'calendars': [
+        {'id': 'one', 'role': 'owner', 'color': '#3F51B5', 'name': 'Fixture'},
+      ],
+      'inbox': [],
+    };
   }
 }
 
@@ -33,7 +66,12 @@ void main() {
     addTearDown(db.close);
     await db.put({'events': []});
     for (final id in ['a', 'a', 'b']) {
-      await db.append({'id': id, 'kind': 'create'});
+      await db.append({
+        'opId': 'fixture',
+        'calendarId': 'one',
+        'id': id,
+        'kind': 'create',
+      });
     }
     final worker = Worker(db)
       ..failure = 422
@@ -73,7 +111,7 @@ void main() {
       expect(worker.submitted[0], worker.submitted[1]);
       expect(worker.submitted[1]['changes']['title'], 'Saved offline');
       expect(await db.jobs(), isEmpty);
-      expect((await db.read())!['version'], 'server');
+      expect((await db.read())!['cursor']['scope'], 'server');
       expect(await worker.drainOutbox(), isFalse);
       expect(worker.submitted, hasLength(2));
     },
@@ -85,7 +123,12 @@ void main() {
       final db = Cache(NativeDatabase.memory());
       addTearDown(db.close);
       await db.put({'events': []});
-      await db.append({'id': 'offline', 'kind': 'create'});
+      await db.append({
+        'opId': 'fixture',
+        'calendarId': 'one',
+        'id': 'offline',
+        'kind': 'create',
+      });
       final worker = Worker(db);
       await worker.refresh();
       for (final code in [401, 403, 410, 413]) {
@@ -111,7 +154,12 @@ void main() {
       final db = Cache(NativeDatabase(file));
       addTearDown(db.close);
       await db.put({'events': []});
-      await db.append({'id': 'first', 'kind': 'create'});
+      await db.append({
+        'opId': 'fixture',
+        'calendarId': 'one',
+        'id': 'first',
+        'kind': 'create',
+      });
       final worker = Worker(db);
       await worker.refresh();
       worker.beforePull = () async {

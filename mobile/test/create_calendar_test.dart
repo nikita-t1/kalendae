@@ -15,7 +15,8 @@ class TestStore extends CalendarStore {
   Future<Json> call(String path, [Json? payload]) async {
     expect(path, 'calendars');
     if (offline) throw StateError('offline');
-    return submitted = payload!;
+    submitted = payload!;
+    return {...payload, 'id': 'new'};
   }
 
   @override

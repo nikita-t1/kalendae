@@ -1,3 +1,4 @@
+import '../data/calendar_models.dart';
 import '../ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -17,16 +18,16 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
   String country = 'DE', region = '';
   final form = GlobalKey<FormState>();
   Future<void> add() async {
-    await widget.store.api.subscribe({
-      'type': holidays ? 'holidays' : 'ics',
-      'name': name.trim(),
-      if (holidays) ...{
-        'country': country.trim().toUpperCase(),
-        'region': region.trim().toUpperCase(),
-        'lang': strings(context).msgEn,
-      } else
-        'url': url.trim(),
-    });
+    await widget.store.api.subscribe(
+      ApiSubscribeRequest(
+        type: holidays ? 'holidays' : 'ics',
+        name: name.trim(),
+        country: holidays ? country.trim().toUpperCase() : null,
+        region: holidays ? region.trim().toUpperCase() : null,
+        lang: holidays ? strings(context).msgEn : null,
+        url: holidays ? null : url.trim(),
+      ),
+    );
     form.currentState?.reset();
     name = url = region = '';
     country = 'DE';
@@ -108,7 +109,9 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
                   onPressed: busy
                       ? null
                       : () => run(() async {
-                          await store.api.refresh({'id': c['id']});
+                          await store.api.refresh(
+                            ApiRefreshRequest(id: c['id']),
+                          );
                           await store.sync();
                         }),
                 ),
@@ -121,7 +124,9 @@ class _Subscriptions extends State<Subscriptions> with ServerAction {
                           if (await confirm(
                             "${strings(context).msgRemoveSubscription} · ${c['name']}?",
                           )) {
-                            await store.api.unsubscribe({'id': c['id']});
+                            await store.api.unsubscribe(
+                              ApiUnsubscribeRequest(id: c['id']),
+                            );
                             await store.sync();
                           }
                         }),

@@ -1,3 +1,4 @@
+import '../data/calendar_models.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../preferences.dart';
@@ -244,14 +245,16 @@ class _SettingsPage extends State<SettingsPage> {
                   onPressed: () async {
                     final messenger = ScaffoldMessenger.of(context);
                     try {
-                      await widget.store.api.savePreferences({
-                        'hour': p.hour,
-                        'minutes': p.minutes,
-                        'reminders': p.reminders,
-                        'sunday': p.sunday,
-                        'ampm': p.ampm,
-                        'weekNumbers': p.weekNumbers,
-                      });
+                      await widget.store.api.savePreferences(
+                        ApiPreferences(
+                          hour: p.hour,
+                          minutes: p.minutes,
+                          reminders: p.reminders,
+                          sunday: p.sunday,
+                          ampm: p.ampm,
+                          weekNumbers: p.weekNumbers,
+                        ),
+                      );
                       await widget.store.sync();
                       if (!mounted) return;
                       setState(() {});

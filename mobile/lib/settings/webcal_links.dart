@@ -1,3 +1,4 @@
+import '../data/calendar_models.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../store.dart';
@@ -21,16 +22,16 @@ class _WebcalLinks extends State<WebcalLinks> with ServerAction {
 
   Future<void> load() async {
     final access = await widget.store.api.access();
-    feeds = (access['feeds'] as List).cast<Json>();
+    feeds = access.feeds.map((f) => f.toJson()).toList();
   }
 
   Future<void> publish(Json calendar) async {
-    final result = await widget.store.api.createFeed({
-      'calendarId': calendar['id'],
-    });
+    final result = await widget.store.api.createFeed(
+      ApiCreateFeedRequest(calendarId: calendar['id']),
+    );
     if (!mounted) return;
     final l = strings(context);
-    final url = result['url'] as String;
+    final url = result.url;
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -93,7 +94,9 @@ class _WebcalLinks extends State<WebcalLinks> with ServerAction {
                         if (await confirm(
                           '${l.msgRevoke} · ${calendar['name']}?',
                         )) {
-                          await widget.store.api.revoke({'key': feed['key']});
+                          await widget.store.api.revoke(
+                            ApiRevokeRequest(key: feed['key']),
+                          );
                           await load();
                         }
                       }),

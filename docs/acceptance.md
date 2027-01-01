@@ -8,7 +8,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 | A2 | Implemented | Pinia owns shared account, calendar, sync and preference state |
 | A3 | Implemented | REST operations, request and response schemas, error examples and parity checks |
 | A4 | Implemented | Generated TypeScript methods replace handwritten endpoint calls |
-| A5 | Open | Generated typed Dart requests and responses with validated decoding |
+| A5 | Implemented | Generated typed Dart requests and responses with validated decoding |
 | B2 | Open | Future splits preserve exceptions and handle boundary cases |
 | B3 | Recheck | Calendar moves preserve UID, permissions and offline behavior |
 | B4 | Open | Visual recurrence configuration and round trips |
@@ -63,3 +63,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **A3** The 29-operation contract documents concrete success shapes, cursor fields, exceptions, nullable timestamps, preference constraints and error examples. Regenerated both clients and extended parity checks. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed.
 
 - **A4** Converted authentication, account, calendar, sharing and weather calls. Generated download URLs retain browser download behavior. Only the shared transport calls fetch. Added URL encoding regression. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **A5** Generated Dart request constructors and nested response decoders from OpenAPI. Migrated mobile calls, including weather and session variants. JSON stays at transport, persistence and existing domain boundaries. Tests cover malformed responses and field patch round trips. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.

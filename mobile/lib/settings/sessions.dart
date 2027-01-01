@@ -1,3 +1,4 @@
+import '../data/calendar_models.dart';
 import '../ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../store.dart';
@@ -70,7 +71,9 @@ class _Sessions extends State<Sessions> with ServerAction {
       ),
     );
     if (value == null || value.isEmpty) return;
-    await widget.store.api.manageSession({'key': session.key, 'label': value});
+    await widget.store.api.renameSession(
+      ApiRenameSessionRequest(key: session.key, label: value),
+    );
     await load();
   }
 
@@ -83,16 +86,16 @@ class _Sessions extends State<Sessions> with ServerAction {
   }
 
   Future<void> create() async {
-    final result = await widget.store.api.createAppPassword({
-      'label': label.text.trim(),
-    });
+    final result = await widget.store.api.createAppPassword(
+      ApiCreateAppPasswordRequest(label: label.text.trim()),
+    );
     if (!mounted) return;
     label.clear();
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(strings(context).msgCopyNowShownOnce),
-        content: SelectableText(result['token']),
+        content: SelectableText(result.token!),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -112,10 +115,10 @@ class _Sessions extends State<Sessions> with ServerAction {
 
   Future<void> load() async {
     final data = await widget.store.api.access();
-    activity = (data['activity'] as List? ?? []).cast<Json>();
-    current = data['current'] == null ? null : Session(data['current']);
-    sessions = (data['sessions'] as List)
-        .cast<Json>()
+    activity = data.activity.map((a) => a.toJson()).toList();
+    current = data.current == null ? null : Session(data.current!.toJson());
+    sessions = data.sessions
+        .map((s) => s.toJson())
         .map(Session.new)
         .where((s) => s.expires.isAfter(DateTime.now()))
         .toList();
@@ -159,7 +162,9 @@ class _Sessions extends State<Sessions> with ServerAction {
             ? null
             : () => run(() async {
                 if (await confirm('${strings(context).sessionEnd}?')) {
-                  await widget.store.api.manageSession({'others': true});
+                  await widget.store.api.endOtherSessions(
+                    ApiEndOtherSessionsRequest(others: true),
+                  );
                   await load();
                 }
               }),
@@ -191,7 +196,9 @@ class _Sessions extends State<Sessions> with ServerAction {
                         if (await confirm(
                           '${strings(context).msgRevoke} · ${session.label}?',
                         )) {
-                          await widget.store.api.revoke({'key': session.key});
+                          await widget.store.api.revoke(
+                            ApiRevokeRequest(key: session.key),
+                          );
                           await load();
                         }
                       }),

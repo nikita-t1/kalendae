@@ -108,7 +108,9 @@ class CalendarStore extends ChangeNotifier {
       );
       return refresh();
     }
-    await api.saveCalendar(changes);
+    await api.saveCalendar(
+      ApiSaveCalendarRequest(id: id, name: name.trim(), color: color),
+    );
     await sync();
   }
 
@@ -119,15 +121,19 @@ class CalendarStore extends ChangeNotifier {
       );
       return refresh();
     }
-    await api.saveCalendar({'name': name.trim(), 'color': color});
+    await api.saveCalendar(
+      ApiSaveCalendarRequest(name: name.trim(), color: color),
+    );
     await sync();
   }
 
   Future<void> saveProfile(String displayName, String avatarColor) async {
-    await api.saveProfile({
-      'displayName': displayName.trim(),
-      'avatarColor': avatarColor,
-    });
+    await api.saveProfile(
+      ApiSaveProfileRequest(
+        displayName: displayName.trim(),
+        avatarColor: avatarColor,
+      ),
+    );
     await sync();
   }
 
@@ -135,24 +141,30 @@ class CalendarStore extends ChangeNotifier {
     String currentPassword,
     String newPassword,
   ) async {
-    await api.changePassword({
-      'currentPassword': currentPassword,
-      'newPassword': newPassword,
-    });
+    await api.changePassword(
+      ApiChangePasswordRequest(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      ),
+    );
   }
 
   Future<List<Json>> searchCities(String city, String language) async {
-    final data = await api.weather({'city': city.trim(), 'language': language});
-    return (data['places'] as List).cast<Json>();
+    final data = await api.weatherSearch(
+      ApiWeatherSearchRequest(city: city.trim(), language: language),
+    );
+    return data.places.map((p) => p.toJson()).toList();
   }
 
   Future<Json> forecast(Json place) async {
-    final data = await api.weather(place);
-    return data['days'] as Json;
+    final data = await api.weatherForecast(
+      ApiWeatherForecastRequest.fromJson(place),
+    );
+    return data.days.map((k, v) => MapEntry(k, v.toJson()));
   }
 
   Future<void> dismissInbox(String revision) async {
-    await api.dismiss({'rev': revision});
+    await api.dismiss(ApiDismissRequest(rev: revision));
     await sync();
   }
 
@@ -171,30 +183,28 @@ class CalendarStore extends ChangeNotifier {
       throw StateError('Sign in with the same account');
     }
     url = u.origin;
-    final res = await api.login({
-      'name': user,
-      'password': password,
-      'mobile': true,
-    });
+    final res = await api.login(
+      ApiLoginRequest(name: user, password: password, mobile: true),
+    );
     if (deviceOnly) {
       final session = CalendarApi((path, [body]) async {
         final response = await sendRequest(
           path,
           url: url,
-          token: res['token'],
+          token: res.token!,
           payload: body,
         );
         return jsonDecode(utf8.decode(response.bodyBytes)) as Json;
       }, request);
       final snapshot = await pull(session, null);
       await storage.write(key: 'url', value: url);
-      await storage.write(key: 'token', value: res['token']);
+      await storage.write(key: 'token', value: res.token!);
       await db.put(snapshot);
-      token = res['token'];
+      token = res.token!;
       status = '';
       return refresh();
     }
-    token = res['token'];
+    token = res.token!;
     await storage.write(key: 'url', value: url);
     await storage.write(key: 'token', value: token);
     await sync();
@@ -206,7 +216,7 @@ class CalendarStore extends ChangeNotifier {
     if (pending > 0 || syncing) throw StateError('Sync first');
     if (token.isNotEmpty) {
       try {
-        await api.logout({});
+        await api.logout();
       } on RequestFailed catch (e) {
         if (e.status != 401) rethrow;
       }
@@ -273,16 +283,18 @@ class CalendarStore extends ChangeNotifier {
       return refresh();
     }
     if (pending != 0) throw StateError('Sync first');
-    await api.mutate({
-      'id': event['id'],
-      'calendarId': event['calendarId'],
-      'kind': 'update',
-      'changes': fields,
-      'opId': op,
-      'expectedRev': event['rev'],
-      'futureFrom': ?futureFrom,
-      'moveTo': ?moveTo,
-    });
+    await api.mutate(
+      ApiMutation(
+        id: event['id'],
+        calendarId: event['calendarId'],
+        kind: 'update',
+        changes: ApiMutationChanges.fromJson(fields),
+        opId: op,
+        expectedRev: event['rev'],
+        futureFrom: futureFrom,
+        moveTo: moveTo,
+      ),
+    );
     await sync();
   }
 
@@ -341,7 +353,7 @@ class CalendarStore extends ChangeNotifier {
           continue;
         }
         try {
-          await api.mutate(op);
+          await api.mutate(ApiMutation.fromJson(op));
         } on RequestFailed catch (e) {
           if (![400, 403, 404, 409, 410, 413, 422].contains(e.status)) rethrow;
           failed[row.sequence] = {...op, '_error': e.status};

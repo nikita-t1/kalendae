@@ -1,3 +1,4 @@
+import '../data/calendar_models.dart';
 import 'import_preview.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
@@ -24,7 +25,9 @@ class _ImportSettings extends State<ImportSettings> {
         'kalendae/device',
       ).invokeMethod<Uint8List>('import');
       if (bytes == null || !mounted) return;
-      final data = await store.api.previewImport({'ics': utf8.decode(bytes)});
+      final data = await store.api.previewImport(
+        ApiPreviewImportRequest(ics: utf8.decode(bytes)),
+      );
       if (!mounted) return;
       final existing = store.importedIds(calendar['id']);
       final items = await Navigator.push<List<Json>>(
@@ -32,7 +35,7 @@ class _ImportSettings extends State<ImportSettings> {
         MaterialPageRoute(
           builder: (_) => ImportPreview(
             calendar['name'],
-            (data['events'] as List).cast<Json>(),
+            data.events.map((e) => e.toJson()).toList(),
             existing,
           ),
         ),

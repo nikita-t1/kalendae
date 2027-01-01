@@ -3,38 +3,109 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'json.dart';
+import 'calendar_models.dart';
+export 'calendar_models.dart';
 
 class CalendarApi {
   const CalendarApi(this.call, this.request);
   final Future<Json> Function(String, [Json?]) call;
   final Future<http.Response> Function(String, [Json?]) request;
-
-  Future<Json> setupStatus() => call('setup');
-  Future<Json> setup(Json body) => call('setup', body);
-  Future<Json> login(Json body) => call('login', body);
-  Future<Json> logout(Json body) => call('logout', body);
-  Future<Json> state() => call('state');
-  Future<Json> access() => call('access');
-  Future<Json> createUser(Json body) => call('users', body);
-  Future<Json> changePassword(Json body) => call('password', body);
-  Future<Json> createAppPassword(Json body) => call('passwords', body);
-  Future<Json> saveProfile(Json body) => call('profile', body);
-  Future<Json> saveCalendar(Json body) => call('calendars', body);
-  Future<List<Json>> events() async {
-    final response = await request('events');
-    return (jsonDecode(utf8.decode(response.bodyBytes)) as List).cast<Json>();
+  Future<ApiSetupStatusResult> setupStatus() async {
+    final raw = await call('setup');
+    return ApiSetupStatusResult.fromJson(raw);
   }
 
-  Future<Json> mutate(Json body) => call('events', body);
-  Future<Json> share(Json body) => call('share', body);
-  Future<Json> createFeed(Json body) => call('feeds', body);
-  Future<Json> dismiss(Json body) => call('dismiss', body);
-  Future<Json> revoke(Json body) => call('revoke', body);
-  Future<List<Json>> history(String id) async {
-    final response = await request(
-      'history?id=${Uri.encodeQueryComponent(id)}',
+  Future<ApiSession> setup(ApiSetupRequest body) async {
+    final raw = await call('setup', body.toJson());
+    return ApiSession.fromJson(raw);
+  }
+
+  Future<ApiSession> login(ApiLoginRequest body) async {
+    final raw = await call('login', body.toJson());
+    return ApiSession.fromJson(raw);
+  }
+
+  Future<ApiOk> logout() async {
+    final raw = await call('logout', {});
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiState> state() async {
+    final raw = await call('state');
+    return ApiState.fromJson(raw);
+  }
+
+  Future<ApiAccess> access() async {
+    final raw = await call('access');
+    return ApiAccess.fromJson(raw);
+  }
+
+  Future<ApiCreateUserResult> createUser(ApiCreateUserRequest body) async {
+    final raw = await call('users', body.toJson());
+    return ApiCreateUserResult.fromJson(raw);
+  }
+
+  Future<ApiOk> changePassword(ApiChangePasswordRequest body) async {
+    final raw = await call('password', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiSession> createAppPassword(ApiCreateAppPasswordRequest body) async {
+    final raw = await call('passwords', body.toJson());
+    return ApiSession.fromJson(raw);
+  }
+
+  Future<ApiOk> saveProfile(ApiSaveProfileRequest body) async {
+    final raw = await call('profile', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiSaveCalendarResult> saveCalendar(
+    ApiSaveCalendarRequest body,
+  ) async {
+    final raw = await call('calendars', body.toJson());
+    return ApiSaveCalendarResult.fromJson(raw);
+  }
+
+  Future<List<ApiEvent>> events() async {
+    final raw = jsonDecode(utf8.decode((await request('events')).bodyBytes));
+    return (raw as List).map((v) => ApiEvent.fromJson(v as Json)).toList();
+  }
+
+  Future<ApiEvent> mutate(ApiMutation body) async {
+    final raw = await call('events', body.toJson());
+    return ApiEvent.fromJson(raw);
+  }
+
+  Future<ApiOk> share(ApiShareRequest body) async {
+    final raw = await call('share', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiCreateFeedResult> createFeed(ApiCreateFeedRequest body) async {
+    final raw = await call('feeds', body.toJson());
+    return ApiCreateFeedResult.fromJson(raw);
+  }
+
+  Future<ApiOk> dismiss(ApiDismissRequest body) async {
+    final raw = await call('dismiss', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiOk> revoke(ApiRevokeRequest body) async {
+    final raw = await call('revoke', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<List<ApiHistoryResultItem>> history(String id) async {
+    final raw = jsonDecode(
+      utf8.decode(
+        (await request('history?id=${Uri.encodeQueryComponent(id)}')).bodyBytes,
+      ),
     );
-    return (jsonDecode(utf8.decode(response.bodyBytes)) as List).cast<Json>();
+    return (raw as List)
+        .map((v) => ApiHistoryResultItem.fromJson(v as Json))
+        .toList();
   }
 
   Future<Uint8List> exportCalendar(String id) async {
@@ -45,14 +116,69 @@ class CalendarApi {
     return response.bodyBytes;
   }
 
-  Future<Json> subscribe(Json body) => call('subscribe', body);
-  Future<Json> refresh(Json body) => call('refresh', body);
-  Future<Json> unsubscribe(Json body) => call('unsubscribe', body);
-  Future<Json> weather(Json body) => call('weather', body);
-  Future<Json> household() => call('admin');
-  Future<Json> setDisabled(Json body) => call('admin', body);
-  Future<Json> pull(Json body) => call('sync', body);
-  Future<Json> savePreferences(Json body) => call('preferences', body);
-  Future<Json> previewImport(Json body) => call('import', body);
-  Future<Json> manageSession(Json body) => call('sessions', body);
+  Future<ApiSubscribeResult> subscribe(ApiSubscribeRequest body) async {
+    final raw = await call('subscribe', body.toJson());
+    return ApiSubscribeResult.fromJson(raw);
+  }
+
+  Future<ApiOk> refresh(ApiRefreshRequest body) async {
+    final raw = await call('refresh', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiOk> unsubscribe(ApiUnsubscribeRequest body) async {
+    final raw = await call('unsubscribe', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiWeatherSearchResult> weatherSearch(
+    ApiWeatherSearchRequest body,
+  ) async {
+    final raw = await call('weather', body.toJson());
+    return ApiWeatherSearchResult.fromJson(raw);
+  }
+
+  Future<ApiWeatherForecastResult> weatherForecast(
+    ApiWeatherForecastRequest body,
+  ) async {
+    final raw = await call('weather', body.toJson());
+    return ApiWeatherForecastResult.fromJson(raw);
+  }
+
+  Future<ApiHouseholdResult> household() async {
+    final raw = await call('admin');
+    return ApiHouseholdResult.fromJson(raw);
+  }
+
+  Future<ApiSetDisabledResult> setDisabled(ApiSetDisabledRequest body) async {
+    final raw = await call('admin', body.toJson());
+    return ApiSetDisabledResult.fromJson(raw);
+  }
+
+  Future<ApiPullResult> pull(ApiPullRequest body) async {
+    final raw = await call('sync', body.toJson());
+    return ApiPullResult.fromJson(raw);
+  }
+
+  Future<ApiOk> savePreferences(ApiPreferences body) async {
+    final raw = await call('preferences', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiPreviewImportResult> previewImport(
+    ApiPreviewImportRequest body,
+  ) async {
+    final raw = await call('import', body.toJson());
+    return ApiPreviewImportResult.fromJson(raw);
+  }
+
+  Future<ApiOk> renameSession(ApiRenameSessionRequest body) async {
+    final raw = await call('sessions', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
+
+  Future<ApiOk> endOtherSessions(ApiEndOtherSessionsRequest body) async {
+    final raw = await call('sessions', body.toJson());
+    return ApiOk.fromJson(raw);
+  }
 }

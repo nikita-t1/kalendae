@@ -1,3 +1,4 @@
+import '../data/calendar_models.dart';
 import '../ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../store.dart';
@@ -27,15 +28,15 @@ class _Household extends State<Household> with ServerAction {
   }
 
   Future<void> load() async {
-    users = ((await widget.store.api.household())['users'] as List)
-        .cast<Json>();
+    users = (await widget.store.api.household()).users
+        .map((u) => u.toJson())
+        .toList();
   }
 
   Future<void> create() async {
-    await widget.store.api.createUser({
-      'name': name.text,
-      'password': password.text,
-    });
+    await widget.store.api.createUser(
+      ApiCreateUserRequest(name: name.text, password: password.text),
+    );
     if (!mounted) return;
     name.clear();
     password.clear();
@@ -80,10 +81,9 @@ class _Household extends State<Household> with ServerAction {
                         )) {
                       return;
                     }
-                    await widget.store.api.setDisabled({
-                      'id': user['id'],
-                      'disabled': !v,
-                    });
+                    await widget.store.api.setDisabled(
+                      ApiSetDisabledRequest(id: user['id'], disabled: !v),
+                    );
                     await load();
                   }),
           ),
