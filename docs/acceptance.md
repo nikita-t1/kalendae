@@ -75,3 +75,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **L6** Removed the mixed store module. Split credentials, request checks, permission checks, subscription downloads, session keys and journal writes. Routes delegate queries. Feature-specific parameterized queries stay with services. Added architecture tests and exercised REST, DAV and ICS. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
 
 - **Contrast** A1 follow-up. Limit the light hover background to wide layouts. Capture the phone view after transitions finish and assert both selected and regular date contrast. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **Settings** L5 and A1 follow-up. Both views use a common header, content area and panel. Removed duplicate layout rules from the outer settings container. Added a narrow-screen spacing check. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

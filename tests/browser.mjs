@@ -362,7 +362,9 @@ try {
   assert.equal(await settings.getByLabel('Dauer').inputValue(), '45')
   await p.setViewportSize({ width: 390, height: 844 })
   assert.equal(await size('header h1'), 18)
+  assert.equal(await p.locator('.settings-page').evaluate(el=>getComputedStyle(el).paddingTop),'0px')
   await p.screenshot({
+    animations: 'disabled',
     path: (process.env.OUTPUT_DIR || '.') + '/prefs-phone.png',
   })
   assert.ok(

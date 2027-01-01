@@ -490,3 +490,7 @@ L6 Removed the mixed store module. Split credentials, request checks, permission
 ## preserve calendar contrast on narrow screens
 
 Contrast A1 follow-up. Limit the light hover background to wide layouts. Capture the phone view after transitions finish and assert both selected and regular date contrast. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## share the settings and administration layout
+
+Settings L5 and A1 follow-up. Both views use a common header, content area and panel. Removed duplicate layout rules from the outer settings container. Added a narrow-screen spacing check. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
