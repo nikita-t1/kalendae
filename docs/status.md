@@ -1,6 +1,8 @@
 # kalendae · 0.1.0-alpha.5-dev
 
-**31 December 2026 · Unreleased**. The last release tag is `v0.1.0-alpha.4`.
+**1 January 2027 · Unreleased**. The last release tag is `v0.1.0-alpha.4`.
+
+For the current [roadmap review](acceptance.md), see [Priority 1 and 2 verification](#priority-1-and-2-verification). Earlier entries describe their respective builds.
 
 ## Account password changes and recovery
 
@@ -494,3 +496,14 @@ Contrast A1 follow-up. Limit the light hover background to wide layouts. Capture
 ## share the settings and administration layout
 
 Settings L5 and A1 follow-up. Both views use a common header, content area and panel. Removed duplicate layout rules from the outer settings container. Added a narrow-screen spacing check. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## Priority 1 and 2 verification
+
+1 January 2027. Tested the [reviewed scope](acceptance.md) through `ac7b46b` on the local branch. Changes after the mobile build affected web UI, tests and documentation only.
+
+- Web type checking, lint, formatting, 21 tests and the production build passed. Vite still warns about large chunks and a deprecated CSS source map setting.
+- Disposable native PostgreSQL 19 passed nine migration checks, REST, DAV, ICS, restart persistence and the seeded live Flutter test. The first run after splitting the server failed to load a type-only dependency in standalone Node. Corrected the import and reran all checks. PostgreSQL 17 CI was configured but not run here.
+- Chromium passed desktop, tablet, phone-width, LAN sign-in, offline reopen and replay, preferences, routing, recurrence and reminder checks. The simulated offline interval produces an expected network disconnect. The launcher and Compose binding checks passed. This run used the native server for integration.
+- Flutter analysis and 38 host tests passed. The one live case skipped in the host run passed separately with the disposable server. Generated API clients and design files match their sources. The handoff manifest passed.
+- Debug APK `0.1.0-alpha.5-dev` was built locally. The code increased from 63051932 to 63135049. Signature verification matched the existing debug certificate and ZIP alignment passed. APK SHA-256 `679054fb276f92513af1ed183e332bcf64fdb7b1b5babff8bdbf72c94ddb8e18`.
+- No physical phone installation, in-place upgrade, predictive back or external deployment was tested in this pass.
