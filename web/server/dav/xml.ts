@@ -1,5 +1,5 @@
+import { fail } from '../utils/http'
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
-import { fail } from '../utils/store'
 
 export const xml = (value: unknown) =>
   String(value)

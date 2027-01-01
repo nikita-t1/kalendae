@@ -1,10 +1,13 @@
+import { limit } from '../../utils/http'
+import { login } from '../../services/credentials'
+import { issue } from '../../utils/session'
 import { definePublicPost } from '../../utils/api'
-import { issue, login } from '../../utils/store'
 
 export default definePublicPost(async (payload, event) => {
+  limit(event)
   return issue(
     event,
-    await login(event, payload),
+    await login(payload),
     payload.mobile ? 'mobile' : 'web',
     payload.mobile ? 'Android' : 'Browser',
   )

@@ -1,16 +1,8 @@
-import { recordActivity } from '../utils/store'
-import {
-  access,
-  db,
-  digest,
-  fail,
-  id,
-  loginName,
-  one,
-  origin,
-  token,
-  write,
-} from '../utils/store'
+import { fail, origin } from '../utils/http'
+import { digest, id, loginName, token } from '../utils/identifiers'
+import { db, one, write } from '../database/connection'
+import { access } from './permissions'
+import { recordActivity } from '../database/maintenance'
 import {
   accounts,
   calendars,

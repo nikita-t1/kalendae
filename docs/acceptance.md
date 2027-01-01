@@ -35,7 +35,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 | L3 | Recheck | CI lint and formatting |
 | L4 | Implemented | Localize runtime messages and accessible labels in both clients |
 | L5 | Implemented | Separate feature, presentation and orchestration responsibilities |
-| L6 | Open | Separate Nitro transport, services and persistence |
+| L6 | Implemented | Separate Nitro transport, services and persistence |
 | L7 | Implemented | Reusable controls used across existing forms |
 | L8 | Implemented | Shared theme, typography, spacing, shape, elevation and motion |
 | M5 | Recheck | Security log scope and retention |
@@ -71,3 +71,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **L1** Tested empty startup, versions 1 through 7 with retained account and event data, repeat startup, unsupported history and failed upgrade rollback. Converted account, household, calendar, history, activity and access queries. Specialized parameterized SQL remains. Added CI coverage. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
 
 - **L5** Extracted the web toolbar, agenda, shared settings views and preference persistence. Separated Flutter draft validation, conflict confirmation and ordered queue replay. Tested search focus, civil ends, reminders, rule validation and retry behavior. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **L6** Removed the mixed store module. Split credentials, request checks, permission checks, subscription downloads, session keys and journal writes. Routes delegate queries. Feature-specific parameterized queries stay with services. Added architecture tests and exercised REST, DAV and ICS. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.

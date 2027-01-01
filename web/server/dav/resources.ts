@@ -1,8 +1,11 @@
-import type { Resource } from '../utils/events'
+import { uuid } from '../utils/identifiers'
+import { db, one, write } from '../database/connection'
+import { body, fail } from '../utils/http'
+import { access } from '../services/permissions'
+import type { Resource } from '../database/journal'
 import type { H3Event } from 'h3'
 import { sql } from 'drizzle-orm'
-import { access, body, db, fail, one, uuid, write } from '../utils/store'
-import { etag, parseObject, save } from '../utils/events'
+import { etag, parseObject, save } from '../services/events'
 
 export async function writeResource(
   e: H3Event,

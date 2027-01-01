@@ -1,5 +1,6 @@
-import { refreshSources } from '../utils/sources'
-import { init, clean } from '../utils/store'
+import { clean } from '../database/maintenance'
+import { init } from '../database/connection'
+import { refreshSources } from '../services/sources'
 export default defineNitroPlugin(async (app) => {
   await init()
   await clean()

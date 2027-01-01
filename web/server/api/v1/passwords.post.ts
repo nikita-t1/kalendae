@@ -1,5 +1,5 @@
+import { issue } from '../../utils/session'
 import { defineApiPost } from '../../utils/api'
-import { issue } from '../../utils/store'
 import { z } from 'zod'
 
 export default defineApiPost(async (user, payload, event) => {

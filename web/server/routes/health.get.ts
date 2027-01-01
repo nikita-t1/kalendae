@@ -1,5 +1,5 @@
-import { sql } from 'drizzle-orm'
+import { checkDatabase } from '../database/connection'
 export default defineEventHandler(async () => {
-  await db.execute(sql`select 1`)
+  await checkDatabase()
   return { ready: true }
 })

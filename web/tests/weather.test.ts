@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dailyForecast, weather } from '../server/utils/weather.ts'
+import { dailyForecast, weather } from '../server/services/weather.ts'
 test('forecast preserves local dates, skips unavailable readings and rounds Celsius', async () => {
   assert.deepEqual(
     dailyForecast({

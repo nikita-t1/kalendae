@@ -482,3 +482,7 @@ L1 Tested empty startup, versions 1 through 7 with retained account and event da
 ## separate calendar views, draft rules and offline replay
 
 L5 Extracted the web toolbar, agenda, shared settings views and preference persistence. Separated Flutter draft validation, conflict confirmation and ordered queue replay. Tested search focus, civil ends, reminders, rule validation and retry behavior. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## separate HTTP adapters, calendar services and persistence
+
+L6 Removed the mixed store module. Split credentials, request checks, permission checks, subscription downloads, session keys and journal writes. Routes delegate queries. Feature-specific parameterized queries stay with services. Added architecture tests and exercised REST, DAV and ICS. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.

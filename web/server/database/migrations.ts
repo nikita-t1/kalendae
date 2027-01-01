@@ -1,6 +1,6 @@
+import type { DB } from './connection'
 import { sql } from 'drizzle-orm'
 import { migrations } from './schema.ts'
-import type { DB } from '../utils/store'
 
 // Append only. Versions 1–7 also identify the original preview installations.
 export const upgrades = [

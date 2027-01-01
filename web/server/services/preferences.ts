@@ -1,8 +1,8 @@
+import { db } from '../database/connection'
 import { accounts } from '../database/schema'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import type { User, Payload } from '../utils/api'
-import { db } from '../utils/store'
 const defaults = z
   .object({
     hour: z.number().int().min(0).max(23),

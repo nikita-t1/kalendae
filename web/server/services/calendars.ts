@@ -1,8 +1,11 @@
-import { access, color, db, fail, id, uuid, write } from '../utils/store'
+import { fail } from '../utils/http'
+import { db, write } from '../database/connection'
+import { color, id, uuid } from '../utils/identifiers'
+import { access } from './permissions'
 import { calendars, resources, history } from '../database/schema'
 import { eq, desc, isNull, and, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { combine } from '../../shared/calendar'
+import { combine, splitCalendar } from '../../shared/calendar'
 import { type Payload, type User } from '../utils/api'
 
 export async function saveCalendar(user: User, payload: Payload) {
@@ -59,4 +62,13 @@ export async function exportCalendar(user: User, resourceId: unknown) {
     .from(resources)
     .where(and(eq(resources.cal, c.id), isNull(resources.deleted)))
   return { name: c.name, ics: combine(rows) }
+}
+
+export async function previewImport(body: Payload) {
+  if (typeof body.ics !== 'string') fail(400, 'Calendar required')
+  try {
+    return { events: splitCalendar(body.ics) }
+  } catch {
+    fail(400, 'Invalid or unsupported calendar')
+  }
 }

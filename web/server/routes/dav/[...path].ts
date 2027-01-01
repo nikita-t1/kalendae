@@ -1,4 +1,6 @@
-import { access, auth, db, fail, safeError } from '../../utils/store'
+import { fail, safeError } from '../../utils/http'
+import { auth } from '../../utils/session'
+import { visibleCalendar } from '../../services/permissions'
 import { properties, safeName } from '../../dav/properties'
 import { readResource, writeResource } from '../../dav/resources'
 
@@ -25,7 +27,7 @@ export default defineEventHandler(async (e) => {
     if (name && cal && ['PUT', 'DELETE'].includes(e.method))
       return await writeResource(e, u.id, cal, name)
 
-    const calendar = cal ? await access(db, u.id, cal) : undefined
+    const calendar = cal ? await visibleCalendar(u.id, cal) : undefined
     if (name && cal && ['GET', 'HEAD'].includes(e.method))
       return await readResource(e, cal, name)
 

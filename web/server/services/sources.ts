@@ -1,13 +1,13 @@
-import type { Resource } from '../utils/events'
-import { lookup } from 'node:dns/promises'
-import { get } from 'node:https'
-import ipaddr from 'ipaddr.js'
+import { fail } from '../utils/http'
+import { digest, id, uuid } from '../utils/identifiers'
+import { db, many, one, write, type DB } from '../database/connection'
+import type { Resource } from '../database/journal'
+import { readRemote } from './remoteCalendar'
 import Holidays from 'date-holidays'
 import { DateTime } from 'luxon'
 import { z } from 'zod'
 import { sql } from 'drizzle-orm'
 import { editEvent, fields, splitCalendar } from '../../shared/calendar'
-import { db, digest, fail, id, many, one, uuid, write, type DB } from './store'
 import { save } from './events'
 
 const spec = z.discriminatedUnion('type', [
@@ -22,60 +22,6 @@ const spec = z.discriminatedUnion('type', [
 type Source = z.infer<typeof spec>
 type Item = ReturnType<typeof editEvent>
 
-// Resolve once, refuse mixed public/private records, and connect only to that
-// exact IP with the original name retained for certificate checks and SNI.
-async function readRemote(input: string) {
-  const url = new URL(input.replace(/^webcal:/i, 'https:'))
-  if (
-    url.protocol !== 'https:' ||
-    url.port ||
-    url.username ||
-    url.password ||
-    !url.hostname.includes('.') ||
-    ipaddr.isValid(url.hostname)
-  )
-    throw Error('Use HTTPS')
-  const replies = await lookup(url.hostname, { all: true, family: 4 })
-  if (
-    !replies.length ||
-    replies.some((r) => ipaddr.process(r.address).range() !== 'unicast')
-  )
-    throw Error('Public addresses only')
-  const ip = replies[0]!.address
-  return new Promise<string>((resolve, reject) => {
-    const req = get(
-      {
-        hostname: ip,
-        servername: url.hostname,
-        headers: { Host: url.hostname, Accept: 'text/calendar' },
-        path: url.pathname + url.search,
-        agent: false,
-        signal: AbortSignal.timeout(10000),
-      },
-      (res) => {
-        if (res.statusCode !== 200) {
-          res.destroy()
-          reject(Error('Feed unavailable'))
-          return
-        }
-        let total = 0
-        const chunks: Buffer[] = []
-        res.on('data', (chunk) => {
-          total += chunk.length
-          if (total > 1500000) {
-            res.destroy()
-            reject(Error('Too large'))
-            return
-          }
-          chunks.push(chunk)
-        })
-        res.on('error', reject)
-        res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
-      },
-    )
-    req.on('error', reject)
-  })
-}
 async function items(s: Source): Promise<Item[]> {
   if (s.type === 'ics') {
     const raw = await readRemote(s.url)

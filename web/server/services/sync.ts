@@ -1,5 +1,8 @@
-import { calendars, db, many, write } from '../utils/store'
-import { mutate, snapshot } from '../utils/events'
+import { digest } from '../utils/identifiers'
+import { db, many, write, type DB } from '../database/connection'
+import { calendars } from './permissions'
+import type { Resource } from '../database/journal'
+import { asEntry, mutate, snapshot } from './events'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { type Payload, type User } from '../utils/api'
@@ -32,8 +35,6 @@ export async function applyMutation(user: User, payload: Payload) {
   return write((q) => mutate(q, user.id, payload))
 }
 
-import { digest } from '../utils/store'
-import { asEntry, type Resource } from '../utils/events'
 const cursorSchema = z.object({
   scope: z.string(),
   rev: z.string().regex(/^\d{1,19}$/),
@@ -74,7 +75,7 @@ export async function pull(user: User, body: Payload) {
   )
 }
 
-async function metadata(q: import('../utils/store').DB, user: User) {
+async function metadata(q: DB, user: User) {
   return {
     user: {
       id: user.id,
@@ -86,7 +87,7 @@ async function metadata(q: import('../utils/store').DB, user: User) {
     },
     calendars: await calendars(q, user.id),
 
-    inbox: await many(
+    inbox: await many<{ rev: string; cal: string; removed: boolean; at: Date }>(
       q,
       sql`select i.rev,j.cal,j.removed,j.at from inbox i join journal j on j.rev=i.rev
         join calendars c on c.id=j.cal left join members m on m.cal=c.id and m.who=i.recipient

@@ -1,3 +1,8 @@
+import { persistResource, type Resource } from '../database/journal'
+import { many, one, type DB } from '../database/connection'
+import { id } from '../utils/identifiers'
+import { fail } from '../utils/http'
+import { access } from './permissions'
 import zones from '../zones.json'
 import { sql } from 'drizzle-orm'
 import { z } from 'zod'
@@ -7,17 +12,7 @@ import {
   editEvent,
   readEvent,
 } from '../../shared/calendar'
-import { access, fail, id, many, one, returning, type DB } from './store'
 
-// Raw pg queries expose bigint revisions as decimal strings.
-export type Resource = Omit<
-  typeof import('../database/schema').resources.$inferSelect,
-  'rev' | 'data' | 'deleted'
-> & {
-  rev: string
-  deleted: string | null
-  data: ReturnType<typeof readEvent>['data']
-}
 export const asEntry = (r: Resource) => ({
   ...r.data,
   id: r.id,
@@ -58,34 +53,8 @@ export async function save(
     }
   }
   if (!old && !event) return fail(404, 'Unknown event')
-  const { rev } = await returning<{ rev: string }>(
-    q,
-    sql`insert into journal(cal,resource,href,removed,actor) values(${cal},${resource},${href},${!event},${actor}) returning rev`,
-  )
-  await q.execute(sql`update calendars set rev=${rev} where id=${cal}`)
-  await q.execute(sql`insert into inbox(recipient, rev) select who, ${rev} from
-    (select owner as who from calendars where id=${cal} union select who from members where cal=${cal}) recipients
-    where who<>${actor}`)
-  if (old) {
-    if (!old.deleted)
-      await q.execute(
-        sql`insert into history values(${old.rev},${old.id},${old.ics},now())`,
-      )
-    if (!event)
-      return returning<Resource>(
-        q,
-        sql`update resources set rev=${rev},deleted=now() where id=${resource} returning *`,
-      )
-    if (old.uid !== event.uid) fail(409, 'UID mismatch')
-    return returning<Resource>(
-      q,
-      sql`update resources set rev=${rev},deleted=null,ics=${event.ics},data=${JSON.stringify(event.data)} where id=${resource} returning *`,
-    )
-  }
-  return returning<Resource>(
-    q,
-    sql`insert into resources(id,cal,href,uid,ics,data,rev) values(${resource},${cal},${href},${event!.uid},${event!.ics},${JSON.stringify(event!.data)},${rev}) returning *`,
-  )
+  if (old && event && old.uid !== event.uid) fail(409, 'UID mismatch')
+  return persistResource(q, actor, cal, resource, href, old, event)
 }
 export const parseObject = (raw: string) => checked(() => readEvent(raw))
 export async function mutate(q: DB, actor: string, b: Record<string, unknown>) {

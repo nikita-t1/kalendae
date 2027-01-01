@@ -1,8 +1,10 @@
-import { recordActivity } from '../utils/store'
+import { id } from '../utils/identifiers'
+import { fail } from '../utils/http'
+import { db, write } from '../database/connection'
+import { recordActivity } from '../database/maintenance'
 import { accounts, sessions } from '../database/schema'
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, fail, id, write } from '../utils/store'
 
 export async function household(admin: boolean) {
   if (!admin) fail(403, 'Admin only')
