@@ -470,3 +470,7 @@ A4 Converted authentication, account, calendar, sharing and weather calls. Gener
 ## generate and use typed REST request and response models
 
 A5 Generated Dart request constructors and nested response decoders from OpenAPI. Migrated mobile calls, including weather and session variants. JSON stays at transport, persistence and existing domain boundaries. Tests cover malformed responses and field patch round trips. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## validate REST responses and persisted calendar edits
+
+L2 Generate runtime Zod response checks, type Dexie snapshots and queued edits, narrow SQL rows, and isolate malformed Drift operations. Added negative tests for invalid pages and queued edits. Stored JSON still supports the local-only calendar format. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.

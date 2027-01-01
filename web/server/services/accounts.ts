@@ -49,7 +49,7 @@ export async function bootstrap(payload: Payload) {
 
 export async function endSession(user: User) {
   await write(async (q) => {
-    const row = await one(
+    const row = await one<{ kind: string }>(
       q,
       sql`delete from sessions where key=${user.key} returning kind`,
     )

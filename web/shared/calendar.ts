@@ -23,13 +23,13 @@ export type Entry = Fields & {
   uid: string
   rev: string
   ics: string
-  deleted?: string
+  deleted?: string | null
   pending?: boolean
 }
 export type Calendar = {
-  source?: string
-  failed?: boolean
-  checked?: string
+  source?: string | null
+  failed?: boolean | null
+  checked?: string | null
   id: string
   name: string
   color: string

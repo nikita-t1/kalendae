@@ -16,7 +16,7 @@ const { busy, error, run } = useAction()
 const props = defineProps<{ entry?: Entry; day: D }>()
 const emit = defineEmits<{
   close: []
-  change: [entry: Entry, kind: string, version?: string]
+  change: [entry: Entry, kind: 'delete' | 'restore', version?: string]
 }>()
 const future = ref(false)
 const boundary = ref(props.day.toISODate()!)

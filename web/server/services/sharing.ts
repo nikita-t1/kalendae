@@ -20,7 +20,7 @@ export async function shareCalendar(user: User, payload: Payload) {
   return write(async (q) => {
     const cal = id.parse(payload.calendarId)
     await access(q, user.id, cal, 'owner')
-    const who = await one(
+    const who = await one<{ id: string }>(
       q,
       sql`select id from accounts where name=${loginName.parse(payload.name)} and id<>${user.id} and not disabled`,
     )
@@ -61,7 +61,7 @@ export async function revokeAccess(user: User, payload: Payload) {
       q,
       sql`delete from feeds where key=${key} and cal in (select id from calendars where owner=${user.id}) returning cal`,
     )
-    const session = await one(
+    const session = await one<{ kind: string }>(
       q,
       sql`delete from sessions where key=${key} and user_id=${user.id} returning kind`,
     )

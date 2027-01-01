@@ -34,7 +34,7 @@ export async function saveCalendar(user: User, payload: Payload) {
 }
 
 export async function readHistory(user: User, resourceId: unknown) {
-  const r = await one(
+  const r = await one<{ id: string; cal: string }>(
     db,
     sql`select * from resources where id=${id.parse(resourceId)}`,
   )

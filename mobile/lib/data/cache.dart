@@ -4,7 +4,25 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'calendar_models.dart';
 import 'json.dart';
+
+Json _payload(String source) {
+  final value = jsonDecode(source);
+  if (value is! Json) throw const FormatException('Invalid cached object');
+  return value;
+}
+
+Json _queuedEdit(String source) {
+  final value = _payload(source);
+  if (value.containsKey('_error')) return value;
+  try {
+    ApiMutation.fromJson(value);
+    return value;
+  } on FormatException {
+    return {...value, '_error': 400};
+  }
+}
 
 typedef PendingEdit = ({int sequence, Json operation});
 
@@ -40,7 +58,7 @@ class Cache extends GeneratedDatabase {
       'select payload from snapshot where id=?',
       variables: [Variable.withInt(id)],
     ).getSingleOrNull();
-    return row == null ? null : jsonDecode(row.read<String>('payload')) as Json;
+    return row == null ? null : _payload(row.read<String>('payload'));
   }
 
   // Changes made by another SQLite connection, including the headless engine.
@@ -54,7 +72,7 @@ class Cache extends GeneratedDatabase {
       for (final row in rows)
         (
           sequence: row.read<int>('seq'),
-          operation: jsonDecode(row.read<String>('payload')) as Json,
+          operation: _queuedEdit(row.read<String>('payload')),
         ),
     ];
   }

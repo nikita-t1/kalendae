@@ -32,13 +32,13 @@ const pool = new Pool({
 pool.on('error', () => console.error('Database connection lost'))
 export const db = drizzle(pool, { schema })
 export type DB = Pick<typeof db, 'execute'>
-export async function many<T extends QueryResultRow = QueryResultRow>(
+export async function many<T extends QueryResultRow = Record<string, unknown>>(
   q: DB,
   query: ReturnType<typeof sql>,
 ) {
-  return (await q.execute(query)).rows as T[]
+  return (await q.execute<T>(query)).rows
 }
-export async function one<T extends QueryResultRow = QueryResultRow>(
+export async function one<T extends QueryResultRow = Record<string, unknown>>(
   q: DB,
   query: ReturnType<typeof sql>,
 ) {
@@ -143,7 +143,7 @@ export async function changePassword(
   limit(e)
   const current = z.string().max(256).parse(b.currentPassword)
   const next = accountPassword.parse(b.newPassword)
-  const row = await one(
+  const row = await one<{ password: string }>(
     db,
     sql`select password from accounts where id=${user.id} and not disabled`,
   )

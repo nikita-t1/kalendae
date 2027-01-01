@@ -123,7 +123,7 @@ function manage(calendar?: Calendar) {
   calendarToEdit.value = calendar
   modalOpen('calendar')
 }
-function change(row: Entry, kind: string, version?: string) {
+function change(row: Entry, kind: 'delete' | 'restore', version?: string) {
   run(async () => {
     await enqueue([
       {

@@ -175,7 +175,7 @@ function revoke(key: string) {
       v-for="s in accessList.feeds"
       :key="s.key"
     >
-      {{ s.label || (s.cal && cal(s.cal)?.name) }} · {{ s.key.slice(0, 6)
+      {{ cal(s.cal)?.name }} · {{ s.key.slice(0, 6)
       }}<ActionButton @click="revoke(s.key)">
         {{ t('msgRevoke') }}
       </ActionButton>

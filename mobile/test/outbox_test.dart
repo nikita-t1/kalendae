@@ -61,6 +61,31 @@ class Worker extends CalendarStore {
 }
 
 void main() {
+  test(
+    'a malformed persisted operation is retained without blocking other events',
+    () async {
+      final db = Cache(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.put({'events': []});
+      await db.append({
+        'calendarId': 'one',
+        'id': 'bad',
+        'kind': 'create',
+        'changes': 42,
+      });
+      await db.append({
+        'calendarId': 'one',
+        'id': 'good',
+        'kind': 'create',
+        'opId': 'fixture',
+      });
+      final worker = Worker(db);
+      await worker.sync();
+      expect(worker.submitted.single['id'], 'good');
+      expect(worker.rejected.single.operation['_error'], 400);
+      expect(worker.rejected.single.operation['changes'], 42);
+    },
+  );
   test('a rejected event blocks only dependent edits until retry', () async {
     final db = Cache(NativeDatabase.memory());
     addTearDown(db.close);

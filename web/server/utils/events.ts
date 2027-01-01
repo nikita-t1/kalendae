@@ -93,7 +93,7 @@ export async function mutate(q: DB, actor: string, b: Record<string, unknown>) {
     resource = id.parse(b.id),
     op = id.parse(b.opId)
   await access(q, actor, cal, 'editor')
-  const prior = await one(
+  const prior = await one<{ resource: string }>(
     q,
     sql`select * from receipts where actor=${actor} and op=${op}`,
   )
@@ -113,7 +113,7 @@ export async function mutate(q: DB, actor: string, b: Record<string, unknown>) {
   let event = null
   if (kind === 'restore') {
     const row = b.version
-      ? await one(
+      ? await one<{ ics: string }>(
           q,
           sql`select ics from history where resource=${resource} and rev=${String(b.version)}`,
         )

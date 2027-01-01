@@ -183,7 +183,7 @@ export async function refreshSource(actor: string, cal: string) {
   }
 }
 export async function refreshSources() {
-  const rows = await many(
+  const rows = await many<{ owner: string; cal: string }>(
     db,
     sql`select owner,cal from sources join calendars on id=cal where checked<now()-interval '6 hours' order by checked limit 20`,
   )

@@ -1,49 +1,48 @@
-import { createClient } from './generated/client'
+import { z } from 'zod'
+import type { components } from './generated/schema'
+import {
+  createClient,
+  parseMutation,
+  parseState,
+  parseCursor,
+} from './generated/client'
 import Dexie from 'dexie'
 import { useRepositoryState } from './stores/session'
 import {
+  fields,
   editEvent,
   readEvent,
   type Calendar,
   type Entry,
 } from '../shared/calendar'
 
-export type State = {
+type Schemas = components['schemas']
+export type State = Omit<Schemas['State'], 'events' | 'calendars'> & {
   lastSync?: string
-  cursor?: { rev: string; scope: string }
-  user: {
-    id: string
-    name: string
-    admin: boolean
-    displayName?: string
-    preferences?: {
-      hour: number
-      minutes: number
-      reminders: number[]
-      sunday: boolean
-      ampm: boolean
-      weekNumbers: boolean
-    }
-    avatarColor?: string
-  }
+  cursor?: Schemas['Cursor']
   calendars: Calendar[]
   events: Entry[]
-  inbox: { rev: string; cal: string; removed: boolean; at: string }[]
 }
-export type Op = {
-  id: string
-  calendarId: string
-  kind: string
-  opId: string
-  changes?: Partial<import('../shared/calendar').Fields>
-  ics?: string
-  version?: string
-}
+export type Op = Schemas['Mutation']
+type QueuedEdit = { seq: number; owner: string; op?: Op; error?: number | null }
+export type FailedEdit = QueuedEdit & { error: number }
 const local = new Dexie('kalendae')
 local.version(1).stores({ snap: '', queue: '++seq,owner' })
-const snap = local.table('snap'),
-  queue = local.table('queue')
-export type FailedEdit = { seq: number; owner: string; op?: Op; error: number }
+const snap = local.table<State, string>('snap')
+const generationKeys = local.table<string, string>('snap')
+const queue = local.table<QueuedEdit, number, Omit<QueuedEdit, 'seq'>>('queue')
+const storedState = parseState.extend({
+  lastSync: z.string().optional(),
+  cursor: parseCursor.optional(),
+})
+async function readSnapshot(): Promise<State | undefined> {
+  const raw = await snap.get('active')
+  return raw && storedState.parse(raw)
+}
+const failure = z.object({
+  statusMessage: z.string().optional(),
+  message: z.string().optional(),
+})
 export async function resolveEdit(job: FailedEdit, retry: boolean) {
   const { syncing, state } = useRepositoryState()
   if (syncing.value || job.owner !== state.value?.user.id) return
@@ -51,7 +50,7 @@ export async function resolveEdit(job: FailedEdit, retry: boolean) {
     if ((await snap.get('active'))?.user.id !== job.owner) return
     if (retry && job.op) await queue.update(job.seq, { error: null })
     else await queue.delete(job.seq)
-    await snap.put(newId(), 'generation')
+    await generationKeys.put(newId(), 'generation')
   })
   await refresh()
   await sync()
@@ -64,10 +63,11 @@ async function request(route: string, data?: unknown): Promise<unknown> {
     signal: AbortSignal.timeout(15000),
   })
   if (response.ok && route.startsWith('export?')) return response.text()
-  const result = await response.json()
+  const result: unknown = await response.json()
+  const details = failure.safeParse(result).data
   if (!response.ok)
     throw Object.assign(
-      Error(result.statusMessage || result.message || response.statusText),
+      Error(details?.statusMessage || details?.message || response.statusText),
       { status: response.status },
     )
   return result
@@ -76,7 +76,7 @@ export const client = createClient(request)
 
 async function refresh() {
   const { rejected, state, pending } = useRepositoryState()
-  const s: State = await snap.get('active')
+  const s = await readSnapshot()
   if (!s) {
     rejected.value = []
     state.value = undefined
@@ -84,9 +84,9 @@ async function refresh() {
     return
   }
   const jobs = await queue.where('owner').equals(s.user.id).toArray()
-  rejected.value = jobs.filter((j) => j.error)
+  rejected.value = jobs.filter((j): j is FailedEdit => !!j.error)
   for (const { op, error } of jobs) {
-    if (error) continue
+    if (error || !op || !parseMutation.safeParse(op).success) continue
     const i = s.events.findIndex((x) => x.id === op.id)
     const prior = s.events[i]
     if (!s.calendars.some((c) => c.id === op.calendarId)) continue
@@ -103,7 +103,7 @@ async function refresh() {
       ? readEvent(op.ics)
       : editEvent(
           prior?.uid || op.id + '@kalendae',
-          { ...prior, ...op.changes },
+          fields.parse({ ...prior, ...op.changes }),
           prior?.ics,
         )
     const row = {
@@ -124,9 +124,7 @@ async function refresh() {
 export async function enqueue(ops: Op[]) {
   const { state } = useRepositoryState()
   const owner = state.value!.user.id
-  await queue.bulkAdd(
-    JSON.parse(JSON.stringify(ops.map((op) => ({ op, owner })))),
-  )
+  await queue.bulkAdd(ops.map((op) => ({ op: parseMutation.parse(op), owner })))
   await refresh()
   void sync()
 }
@@ -149,7 +147,7 @@ export async function logout() {
   await client.logout({})
   await local.transaction('rw', snap, async () => {
     await snap.delete('active')
-    await snap.put(newId(), 'generation')
+    await generationKeys.put(newId(), 'generation')
   })
   state.value = undefined
   problem.value = ''
@@ -170,9 +168,9 @@ export function newId(): string {
 }
 
 async function pull(prior?: State): Promise<State> {
-  let page = (await client.pull({
+  let page = await client.pull({
     cursor: prior?.cursor,
-  })) as unknown as State & { reset: boolean; cutoff: string; more: boolean }
+  })
   const rows = new Map<string, Entry>()
   if (!page.reset && prior?.user.id === page.user.id) {
     for (const e of prior.events)
@@ -184,9 +182,9 @@ async function pull(prior?: State): Promise<State> {
     if (page.reset) rows.clear()
     for (const e of page.events) rows.set(e.id, e)
     if (!page.more) break
-    page = (await client.pull({
+    page = await client.pull({
       cursor: page.cursor,
-    })) as unknown as typeof page
+    })
     if (page.user.id !== account) throw Error('Sign-in changed')
   }
   return {
@@ -210,8 +208,8 @@ export async function sync() {
     const reconcile = async () => {
       // Without Web Locks, receipts deduplicate concurrent replays. Only
       // commit if another tab hasn't advanced the snapshot in the meantime.
-      const generation = await snap.get('generation')
-      const localState = await snap.get('active')
+      const generation = await generationKeys.get('generation')
+      const localState = await readSnapshot()
       const fresh = await pull(localState)
       if (
         localState &&
@@ -224,26 +222,28 @@ export async function sync() {
       const failures: FailedEdit[] = []
       const blocked = new Set<string>()
       for (const job of jobs) {
-        if (job.error && (job.error !== 424 || !job.op)) {
-          if (job.op) blocked.add(job.op.id)
-          failures.push(job)
+        const decoded = parseMutation.safeParse(job.op)
+        const op = decoded.data
+        if (!op || (job.error && job.error !== 424)) {
+          if (typeof job.op?.id === 'string') blocked.add(job.op.id)
+          failures.push({ ...job, error: job.error ?? 400 })
           continue
         }
         if (
           !fresh.calendars.some(
-            (c) => c.id === job.op.calendarId && c.role !== 'viewer',
+            (c) => c.id === op.calendarId && c.role !== 'viewer',
           )
         ) {
-          blocked.add(job.op.id)
+          blocked.add(op.id)
           failures.push({ ...job, error: 403 })
           continue
         }
-        if (blocked.has(job.op.id)) {
+        if (blocked.has(op.id)) {
           failures.push({ ...job, error: 424 })
           continue
         }
         try {
-          await client.mutate(job.op)
+          await client.mutate(op)
           done.push(job.seq)
         } catch (err) {
           if (!(
@@ -255,14 +255,14 @@ export async function sync() {
           if (![400, 403, 404, 409, 410, 413, 422].includes(err.status))
             throw err
           failures.push({ ...job, error: err.status })
-          blocked.add(job.op.id)
+          blocked.add(op.id)
         }
       }
       const latest = done.length ? await pull(fresh) : fresh
       if (latest.user.id !== fresh.user.id) throw Error('Sign-in changed')
       await local.transaction('rw', snap, queue, async () => {
-        if ((await snap.get('generation')) !== generation) return
-        await snap.put(newId(), 'generation')
+        if ((await generationKeys.get('generation')) !== generation) return
+        await generationKeys.put(newId(), 'generation')
         await snap.put(latest, 'active')
         for (const job of failures) {
           if (!latest.calendars.some((c) => c.id === job.op?.calendarId)) {

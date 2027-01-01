@@ -3,7 +3,7 @@ import { combine } from '../../../shared/calendar'
 export default defineEventHandler(async (e) => {
   const file = getRouterParam(e, 'file') || ''
   if (!file.endsWith('.ics')) return fail(404, 'Unknown feed')
-  const feed = await one(
+  const feed = await one<{ cal: string }>(
     db,
     sql`select cal from feeds where key=${digest(file.slice(0, -4))}`,
   )

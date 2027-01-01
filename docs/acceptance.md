@@ -31,7 +31,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 | F2 | Recheck | Device identity, timestamps and session control |
 | G5 | Recheck | Import previews, exclusions and duplicate detection |
 | L1 | Open | Typed Drizzle queries and versioned, upgrade-tested migrations |
-| L2 | Open | Typed and validated API and persistence boundaries |
+| L2 | Implemented | Typed and validated API and persistence boundaries |
 | L3 | Recheck | CI lint and formatting |
 | L4 | Implemented | Localize runtime messages and accessible labels in both clients |
 | L5 | Open | Separate feature, presentation and orchestration responsibilities |
@@ -65,3 +65,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **A4** Converted authentication, account, calendar, sharing and weather calls. Generated download URLs retain browser download behavior. Only the shared transport calls fetch. Added URL encoding regression. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
 
 - **A5** Generated Dart request constructors and nested response decoders from OpenAPI. Migrated mobile calls, including weather and session variants. JSON stays at transport, persistence and existing domain boundaries. Tests cover malformed responses and field patch round trips. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **L2** Generate runtime Zod response checks, type Dexie snapshots and queued edits, narrow SQL rows, and isolate malformed Drift operations. Added negative tests for invalid pages and queued edits. Stored JSON still supports the local-only calendar format. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.

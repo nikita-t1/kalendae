@@ -345,7 +345,7 @@ class CalendarStore extends ChangeNotifier {
       final blocked = <String>{};
       for (final row in queue) {
         final op = row.operation;
-        final id = op['id'] as String?;
+        final id = op['id'] is String ? op['id'] as String : null;
         if (op['_error'] == 424) op.remove('_error');
         if (op.containsKey('_error') || blocked.contains(id)) {
           if (id != null) blocked.add(id);
