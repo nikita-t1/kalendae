@@ -32,10 +32,12 @@ function signIn() {
           type="password"
           v-model="credentials.setupToken"
       /></label>
-      <label
-        >{{ t('msgUsername')
-        }}<input autocomplete="username" required v-model="credentials.name"
-      /></label>
+      <TextField
+        :label="t('msgUsername')"
+        autocomplete="username"
+        required
+        v-model="credentials.name"
+      />
       <label
         >{{ t('msgPassword')
         }}<input
@@ -45,10 +47,10 @@ function signIn() {
           v-model="credentials.password"
           :autocomplete="setup ? 'new-password' : 'current-password'"
       /></label>
-      <p v-if="error || serverError" role="alert">{{ error || serverError }}</p>
-      <button class="primary" :disabled="busy || (setup && pending > 0)">
+      <FormNotice :error="error || serverError" />
+      <ActionButton primary :disabled="busy || (setup && pending > 0)">
         {{ setup ? t('msgCreateAccount') : t('msgSignIn') }}
-      </button>
+      </ActionButton>
     </form>
   </main>
 </template>

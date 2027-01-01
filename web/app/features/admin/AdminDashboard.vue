@@ -33,18 +33,18 @@ onMounted(refresh)
 <template>
   <section class="workspace settings-page overflow-y-auto bg-[var(--canvas)]">
     <header class="mx-auto w-full max-w-[1100px]">
-      <button @click="$emit('back')" :aria-label="t('msgCalendar')">
+      <ActionButton @click="$emit('back')" :aria-label="t('msgCalendar')">
         <ArrowLeft />
-      </button>
+      </ActionButton>
       <h1>{{ t('msgAdmin') }}</h1>
-      <button
+      <ActionButton
         class="ml-auto"
         @click="refresh"
         :disabled="busy"
         :aria-label="t('msgRefresh')"
       >
         <RefreshCw />
-      </button>
+      </ActionButton>
     </header>
     <main
       class="preferences mx-auto grid w-full max-w-[1100px] items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
@@ -77,14 +77,14 @@ onMounted(refresh)
                 ? t('msgDisabled')
                 : t('msgActive')
           }}</small>
-          <button
+          <ActionButton
             v-if="!account.admin"
             class="ml-auto"
             :disabled="busy"
             @click="toggle(account)"
           >
             {{ account.disabled ? t('msgEnable') : t('msgDisable') }}
-          </button>
+          </ActionButton>
         </div>
       </section>
       <Household @created="refresh" />

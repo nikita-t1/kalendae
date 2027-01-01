@@ -112,9 +112,9 @@ function revoke(key: string) {
     <p v-if="problem && problem !== 'Review unsent edits'" role="alert">
       {{ problem }} · {{ t('syncNetwork') }}
     </p>
-    <button :disabled="syncing" @click="sync">
+    <ActionButton :disabled="syncing" @click="sync">
       {{ t(syncing ? 'syncActive' : 'syncRetry') }}
-    </button>
+    </ActionButton>
     <h3 v-if="rejected.length">{{ t('syncReview') }}</h3>
     <details v-for="job in rejected" :key="job.seq">
       <summary>
@@ -126,25 +126,25 @@ function revoke(key: string) {
       <pre class="whitespace-pre-wrap break-all">{{
         JSON.stringify(job.op?.changes ?? job.op?.ics ?? job.op, null, 2)
       }}</pre>
-      <button
+      <ActionButton
         v-if="job.op && job.error !== 424"
         :disabled="syncing"
         @click="run(() => resolveEdit(job, true))"
       >
         {{ t('syncRetry') }}
-      </button>
-      <button :disabled="syncing" @click="discard(job)">
+      </ActionButton>
+      <ActionButton :disabled="syncing" @click="discard(job)">
         {{ t('syncDrop') }}
-      </button>
+      </ActionButton>
     </details>
-    <button @click="run(toggleAlerts)">
+    <ActionButton @click="run(toggleAlerts)">
       <Bell />{{ t('msgBrowserAlertsWhileOpen') }} ·
       {{ prefs.alerts ? t('msgOn') : t('msgOff') }}
-    </button>
+    </ActionButton>
     <h3>Thunderbird · CalDAV</h3>
-    <button @click="createPassword">
+    <ActionButton @click="createPassword">
       {{ t('msgCreateAppPassword') }}
-    </button>
+    </ActionButton>
     <h3>{{ t('msgOtherSessionsFeeds') }}</h3>
     <details v-for="s in devices" :key="s.key">
       <summary>
@@ -154,17 +154,22 @@ function revoke(key: string) {
       <p>{{ t('sessionCreated') }} · {{ date(s.created) }}</p>
       <p>{{ t('sessionSeen') }} · {{ date(s.seen) }}</p>
       <p>{{ t('sessionExpires') }} · {{ date(s.expires) }}</p>
-      <button @click="manage(s.key, s.label)">{{ t('sessionName') }}</button>
-      <button v-if="s.key !== accessList.current?.key" @click="revoke(s.key)">
+      <ActionButton @click="manage(s.key, s.label)">{{
+        t('sessionName')
+      }}</ActionButton>
+      <ActionButton
+        v-if="s.key !== accessList.current?.key"
+        @click="revoke(s.key)"
+      >
         {{ t('msgRevoke') }}
-      </button>
+      </ActionButton>
     </details>
-    <button @click="manage()">{{ t('sessionEnd') }}</button>
+    <ActionButton @click="manage()">{{ t('sessionEnd') }}</ActionButton>
     <div class="row" v-for="s in accessList.feeds" :key="s.key">
       {{ s.label || (s.cal && cal(s.cal)?.name) }} · {{ s.key.slice(0, 6)
-      }}<button @click="revoke(s.key)">
+      }}<ActionButton @click="revoke(s.key)">
         {{ t('msgRevoke') }}
-      </button>
+      </ActionButton>
     </div>
     <details>
       <summary>{{ t('securityActivity') }}</summary>
@@ -172,7 +177,9 @@ function revoke(key: string) {
         {{ date(row.at) }} · {{ t(row.action) }} {{ row.kind }}
       </p>
     </details>
-    <button @click="run(logout)"><LogOut /> {{ t('msgSignOut') }}</button>
+    <ActionButton @click="run(logout)"
+      ><LogOut /> {{ t('msgSignOut') }}</ActionButton
+    >
     <FormNotice :message="secret" />
     <FormNotice :error="error" />
   </section>

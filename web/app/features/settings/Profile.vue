@@ -86,14 +86,15 @@ function submitPassword(event: Event) {
         :disabled="busy"
         autocomplete="nickname"
       />
-      <label
-        >{{ t('msgAvatarColor') }}
-        <select v-model="avatarColor" :disabled="busy">
-          <option :key="hex" v-for="(label, hex) in avatarColors" :value="hex">
-            {{ label }}
-          </option>
-        </select>
-      </label>
+      <SelectField
+        :label="t('msgAvatarColor')"
+        v-model="avatarColor"
+        :disabled="busy"
+      >
+        <option :key="hex" v-for="(label, hex) in avatarColors" :value="hex">
+          {{ label }}
+        </option>
+      </SelectField>
       <ActionButton :busy="busy">{{ t('msgSaveProfile') }}</ActionButton>
       <FormNotice :message="profileMessage" />
     </form>

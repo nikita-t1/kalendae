@@ -55,7 +55,7 @@ function apply() {
         }}</label
       >
     </div>
-    <button
+    <ActionButton
       type="button"
       :disabled="
         !days.length ||
@@ -66,6 +66,6 @@ function apply() {
       @click="apply"
     >
       {{ t('msgReplaceRule') }}
-    </button>
+    </ActionButton>
   </details>
 </template>

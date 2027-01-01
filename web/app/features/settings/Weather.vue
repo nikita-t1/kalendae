@@ -23,9 +23,9 @@ const {
     </p>
     <div v-if="prefs.place" class="row data-row">
       {{ prefs.place.name
-      }}<button @click="choosePlace(null)">
+      }}<ActionButton @click="choosePlace(null)">
         {{ t('msgTurnOff') }}
-      </button>
+      </ActionButton>
     </div>
     <p role="status" v-if="unavailable || searchStatus === 'failed'">
       {{ t('msgWeatherUnavailable') }}
@@ -40,19 +40,19 @@ const {
         required
         maxlength="80"
       />
-      <button class="primary" :disabled="searching || city.trim().length < 2">
+      <ActionButton primary :disabled="searching || city.trim().length < 2">
         <Search />{{ t('msgSearch') }}
-      </button>
+      </ActionButton>
     </form>
     <p v-if="searchStatus === 'empty'">
       {{ t('msgNoPlacesFound') }}
     </p>
-    <button
+    <ActionButton
       :key="place.name"
       v-for="place in places"
       @click="choosePlace(place)"
     >
       <MapPin />{{ place.name }}
-    </button>
+    </ActionButton>
   </section>
 </template>

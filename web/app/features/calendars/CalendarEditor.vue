@@ -114,10 +114,8 @@ function createLink() {
     @submit.prevent="saveCalendar"
   >
     <label>Name<input v-model="calForm.name" required /></label>
-    <label
-      >{{ t('msgColor') }}<input type="color" v-model="calForm.color"
-    /></label>
-    <button class="primary">{{ t('msgSave') }}</button>
+    <TextField :label="t('msgColor')" type="color" v-model="calForm.color" />
+    <ActionButton primary>{{ t('msgSave') }}</ActionButton>
   </form>
   <details v-if="!calForm.id">
     <summary>
@@ -132,10 +130,12 @@ function createLink() {
       </select>
       <input v-model="subscription.name" placeholder="Name" required />
       <template v-if="subscription.type === 'holidays'">
-        <label
-          >{{ t('msgCountryCode')
-          }}<input v-model="subscription.country" required maxlength="2"
-        /></label>
+        <TextField
+          :label="t('msgCountryCode')"
+          v-model="subscription.country"
+          required
+          maxlength="2"
+        />
         <label
           >{{ t('msgRegionCodeOptional')
           }}<input
@@ -161,7 +161,7 @@ function createLink() {
         required
         placeholder="https://…/calendar.ics"
       />
-      <button class="primary">{{ t('msgSubscribe') }}</button>
+      <ActionButton primary>{{ t('msgSubscribe') }}</ActionButton>
     </form>
   </details>
   <template v-if="calForm.id">
@@ -169,12 +169,12 @@ function createLink() {
       <p>
         {{ cal(calForm.id)?.failed ? t('msgRefreshFailed') : t('msgReadOnly') }}
       </p>
-      <button @click="refreshSubscription">
+      <ActionButton @click="refreshSubscription">
         {{ t('msgRefresh') }}
-      </button>
-      <button @click="unsubscribe">
+      </ActionButton>
+      <ActionButton @click="unsubscribe">
         {{ t('msgUnsubscribe') }}
-      </button></template
+      </ActionButton></template
     >
     <a :href="'/api/v1/export?id=' + calForm.id">Export .ics</a>
     <label v-if="cal(calForm.id)?.role !== 'viewer'"
@@ -204,7 +204,7 @@ function createLink() {
           <option value="editor">{{ t('msgEditor') }}</option>
           <option value="remove">{{ t('msgRemove') }}</option>
         </select>
-        <button class="primary">{{ t('msgApply') }}</button>
+        <ActionButton primary>{{ t('msgApply') }}</ActionButton>
       </form>
       <p
         :key="m.name"
@@ -213,9 +213,9 @@ function createLink() {
         {{ m.name }} · {{ m.role }}
       </p>
       <h3>WebCal</h3>
-      <button @click="createLink">
+      <ActionButton @click="createLink">
         {{ t('msgCreatePrivateSubscriptionLink') }}
-      </button>
+      </ActionButton>
     </template></template
   >
   <FormNotice :message="secret" />

@@ -177,24 +177,28 @@ function showHistory() {
     <fieldset
       :disabled="!!original && cal(original.calendarId).role === 'viewer'"
     >
-      <label
-        >{{ t('msgTitle')
-        }}<input required v-model="draft.title" autofocus maxlength="500"
-      /></label>
-      <label
-        >{{ t('msgCalendar')
-        }}<select v-model="draft.calendarId" :disabled="future">
-          <option
-            :key="c.id"
-            v-for="c in original && cal(original.calendarId).role === 'viewer'
-              ? calendarList
-              : writable"
-            :value="c.id"
-          >
-            {{ c.name }}
-          </option>
-        </select></label
+      <TextField
+        :label="t('msgTitle')"
+        required
+        v-model="draft.title"
+        autofocus
+        maxlength="500"
+      />
+      <SelectField
+        :label="t('msgCalendar')"
+        v-model="draft.calendarId"
+        :disabled="future"
       >
+        <option
+          :key="c.id"
+          v-for="c in original && cal(original.calendarId).role === 'viewer'
+            ? calendarList
+            : writable"
+          :value="c.id"
+        >
+          {{ c.name }}
+        </option>
+      </SelectField>
       <label class="line"
         ><input type="checkbox" v-model="allDay" @change="toggleDay" />{{
           t('msgAllDay')
@@ -215,21 +219,14 @@ function showHistory() {
             :type="allDay ? 'date' : 'datetime-local'"
         /></label>
       </div>
-      <label
-        >{{ t('msgRepeat') }}
-        <select v-model="repeat">
-          <option
-            v-for="(label, rule) in repeatRules"
-            :key="rule"
-            :value="rule"
-          >
-            {{ label }}
-          </option>
-          <option value="custom">
-            {{ t('msgCustomRule') }}
-          </option>
-        </select>
-      </label>
+      <SelectField :label="t('msgRepeat')" v-model="repeat">
+        <option v-for="(label, rule) in repeatRules" :key="rule" :value="rule">
+          {{ label }}
+        </option>
+        <option value="custom">
+          {{ t('msgCustomRule') }}
+        </option>
+      </SelectField>
       <RuleBuilder v-if="customRule" v-model="draft.rule" />
       <label v-if="customRule"
         >{{ t('msgICalendarRule')
@@ -255,31 +252,35 @@ function showHistory() {
         t('msgChangesApplyToTheEntireSeries')
       }}</small>
       <ReminderList :lang="prefs.lang" v-model="draft.reminders" />
-      <label>{{ t('msgLocation') }}<input v-model="draft.location" /></label>
+      <TextField :label="t('msgLocation')" v-model="draft.location" />
       <label
         >{{ t('msgNotes') }}<textarea v-model="draft.notes"></textarea>
       </label>
       <label>URL<input type="url" v-model="draft.url" /></label>
       <div class="row">
-        <button class="primary" :disabled="busy">
+        <ActionButton primary :disabled="busy">
           {{ t('msgSave') }}
-        </button>
-        <button v-if="original" type="button" @click="original = undefined">
+        </ActionButton>
+        <ActionButton
+          v-if="original"
+          type="button"
+          @click="original = undefined"
+        >
           <Copy />{{ t('msgDuplicate') }}
-        </button>
-        <button
+        </ActionButton>
+        <ActionButton
           v-if="original"
           type="button"
           class="danger"
           @click="emit('change', original, 'delete')"
         >
           <Trash2 />{{ t('msgDelete') }}
-        </button>
+        </ActionButton>
       </div>
-      <button v-if="original" type="button" @click="showHistory">
+      <ActionButton v-if="original" type="button" @click="showHistory">
         {{ t('msgShowHistory') }}
-      </button>
-      <button
+      </ActionButton>
+      <ActionButton
         type="button"
         v-for="v in versions"
         :key="v.rev"
@@ -287,7 +288,7 @@ function showHistory() {
       >
         {{ t('msgRestore') }}
         {{ new Date(v.at).toLocaleString() }}
-      </button>
+      </ActionButton>
     </fieldset>
   </form>
   <FormNotice :error="error" />

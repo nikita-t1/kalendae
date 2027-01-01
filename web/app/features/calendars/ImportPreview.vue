@@ -34,7 +34,7 @@ function toggle(uid: string) {
     <h3>
       {{ t('reviewImport') }} · {{ selected.length }} / {{ items.length }}
     </h3>
-    <button
+    <ActionButton
       v-if="available.length"
       @click="
         omitted = selected.length
@@ -43,7 +43,7 @@ function toggle(uid: string) {
       "
     >
       {{ t(selected.length ? 'chooseNone' : 'chooseAll') }}
-    </button>
+    </ActionButton>
     <div class="max-h-80 overflow-y-auto">
       <div
         v-for="{ uid, data, ics } in items"
@@ -85,11 +85,11 @@ function toggle(uid: string) {
         </details>
       </div>
     </div>
-    <button
+    <ActionButton
       :disabled="busy || !selected.length"
       @click="emit('confirm', selected)"
     >
       {{ t('importTitle') }} · {{ selected.length }}
-    </button>
+    </ActionButton>
   </section>
 </template>
