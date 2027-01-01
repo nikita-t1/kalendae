@@ -1,6 +1,6 @@
 import type { DateTime as D } from 'luxon'
 import { occurrences, type Entry } from '~~/shared/calendar'
-import { state } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
 
 export function useAgenda(
   day: ComputedRef<D>,
@@ -9,6 +9,7 @@ export function useAgenda(
   view: ComputedRef<string>,
   prefs: ReturnType<typeof usePreferences>['prefs'],
 ) {
+  const { state } = useRepositoryState()
   const active = computed(
     () =>
       state.value?.events.filter(

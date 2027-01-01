@@ -4,7 +4,10 @@ import RuleBuilder from '~/features/events/RuleBuilder.vue'
 import ReminderList from '~/features/events/ReminderList.vue'
 import { Trash2, Copy } from 'lucide-vue-next'
 import { overlaps } from '~~/shared/overlaps'
-import { client, state, pending, sync, newId, enqueue } from '~/repository'
+import { client, sync, newId, enqueue } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { state, pending } = useRepositoryState()
+
 import { fields, editEvent, type Entry } from '~~/shared/calendar'
 import { DateTime as D } from 'luxon'
 const { prefs, t } = usePreferences()

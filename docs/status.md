@@ -454,3 +454,7 @@ A1 Migrated shell, calendar, account, forms, settings and narrow layouts. Remove
 ## translate navigation labels and runtime feedback
 
 L4 Translate accessible navigation, rejected operations and account, permission, input and offline failures. Keep proper names, protocol identifiers, user content and file formats intact. Added German UI and catalog regressions. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## move account calendar and sync state into Pinia
+
+A2 Pinia setup stores own shared state. Account identity derives from the atomic calendar snapshot. Dexie and replay stay in the repository. Added a store isolation and permission regression. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

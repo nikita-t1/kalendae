@@ -1,6 +1,6 @@
 import { createClient } from './generated/client'
 import Dexie from 'dexie'
-import { ref, shallowRef } from 'vue'
+import { useRepositoryState } from './stores/session'
 import {
   editEvent,
   readEvent,
@@ -8,7 +8,7 @@ import {
   type Entry,
 } from '../shared/calendar'
 
-type State = {
+export type State = {
   lastSync?: string
   cursor?: { rev: string; scope: string }
   user: {
@@ -44,8 +44,8 @@ local.version(1).stores({ snap: '', queue: '++seq,owner' })
 const snap = local.table('snap'),
   queue = local.table('queue')
 export type FailedEdit = { seq: number; owner: string; op?: Op; error: number }
-export const rejected = shallowRef<FailedEdit[]>([])
 export async function resolveEdit(job: FailedEdit, retry: boolean) {
+  const { syncing, state } = useRepositoryState()
   if (syncing.value || job.owner !== state.value?.user.id) return
   await local.transaction('rw', snap, queue, async () => {
     if ((await snap.get('active'))?.user.id !== job.owner) return
@@ -56,11 +56,6 @@ export async function resolveEdit(job: FailedEdit, retry: boolean) {
   await refresh()
   await sync()
 }
-export const state = shallowRef<State>()
-export const pending = ref(0),
-  problem = ref(''),
-  syncing = ref(false),
-  expired = ref(false)
 export async function api(route: string, data?: unknown) {
   const response = await fetch('/api/v1/' + route, {
     method: data ? 'POST' : 'GET',
@@ -80,6 +75,7 @@ export async function api(route: string, data?: unknown) {
 export const client = createClient(api)
 
 async function refresh() {
+  const { rejected, state, pending } = useRepositoryState()
   const s: State = await snap.get('active')
   if (!s) {
     rejected.value = []
@@ -126,6 +122,7 @@ async function refresh() {
   state.value = s
 }
 export async function enqueue(ops: Op[]) {
+  const { state } = useRepositoryState()
   const owner = state.value!.user.id
   await queue.bulkAdd(
     JSON.parse(JSON.stringify(ops.map((op) => ({ op, owner })))),
@@ -134,6 +131,7 @@ export async function enqueue(ops: Op[]) {
   void sync()
 }
 export async function login(route: string, b: unknown) {
+  const { state, pending, expired, problem } = useRepositoryState()
   const user = await api(route, b)
   if (state.value && state.value.user.id !== user.id && pending.value)
     throw Error('requestAccount')
@@ -143,6 +141,7 @@ export async function login(route: string, b: unknown) {
     throw Error(problem.value || 'requestLogin')
 }
 export async function logout() {
+  const { pending, syncing, state, problem } = useRepositoryState()
   if (pending.value || syncing.value) throw Error('msgSyncFirst')
   await client.logout({})
   await local.transaction('rw', snap, async () => {
@@ -197,6 +196,7 @@ let rerun = false
 let retryTimer: ReturnType<typeof setTimeout> | undefined
 let attempt = 0
 export async function sync() {
+  const { syncing, pending, problem, rejected, expired } = useRepositoryState()
   if (syncing.value) {
     rerun = true
     return
@@ -320,6 +320,7 @@ export async function sync() {
   }
 }
 export async function start() {
+  const { state, expired } = useRepositoryState()
   await refresh()
   if (state.value) void sync()
   window.addEventListener('online', () => void sync())

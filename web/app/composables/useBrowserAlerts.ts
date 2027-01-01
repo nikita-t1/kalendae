@@ -1,4 +1,5 @@
-import { state, expired } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+
 import { occurrences, type Entry } from '~~/shared/calendar'
 import { DateTime } from 'luxon'
 
@@ -6,6 +7,7 @@ export function useBrowserAlerts(
   active: ComputedRef<Entry[]>,
   settings: ReturnType<typeof usePreferences>,
 ) {
+  const { state, expired } = useRepositoryState()
   const { prefs, t } = settings
   async function alerts() {
     const s = state.value

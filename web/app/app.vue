@@ -19,15 +19,10 @@ import {
   Menu,
   X,
 } from 'lucide-vue-next'
-import {
-  client,
-  newId,
-  start,
-  sync,
-  state,
-  expired,
-  enqueue,
-} from '~/repository'
+import { client, newId, start, sync, enqueue } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { state, expired } = useRepositoryState()
+
 import { sections, type Section } from '~/navigation'
 import { type Entry, type Calendar } from '~~/shared/calendar'
 import { DateTime as D } from 'luxon'

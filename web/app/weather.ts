@@ -1,7 +1,10 @@
-import { api, state } from './repository'
+import { api } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+
 export type Place = { name: string; latitude: number; longitude: number }
 type Forecast = Record<string, { icon: string; high: number; low: number }>
 export function useWeather(prefs: { place: Place | null; lang: string }) {
+  const { state } = useRepositoryState()
   const city = ref(''),
     places = ref<Place[]>([]),
     days = ref<Forecast>({})

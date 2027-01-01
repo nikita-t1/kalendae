@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import { client } from '~/repository'
 import { Bell, ShieldCheck, LogOut } from 'lucide-vue-next'
-import {
-  state,
-  sync,
-  pending,
-  problem,
-  rejected,
-  resolveEdit,
-  syncing,
-  api,
-  logout,
-} from '~/repository'
+import { sync, resolveEdit, api, logout } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { state, pending, problem, rejected, syncing } = useRepositoryState()
+
 const { prefs, t } = usePreferences()
 const { cal } = useCalendars()
 const { error, run } = useAction()

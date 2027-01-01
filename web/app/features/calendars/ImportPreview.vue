@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { state } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { state } = useRepositoryState()
+
 import type { splitCalendar } from '~~/shared/calendar'
 type Series = ReturnType<typeof splitCalendar>
 const props = defineProps<{ calendar: string; items: Series; busy: boolean }>()

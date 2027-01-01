@@ -5,7 +5,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 | ID | Initial review | Acceptance to verify |
 |---|---|---|
 | A1 | Implemented | Tailwind throughout application layouts, visible sidebar controls and no obsolete stylesheet overrides |
-| A2 | Open | Pinia owns shared account, calendar, sync and preference state |
+| A2 | Implemented | Pinia owns shared account, calendar, sync and preference state |
 | A3 | Open | REST operations, request and response schemas, error examples and parity checks |
 | A4 | Open | Generated TypeScript methods replace handwritten endpoint calls |
 | A5 | Open | Generated typed Dart requests and responses with validated decoding |
@@ -57,3 +57,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **A1** Migrated shell, calendar, account, forms, settings and narrow layouts. Removed eight redundant stylesheets. Global defaults, palette and calendar state rules remain. Added grid checks for desktop and tablet. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
 
 - **L4** Translate accessible navigation, rejected operations and account, permission, input and offline failures. Keep proper names, protocol identifiers, user content and file formats intact. Added German UI and catalog regressions. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **A2** Pinia setup stores own shared state. Account identity derives from the atomic calendar snapshot. Dexie and replay stay in the repository. Added a store isolation and permission regression. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

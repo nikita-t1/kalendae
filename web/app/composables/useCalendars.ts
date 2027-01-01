@@ -1,10 +1,6 @@
-import { state } from '~/repository'
-
+import { useRepositoryState } from '~/stores/session'
 export function useCalendars() {
-  const calendarList = computed(() => state.value?.calendars || [])
-  const writable = computed(() =>
-    calendarList.value.filter((c) => c.role !== 'viewer'),
-  )
+  const { calendarList, writable } = useRepositoryState()
   const cal = (id: string) => calendarList.value.find((c) => c.id === id)!
   return { calendarList, writable, cal }
 }

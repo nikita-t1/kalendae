@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { login, pending } from '~/repository'
+import { login } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { pending } = useRepositoryState()
+
 const { t } = usePreferences()
 const { busy, error, run } = useAction()
 const setup = defineModel<boolean>({ required: true })

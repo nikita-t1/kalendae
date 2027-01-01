@@ -20,7 +20,9 @@ import {
   Users,
   ArrowLeft,
 } from 'lucide-vue-next'
-import { state } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { state } = useRepositoryState()
+
 const { t } = usePreferences()
 defineProps<{ labels: Record<string, string> }>()
 const emit = defineEmits<{ back: [] }>()

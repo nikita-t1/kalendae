@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Users } from 'lucide-vue-next'
-import { client, state } from '~/repository'
+import { client } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { state } = useRepositoryState()
+
 const { t } = usePreferences()
 const emit = defineEmits<{ created: [] }>()
 const { busy, error, run } = useAction()

@@ -2,7 +2,10 @@
 import ReminderList from '~/features/events/ReminderList.vue'
 import { CalendarPlus } from 'lucide-vue-next'
 const { prefs, t } = usePreferences()
-import { client, state, sync } from '~/repository'
+import { client, sync } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { state } = useRepositoryState()
+
 const { busy, run, error } = useAction()
 const saved = ref(false)
 const defaults = computed(() => state.value?.user.preferences)

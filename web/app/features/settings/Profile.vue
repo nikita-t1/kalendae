@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import palette from '~~/shared/design.json'
 import { UserRound } from 'lucide-vue-next'
-import { api, sync, state } from '~/repository'
+import { api, sync } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { user } = useRepositoryState()
+
 const { t } = usePreferences()
 const { busy, error, run } = useAction()
 const passwordMessage = ref('')
@@ -16,10 +19,10 @@ const avatarColors = computed(() => ({
   [palette.purple]: t('msgPurple'),
 }))
 watch(
-  () => state.value?.user.id,
+  () => user.value?.id,
   () => {
-    displayName.value = state.value?.user.displayName || ''
-    avatarColor.value = state.value?.user.avatarColor || palette.brand
+    displayName.value = user.value?.displayName || ''
+    avatarColor.value = user.value?.avatarColor || palette.brand
     passwordMessage.value = profileMessage.value = ''
   },
   { immediate: true },
@@ -64,20 +67,18 @@ function submitPassword(event: Event) {
 <template>
   <section
     class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
-    v-if="state"
+    v-if="user"
   >
     <h2><UserRound />{{ t('msgProfile') }}</h2>
     <div class="row flex flex-wrap items-center justify-between gap-[10px]">
       <b
         class="avatar grid size-[30px] place-items-center rounded-full bg-[#ffdcb3] text-[#4f3313]"
         :style="{ backgroundColor: avatarColor, color: 'white' }"
-        >{{
-          Array.from(displayName.trim() || state.user.name)[0]?.toUpperCase()
-        }}</b
+        >{{ Array.from(displayName.trim() || user.name)[0]?.toUpperCase() }}</b
       >
       <span
-        >{{ state.user.name }} ·
-        {{ state.user.admin ? 'Administrator' : t('msgMember') }}</span
+        >{{ user.name }} ·
+        {{ user.admin ? 'Administrator' : t('msgMember') }}</span
       >
     </div>
     <form @submit.prevent="saveProfile" @input="profileMessage = ''">
@@ -85,7 +86,7 @@ function submitPassword(event: Event) {
         :label="t('msgDisplayName')"
         v-model="displayName"
         maxlength="64"
-        :placeholder="state.user.name"
+        :placeholder="user.name"
         :disabled="busy"
         autocomplete="nickname"
       />

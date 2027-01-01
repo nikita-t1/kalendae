@@ -14,7 +14,10 @@ import {
   CloudUpload,
   PanelLeft,
 } from 'lucide-vue-next'
-import { state, sync, syncing, problem, pending } from '~/repository'
+import { sync } from '~/repository'
+import { useRepositoryState } from '~/stores/session'
+const { state, syncing, problem, pending } = useRepositoryState()
+
 import type { Calendar } from '~~/shared/calendar'
 import type { Section } from '~/navigation'
 
