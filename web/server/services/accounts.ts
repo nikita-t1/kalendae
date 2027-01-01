@@ -1,6 +1,7 @@
 import { recordActivity } from '../utils/store'
-import { db, fail, one, register, write } from '../utils/store'
-import { sql } from 'drizzle-orm'
+import { db, fail, register, write } from '../utils/store'
+import { accounts, sessions } from '../database/schema'
+import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { type Payload, type User } from '../utils/api'
 
@@ -16,9 +17,10 @@ export async function updateProfile(user: User, payload: Payload) {
     .enum(['#3F51B5', '#008577', '#C2410C', '#BE185D', '#7E22CE'])
     .parse(payload.avatarColor)
   return write(async (q) => {
-    await q.execute(
-      sql`update accounts set display_name=${name}, avatar_color=${avatar} where id=${user.id}`,
-    )
+    await q
+      .update(accounts)
+      .set({ displayName: name, avatarColor: avatar })
+      .where(eq(accounts.id, user.id))
     return { ok: true }
   })
 }
@@ -29,7 +31,10 @@ export async function createMember(user: User, payload: Payload) {
 }
 
 export async function setupStatus() {
-  return { required: !(await one(db, sql`select 1 from accounts limit 1`)) }
+  return {
+    required: !(await db.select({ id: accounts.id }).from(accounts).limit(1))
+      .length,
+  }
 }
 
 export async function bootstrap(payload: Payload) {
@@ -40,7 +45,7 @@ export async function bootstrap(payload: Payload) {
   )
     fail(403, 'Invalid setup token')
   const u = await write(async (q) => {
-    if (await one(q, sql`select 1 from accounts limit 1`))
+    if ((await q.select({ id: accounts.id }).from(accounts).limit(1)).length)
       fail(409, 'Already initialized')
     return register(q, payload, true)
   })
@@ -49,10 +54,10 @@ export async function bootstrap(payload: Payload) {
 
 export async function endSession(user: User) {
   await write(async (q) => {
-    const row = await one<{ kind: string }>(
-      q,
-      sql`delete from sessions where key=${user.key} returning kind`,
-    )
+    const [row] = await q
+      .delete(sessions)
+      .where(eq(sessions.key, user.key))
+      .returning({ kind: sessions.kind })
     if (row) await recordActivity(q, user.id, 'signedOut', row.kind)
   })
 

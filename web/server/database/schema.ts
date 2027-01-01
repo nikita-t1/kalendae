@@ -62,7 +62,7 @@ export const calendars = pgTable('calendars', {
   owner: who(),
   name: text().notNull(),
   color: text().notNull(),
-  rev: rev().default(0n),
+  rev: rev().default(BigInt(0)),
 })
 const cal = () =>
   uuid()

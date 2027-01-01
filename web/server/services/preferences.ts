@@ -1,4 +1,5 @@
-import { sql } from 'drizzle-orm'
+import { accounts } from '../database/schema'
+import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import type { User, Payload } from '../utils/api'
 import { db } from '../utils/store'
@@ -16,8 +17,9 @@ const defaults = z
   .strict()
 export async function savePreferences(user: User, body: Payload) {
   const value = defaults.parse(body)
-  await db.execute(
-    sql`update accounts set preferences=${JSON.stringify(value)}::jsonb where id=${user.id}`,
-  )
+  await db
+    .update(accounts)
+    .set({ preferences: value })
+    .where(eq(accounts.id, user.id))
   return { ok: true }
 }

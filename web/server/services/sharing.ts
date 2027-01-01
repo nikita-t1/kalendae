@@ -6,13 +6,20 @@ import {
   fail,
   id,
   loginName,
-  many,
   one,
   origin,
   token,
   write,
 } from '../utils/store'
-import { sql } from 'drizzle-orm'
+import {
+  accounts,
+  calendars,
+  feeds,
+  members,
+  securityActivity as activity,
+  sessions,
+} from '../database/schema'
+import { and, desc, eq, gt, gte, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { type Payload, type User } from '../utils/api'
 
@@ -46,9 +53,7 @@ export async function publishFeed(user: User, payload: Payload) {
     cal = id.parse(payload.calendarId)
   await write(async (q) => {
     await access(q, user.id, cal, 'owner')
-    await q.execute(
-      sql`insert into feeds(key,cal) values(${digest(key)},${cal})`,
-    )
+    await q.insert(feeds).values({ key: digest(key), cal })
     await recordActivity(q, user.id, 'feedAdded', 'WebCal')
   })
   return { url: origin() + '/ical/' + key + '.ics' }
@@ -72,26 +77,50 @@ export async function revokeAccess(user: User, payload: Payload) {
 }
 
 export async function listAccess(user: User) {
+  const columns = {
+    key: sessions.key,
+    label: sessions.label,
+    kind: sessions.kind,
+    created: sessions.created,
+    seen: sessions.seen,
+    expires: sessions.expires,
+  }
+  const mine = eq(sessions.userId, user.id)
+  const owned = eq(calendars.owner, user.id)
+  const [current] = await db
+    .select(columns)
+    .from(sessions)
+    .where(and(mine, eq(sessions.key, user.key)))
   return {
-    activity: await many(
-      db,
-      sql`select action,kind,at from security_activity where user_id=${user.id} and at>=now()-interval '90 days' order by at desc,id desc limit 100`,
-    ),
-    current: await one(
-      db,
-      sql`select key,label,kind,created,seen,expires from sessions where key=${user.key} and user_id=${user.id}`,
-    ),
-    sessions: await many(
-      db,
-      sql`select key,label,kind,created,seen,expires from sessions where user_id=${user.id} and key<>${user.key} and expires>now() order by seen desc nulls last`,
-    ),
-    feeds: await many(
-      db,
-      sql`select f.* from feeds f join calendars c on c.id=f.cal where c.owner=${user.id}`,
-    ),
-    members: await many(
-      db,
-      sql`select a.name,m.role,m.cal from members m join accounts a on a.id=m.who join calendars c on c.id=m.cal where c.owner=${user.id}`,
-    ),
+    current,
+    activity: await db
+      .select({ action: activity.action, kind: activity.kind, at: activity.at })
+      .from(activity)
+      .where(
+        and(
+          eq(activity.userId, user.id),
+          gte(activity.at, sql`now()-interval '90 days'`),
+        ),
+      )
+      .orderBy(desc(activity.at), desc(activity.id))
+      .limit(100),
+    sessions: await db
+      .select(columns)
+      .from(sessions)
+      .where(
+        and(mine, ne(sessions.key, user.key), gt(sessions.expires, sql`now()`)),
+      )
+      .orderBy(sql`${sessions.seen} desc nulls last`),
+    feeds: await db
+      .select({ key: feeds.key, cal: feeds.cal, created: feeds.created })
+      .from(feeds)
+      .innerJoin(calendars, eq(calendars.id, feeds.cal))
+      .where(owned),
+    members: await db
+      .select({ name: accounts.name, role: members.role, cal: members.cal })
+      .from(members)
+      .innerJoin(accounts, eq(accounts.id, members.who))
+      .innerJoin(calendars, eq(calendars.id, members.cal))
+      .where(owned),
   }
 }

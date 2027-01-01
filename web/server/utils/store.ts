@@ -1,3 +1,4 @@
+import { migrate } from '../database/migrations'
 import * as schema from '../database/schema'
 import { allowedOrigin } from './origin'
 import { Pool, type QueryResultRow } from 'pg'
@@ -31,7 +32,10 @@ const pool = new Pool({
 })
 pool.on('error', () => console.error('Database connection lost'))
 export const db = drizzle(pool, { schema })
-export type DB = Pick<typeof db, 'execute'>
+export type DB = Pick<
+  typeof db,
+  'execute' | 'insert' | 'update' | 'select' | 'delete'
+>
 export async function many<T extends QueryResultRow = Record<string, unknown>>(
   q: DB,
   query: ReturnType<typeof sql>,
@@ -70,48 +74,12 @@ export async function init() {
     throw Error(
       'Use HTTPS or explicitly enable ALLOW_LAN_HTTP for a private test IP',
     )
-  await write(async (q) => {
-    await q.execute(
-      sql.raw(`
- CREATE TABLE IF NOT EXISTS migrations (v int primary key);
- CREATE TABLE IF NOT EXISTS accounts (id uuid primary key, name text unique not null, password text not null, admin boolean default false, disabled boolean default false);
- CREATE TABLE IF NOT EXISTS sessions (key text primary key, user_id uuid references accounts not null, kind text not null, label text not null, expires timestamptz not null);
- CREATE TABLE IF NOT EXISTS calendars (id uuid primary key, owner uuid references accounts not null, name text not null, color text not null, rev bigint default 0);
- CREATE TABLE IF NOT EXISTS members (cal uuid references calendars, who uuid references accounts, role text check(role in ('viewer','editor')), primary key(cal,who));
- CREATE TABLE IF NOT EXISTS feeds (key text primary key, cal uuid references calendars not null, created timestamptz default now());
- CREATE TABLE IF NOT EXISTS resources (id uuid primary key, cal uuid references calendars not null, href text not null, uid text not null, ics text not null, data jsonb not null, rev bigint not null, deleted timestamptz, unique(cal,href),unique(cal,uid));
- CREATE TABLE IF NOT EXISTS journal (rev bigserial primary key, cal uuid references calendars not null, resource uuid not null, href text not null, removed bool not null, actor uuid references accounts, at timestamptz default now());
- CREATE INDEX IF NOT EXISTS journal_cal ON journal(cal,rev);
- CREATE TABLE IF NOT EXISTS history (rev bigint primary key, resource uuid not null, ics text not null, at timestamptz default now());
- CREATE TABLE IF NOT EXISTS receipts (actor uuid, op uuid, resource uuid not null, primary key(actor,op));
- CREATE TABLE IF NOT EXISTS sources(cal uuid primary key references calendars, config jsonb not null, checked timestamptz default now(), failed boolean default false);
- CREATE TABLE IF NOT EXISTS inbox (recipient uuid references accounts, rev bigint references journal on delete cascade, primary key(recipient,rev));
- INSERT INTO migrations VALUES(1),(2),(3) ON CONFLICT DO NOTHING;
- DO $profile$
- BEGIN
-   IF NOT EXISTS (SELECT 1 FROM migrations WHERE v = 4) THEN
-     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT '';
-     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS avatar_color text NOT NULL DEFAULT '#3F51B5';
-     INSERT INTO migrations VALUES(4);
-   END IF;
- END
- $profile$;
- ALTER TABLE accounts ADD COLUMN IF NOT EXISTS preferences jsonb;
- INSERT INTO migrations VALUES(5) ON CONFLICT DO NOTHING;
- ALTER TABLE sessions ADD COLUMN IF NOT EXISTS created timestamptz;
- ALTER TABLE sessions ADD COLUMN IF NOT EXISTS seen timestamptz;
- INSERT INTO migrations VALUES(6) ON CONFLICT DO NOTHING;
- CREATE TABLE IF NOT EXISTS security_activity(id bigserial primary key,user_id uuid not null references accounts,action text not null,kind text not null,at timestamptz not null default now());
- CREATE INDEX IF NOT EXISTS activity_user_time ON security_activity(user_id,at);
- INSERT INTO migrations VALUES(7) ON CONFLICT DO NOTHING;
- `),
-    )
-  })
+  await write(migrate)
 }
 export function recordActivity(q: DB, user: string, action: string, kind = '') {
-  return q.execute(
-    sql`insert into security_activity(user_id,action,kind) values(${user},${action},${kind})`,
-  )
+  return q
+    .insert(schema.securityActivity)
+    .values({ userId: user, action, kind })
 }
 export async function clean() {
   await write(async (q) => {
@@ -174,12 +142,12 @@ export async function register(
   const name = loginName.parse(b.name)
   const uid = uuid(),
     pass = await hashPassword(accountPassword.parse(b.password))
-  await q.execute(
-    sql`insert into accounts(id,name,password,admin) values(${uid},${name},${pass},${admin})`,
-  )
-  await q.execute(
-    sql`insert into calendars(id,owner,name,color) values(${uuid()},${uid},'Personal','#4398EE')`,
-  )
+  await q
+    .insert(schema.accounts)
+    .values({ id: uid, name, password: pass, admin })
+  await q
+    .insert(schema.calendars)
+    .values({ id: uuid(), owner: uid, name: 'Personal', color: '#4398EE' })
   return { id: uid, name, admin }
 }
 const failures = new Map<string, number[]>()

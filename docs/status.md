@@ -474,3 +474,7 @@ A5 Generated Dart request constructors and nested response decoders from OpenAPI
 ## validate REST responses and persisted calendar edits
 
 L2 Generate runtime Zod response checks, type Dexie snapshots and queued edits, narrow SQL rows, and isolate malformed Drift operations. Added negative tests for invalid pages and queued edits. Stored JSON still supports the local-only calendar format. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## version PostgreSQL upgrades and use typed Drizzle queries
+
+L1 Tested empty startup, versions 1 through 7 with retained account and event data, repeat startup, unsupported history and failed upgrade rollback. Converted account, household, calendar, history, activity and access queries. Specialized parameterized SQL remains. Added CI coverage. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

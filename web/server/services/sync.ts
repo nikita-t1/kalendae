@@ -48,7 +48,7 @@ export async function pull(user: User, body: Payload) {
       const scope = digest(JSON.stringify([user.id, ids]))
       const high = meta.calendars.reduce(
         (n, c) => (BigInt(c.rev) > n ? BigInt(c.rev) : n),
-        0n,
+        BigInt(0),
       )
       const reset =
         !cursor || cursor.scope !== scope || BigInt(cursor.rev) > high

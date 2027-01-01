@@ -94,6 +94,8 @@ docker compose -p kalendae-rehearsal exec -T postgres pg_restore --exit-on-error
 
 Before restarting a restored instance review privileged accounts and invalidate old sessions and feed tokens. A restore may resurrect previously revoked access. Do not point existing clients at a rehearsal server. Check recurring events, private versus shared calendars and revision history. Re-enroll clients after preserving any unsent work. This version has no automatic restore-epoch detection.
 
+Append each schema change to [the numbered migrations](../web/server/database/migrations.ts) and update the Drizzle schema in the same commit. Run `node --experimental-strip-types --test web/integration/migrations.test.ts` with PGHOST set to 127.0.0.1 and PGPORT, PGDATABASE, PGUSER and PGPASSWORD pointing to disposable PostgreSQL. CI also runs these checks. Each case creates a private schema and rolls back.
+
 Before an upgrade take and test a backup. Pin your current checkout and container image. Check schema compatibility in an isolated copy. Avoid PostgreSQL major changes without a separate migration. Keep the old volume intact. Roll back by switching to the verified pre-upgrade data copy and matching application version. No automated downgrade procedure has been tested.
 
 ## Recover a forgotten password in the Docker preview
