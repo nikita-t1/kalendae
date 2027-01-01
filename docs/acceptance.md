@@ -47,3 +47,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 ## Implementation evidence
 
 - **Workflow** Scoped instructions and review queue added. Historical completion labels require new evidence. Handoff checksums and 39 tracker rows verified.
+
+- **Sidebar** A1 regression. Rename the conflicting collapse class. Chromium must shrink and restore the rail using the visible button. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

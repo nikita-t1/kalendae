@@ -122,7 +122,7 @@ function toggleCalendar(id: string) {
       </button>
       <button
         @click="collapsed = !collapsed"
-        class="collapse"
+        class="sidebar-toggle"
         aria-label="Toggle sidebar"
       >
         <PanelLeft /><span>{{ t('msgCollapse') }}</span>

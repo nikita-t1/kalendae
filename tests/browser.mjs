@@ -25,6 +25,14 @@ try {
   await p.locator('input[type=password]').fill('test-password-only')
   await p.getByText('Sign in', { exact: true }).last().click()
   await p.locator('.new').waitFor()
+  const rail = p.locator('aside')
+  const toggle = rail.getByRole('button', { name: 'Toggle sidebar' })
+  const width = async () => (await rail.boundingBox()).width
+  const expandedWidth = await width()
+  await toggle.click()
+  assert.ok((await width()) < expandedWidth)
+  await toggle.click()
+  assert.equal(await width(), expandedWidth)
   await p.evaluate(async () => {
     const api = async (path, data) =>
       (

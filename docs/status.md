@@ -434,3 +434,7 @@ The original browser script dismissed the new conflict warning and looked for an
 ## define acceptance checks and split project instructions
 
 Workflow Scoped instructions and review queue added. Historical completion labels require new evidence. Handoff checksums and 39 tracker rows verified.
+
+## restore the desktop sidebar toggle
+
+Sidebar A1 regression. Rename the conflicting collapse class. Chromium must shrink and restore the rail using the visible button. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
