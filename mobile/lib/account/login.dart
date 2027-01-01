@@ -48,7 +48,13 @@ class _Login extends State<Login> {
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } catch (e) {
-      if (mounted) setState(() => error = e.toString());
+      if (mounted) {
+        setState(
+          () => error = e is FormatException
+              ? strings(context).requestOrigin
+              : failureLabel(context, e),
+        );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }

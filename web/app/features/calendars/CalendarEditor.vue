@@ -27,7 +27,7 @@ function importFile(e: Event) {
     if (!f) return
     imported.value = []
     imported.value = splitCalendar(await f.text())
-    if (!imported.value.length) throw Error(t('importEmpty'))
+    if (!imported.value.length) throw new LocalizedError(t('importEmpty'))
   })
 }
 function importEvents(selected: ReturnType<typeof splitCalendar>) {
@@ -54,7 +54,8 @@ if (c) {
     try {
       await refreshAccess()
     } catch (cause) {
-      if (!error.value && cause instanceof Error) error.value = cause.message
+      if (!error.value && cause instanceof Error)
+        error.value = t('msgServerUnavailable')
     }
   })
 }
@@ -176,13 +177,10 @@ function createLink() {
         {{ t('msgUnsubscribe') }}
       </ActionButton></template
     >
-    <a :href="'/api/v1/export?id=' + calForm.id">Export .ics</a>
+    <a :href="'/api/v1/export?id=' + calForm.id">{{ t('exportFile') }}</a>
     <label v-if="cal(calForm.id)?.role !== 'viewer'"
-      >Import .ics<input
-        type="file"
-        :disabled="busy"
-        accept=".ics"
-        @change="importFile"
+      >{{ t('importTitle')
+      }}<input type="file" :disabled="busy" accept=".ics" @change="importFile"
     /></label>
     <ImportPreview
       v-if="imported.length"

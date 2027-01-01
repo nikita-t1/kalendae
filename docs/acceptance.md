@@ -33,7 +33,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 | L1 | Open | Typed Drizzle queries and versioned, upgrade-tested migrations |
 | L2 | Open | Typed and validated API and persistence boundaries |
 | L3 | Recheck | CI lint and formatting |
-| L4 | Open | Localize runtime messages and accessible labels in both clients |
+| L4 | Implemented | Localize runtime messages and accessible labels in both clients |
 | L5 | Open | Separate feature, presentation and orchestration responsibilities |
 | L6 | Open | Separate Nitro transport, services and persistence |
 | L7 | Implemented | Reusable controls used across existing forms |
@@ -55,3 +55,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **L7** Shared buttons, labelled inputs, typed selects, checkboxes, notices and native dialogs cover forms across account, settings, event, admin and calendar views. Specialized file, date, multi-value and navigation controls retain native semantics. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
 
 - **A1** Migrated shell, calendar, account, forms, settings and narrow layouts. Removed eight redundant stylesheets. Global defaults, palette and calendar state rules remain. Added grid checks for desktop and tablet. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **L4** Translate accessible navigation, rejected operations and account, permission, input and offline failures. Keep proper names, protocol identifiers, user content and file formats intact. Added German UI and catalog regressions. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.

@@ -77,7 +77,7 @@ function toggleCalendar(id: string) {
     <button
       class="group mt-[20px] justify-between! text-[12px] font-semibold tracking-[0.7px] uppercase"
       @click="emit('manage')"
-      aria-label="Add calendar"
+      :aria-label="t('ariaAddCalendar')"
     >
       <span>{{ t('msgMyCalendars') }}</span><Plus />
     </button>
@@ -122,11 +122,11 @@ function toggleCalendar(id: string) {
       <button v-if="state.inbox?.length" @click="emit('inbox')">
         <Bell /><span>{{ t('msgChanges') }} · {{ state.inbox.length }}</span>
       </button>
-      <button @click="sync()" :title="problem || t('msgSync')">
+      <button @click="sync()" :title="(problem && t(problem)) || t('msgSync')">
         <component
           :is="problem ? CloudOff : pending ? CloudUpload : CloudCheck"
         /><span>{{
-          problem ||
+          (problem && t(problem)) ||
           (pending
             ? pending + ' ' + t('msgPending')
             : syncing
@@ -137,7 +137,7 @@ function toggleCalendar(id: string) {
       <button
         @click="collapsed = !collapsed"
         class="sidebar-toggle narrow:hidden"
-        aria-label="Toggle sidebar"
+        :aria-label="t('ariaToggleSidebar')"
       >
         <PanelLeft /><span>{{ t('msgCollapse') }}</span>
       </button>

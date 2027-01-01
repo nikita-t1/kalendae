@@ -25,7 +25,7 @@ class RejectedEdits extends StatelessWidget {
           ),
           Text('${l.syncWaiting} · ${store.pending - store.rejected.length}'),
           if (store.status.isNotEmpty && store.status != 'Review unsent edits')
-            Text('${store.status} · ${l.syncNetwork}'),
+            Text(syncLabel(context, store.status)),
           OutlinedButton(
             onPressed: store.syncing ? null : store.sync,
             child: Text(store.syncing ? l.syncActive : l.syncRetry),
@@ -35,7 +35,13 @@ class RejectedEdits extends StatelessWidget {
           for (final job in store.rejected)
             ExpansionTile(
               title: Text(
-                "${job.operation['kind'] ?? l.syncLost} · ${job.operation['_error']} · #${job.sequence}",
+                "${switch (job.operation['kind']) {
+                  'create' => l.operationCreate,
+                  'update' => l.operationUpdate,
+                  'delete' => l.operationDelete,
+                  'restore' => l.operationRestore,
+                  _ => l.syncLost,
+                }} · ${job.operation['_error']} · #${job.sequence}",
               ),
               children: [
                 if (job.operation['_removed'] != true) ...[

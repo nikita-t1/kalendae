@@ -133,7 +133,7 @@ function save() {
       }
     }
     if (x && (future.value || x.calendarId !== d.calendarId)) {
-      if (pending.value) throw Error(t('msgSyncFirst'))
+      if (pending.value) throw new LocalizedError(t('msgSyncFirst'))
       await client.mutate({
         id: x.id,
         calendarId: x.calendarId,

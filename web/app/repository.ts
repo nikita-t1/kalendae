@@ -136,15 +136,14 @@ export async function enqueue(ops: Op[]) {
 export async function login(route: string, b: unknown) {
   const user = await api(route, b)
   if (state.value && state.value.user.id !== user.id && pending.value)
-    throw Error('Sign in as the original user to sync pending edits.')
+    throw Error('requestAccount')
   expired.value = false
   await sync()
   if (!state.value || expired.value)
-    throw Error(problem.value || 'Sign in failed')
+    throw Error(problem.value || 'requestLogin')
 }
 export async function logout() {
-  if (pending.value || syncing.value)
-    throw Error('Finish syncing before signing out.')
+  if (pending.value || syncing.value) throw Error('msgSyncFirst')
   await client.logout({})
   await local.transaction('rw', snap, async () => {
     await snap.delete('active')
@@ -271,7 +270,7 @@ export async function sync() {
         }
         await queue.bulkDelete(done)
       })
-      problem.value = failures.length ? 'Review unsent edits' : ''
+      problem.value = failures.length ? 'syncReview' : ''
       await refresh()
     }
     if (navigator.locks)
@@ -286,7 +285,14 @@ export async function sync() {
         ? { status: cause.status, message: cause.message }
         : { status: 0, message: 'Offline' }
     if (err.status === 401) expired.value = true
-    problem.value = err.status ? err.message : 'Offline'
+    problem.value =
+      err.status === 401
+        ? 'requestLogin'
+        : err.status === 403
+          ? 'requestDenied'
+          : err.status
+            ? 'msgServerUnavailable'
+            : 'requestOffline'
     // A tab opened offline can regain connectivity without an online event.
     if (
       pending.value > rejected.value.length &&

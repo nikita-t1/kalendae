@@ -419,7 +419,7 @@ try {
     path: (process.env.OUTPUT_DIR || '.') + '/event-phone.png',
   })
   await p.getByRole('button', { name: 'Schließen', exact: true }).click()
-  await p.getByRole('button', { name: 'Menu', exact: true }).click()
+  await p.getByRole('button', { name: 'Menü', exact: true }).click()
   await p.getByRole('button', { name: 'Einstellungen', exact: true }).click()
   await p.waitForURL('**/settings')
   await context.setOffline(true)

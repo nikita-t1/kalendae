@@ -27,10 +27,8 @@ function signIn() {
         {{ t('msgUnsentEditsAreSavedHereUseAnotherBrowser') }}
       </p>
       <label v-if="setup"
-        >Setup token<input
-          required
-          type="password"
-          v-model="credentials.setupToken"
+        >{{ t('setupToken')
+        }}<input required type="password" v-model="credentials.setupToken"
       /></label>
       <TextField
         :label="t('msgUsername')"

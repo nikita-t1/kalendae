@@ -134,7 +134,7 @@ const begin = (e: TouchEvent) => {
     >
       <button
         class="handle m-auto px-[32px] py-[11px] after:h-[4px] after:w-[42px] after:rounded-[4px] after:bg-[#a9adc3] phone hidden narrow:flex"
-        aria-label="Toggle week"
+        :aria-label="t('ariaToggleWeek')"
         @click="week = !week"
         @touchstart.passive.stop="begin"
         @touchend.stop="swipe($event, 'split')"
@@ -142,11 +142,11 @@ const begin = (e: TouchEvent) => {
       <div
         class="heading mb-[9px] flex items-center justify-between narrow:mt-[5px] narrow:mb-[12px] tablet:[&_h2]:text-[15px] narrow:[&_h2]:text-[length:var(--type-body)] [&_button]:p-[4px] [&_button]:text-(--muted)"
       >
-        <button @click="emit('shift', -1)" aria-label="Previous day">
+        <button @click="emit('shift', -1)" :aria-label="t('ariaPreviousDay')">
           <ChevronLeft />
         </button>
         <h2>{{ day.toFormat(t('msgCcccDLLLL')) }}</h2>
-        <button @click="emit('shift', 1)" aria-label="Next day">
+        <button @click="emit('shift', 1)" :aria-label="t('ariaNextDay')">
           <ChevronRight />
         </button>
       </div>

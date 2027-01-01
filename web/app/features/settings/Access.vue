@@ -24,9 +24,9 @@ async function toggleAlerts() {
     return
   }
   if (!('Notification' in window) || !('serviceWorker' in navigator))
-    throw Error(t('msgNotificationsUnavailable'))
+    throw new LocalizedError(t('msgNotificationsUnavailable'))
   prefs.alerts = (await Notification.requestPermission()) === 'granted'
-  if (!prefs.alerts) throw Error(t('msgNotificationsBlocked'))
+  if (!prefs.alerts) throw new LocalizedError(t('msgNotificationsBlocked'))
 }
 
 function createPassword() {
@@ -111,8 +111,8 @@ function revoke(key: string) {
       {{ t('syncWaiting') }} · {{ pending - rejected.length }} ·
       {{ t('syncReview') }} · {{ rejected.length }}
     </p>
-    <p v-if="problem && problem !== 'Review unsent edits'" role="alert">
-      {{ problem }} · {{ t('syncNetwork') }}
+    <p v-if="problem && problem !== 'syncReview'" role="alert">
+      {{ t(problem) }} · {{ t('syncNetwork') }}
     </p>
     <ActionButton :disabled="syncing" @click="sync">
       {{ t(syncing ? 'syncActive' : 'syncRetry') }}
@@ -120,7 +120,16 @@ function revoke(key: string) {
     <h3 v-if="rejected.length">{{ t('syncReview') }}</h3>
     <details v-for="job in rejected" :key="job.seq">
       <summary>
-        {{ job.op?.kind ?? t('syncLost') }} · {{ job.error }} · #{{ job.seq }}
+        {{
+          job.op
+            ? t(
+                'operation' +
+                  job.op.kind.charAt(0).toUpperCase() +
+                  job.op.kind.slice(1),
+              )
+            : t('syncLost')
+        }}
+        · {{ job.error }} · #{{ job.seq }}
       </summary>
       <p v-if="job.op">
         {{ t(job.error === 424 ? 'syncBlocked' : 'syncFix') }}

@@ -271,13 +271,13 @@ function dismissInbox() {
         <button
           class="phone hidden narrow:flex"
           @click="drawer = true"
-          aria-label="Menu"
+          :aria-label="t('ariaMenu')"
         >
           <Menu />
         </button>
         <button
           class="nav border border-solid border-(--line) bg-(--surface) p-[8px] text-(--focus) narrow:hidden"
-          aria-label="Previous month"
+          :aria-label="t('ariaPreviousMonth')"
           @click="shift(-1, true)"
         >
           <ChevronLeft />
@@ -285,7 +285,7 @@ function dismissInbox() {
         <h1>{{ day.toFormat('LLLL yyyy') }}</h1>
         <button
           class="nav border border-solid border-(--line) bg-(--surface) p-[8px] text-(--focus) narrow:hidden"
-          aria-label="Next month"
+          :aria-label="t('ariaNextMonth')"
           @click="shift(1, true)"
         >
           <ChevronRight />
@@ -293,7 +293,7 @@ function dismissInbox() {
         <button
           class="today rounded-[20px] border border-solid border-(--line) bg-(--surface) px-[17px] py-[7px] text-(--focus) narrow:border-none narrow:bg-transparent narrow:p-[8px] narrow:text-white narrow:[&>span]:hidden"
           @click="today"
-          aria-label="Today"
+          :aria-label="t('msgToday')"
         >
           <span>{{ t('msgToday') }}</span><CalendarCheck
             class="phone hidden narrow:flex"
@@ -306,7 +306,12 @@ function dismissInbox() {
             ref="search"
             v-model="query"
             :placeholder="t('msgSearchEvents')"
-          /><button v-if="query" @click="query = ''"><X /></button
+          /><button
+            :aria-label="t('ariaClear')"
+            v-if="query"
+            @click="query = ''"
+          >
+            <X /></button
           ><kbd v-else>⌘ K</kbd>
         </div>
         <button @click="week = !week" class="desktop narrow:hidden">
@@ -315,7 +320,7 @@ function dismissInbox() {
         <button
           class="phone hidden narrow:flex"
           @click="goto(view === 'agenda' ? 'calendar' : 'agenda')"
-          aria-label="Agenda"
+          :aria-label="t('msgAgenda')"
         >
           <CalendarRange />
         </button>
@@ -379,7 +384,7 @@ function dismissInbox() {
       <button
         class="fab fixed right-[22px] bottom-[24px] size-[56px] rounded-[16px] bg-(--accent) text-[#171a2c] shadow-[0_4px_12px_#1113] [&_svg]:size-[28px] phone hidden narrow:flex"
         @click="edit()"
-        aria-label="New event"
+        :aria-label="t('msgNewEvent')"
       >
         <Plus />
       </button>

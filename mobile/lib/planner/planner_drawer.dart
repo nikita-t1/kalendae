@@ -61,7 +61,7 @@ class PlannerDrawer extends StatelessWidget {
                 ),
                 title: Text(
                   store.status.isNotEmpty
-                      ? store.status
+                      ? syncLabel(context, store.status)
                       : store.pending > 0
                       ? "${store.pending} ${strings(context).msgPending}"
                       : strings(context).msgAllSynced,
@@ -179,9 +179,9 @@ class PlannerDrawer extends StatelessWidget {
                   await store.dismissInbox(inbox.first['rev']);
                 } catch (_) {
                   if (context.mounted) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(const SnackBar(content: Text('Offline')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(strings(context).requestOffline)),
+                    );
                   }
                 }
               }
@@ -249,7 +249,11 @@ class PlannerDrawer extends StatelessWidget {
                 await store.logout();
                 prefs.setPlace(null);
               } catch (e) {
-                messenger.showSnackBar(SnackBar(content: Text(e.toString())));
+                if (context.mounted) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(failureLabel(context, e))),
+                  );
+                }
               }
             },
           ),

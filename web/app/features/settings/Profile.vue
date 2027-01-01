@@ -41,14 +41,14 @@ function submitPassword(event: Event) {
   passwordMessage.value = ''
   void run(async () => {
     if (fields.get('newPassword') !== fields.get('confirmPassword'))
-      throw Error(t('msgPasswordsDoNotMatch'))
+      throw new LocalizedError(t('msgPasswordsDoNotMatch'))
     try {
       await api('password', {
         currentPassword: fields.get('currentPassword'),
         newPassword: fields.get('newPassword'),
       })
     } catch (err) {
-      throw Error(
+      throw new LocalizedError(
         err instanceof Error && 'status' in err && err.status === 403
           ? t('msgIncorrectCurrentPassword')
           : t('msgCouldNotChangePasswordCheckYourConnectionAnd'),

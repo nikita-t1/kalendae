@@ -144,7 +144,7 @@ class _Editor extends State<Editor> {
         RecurrenceRule.fromString("RRULE:${fields['rule']}");
       }
       if (reminders.any((n) => n < 0 || n > 525600) || reminders.length > 8) {
-        throw const FormatException('Invalid reminder');
+        throw FormatException(strings(context).invalidReminder);
       }
       fields['reminders'] = reminders;
       if (!existing ||
@@ -216,7 +216,7 @@ class _Editor extends State<Editor> {
       }
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted) setState(() => error = e.toString());
+      if (mounted) setState(() => error = failureLabel(context, e));
     }
   }
 
