@@ -4,5 +4,45 @@
   "teal": "#008577",
   "rust": "#C2410C",
   "pink": "#BE185D",
-  "purple": "#7E22CE"
+  "purple": "#7E22CE",
+  "metrics": {
+    "spaceSm": 8,
+    "spaceMd": 12,
+    "spaceLg": 16,
+    "radiusControl": 9,
+    "radiusCard": 8,
+    "typeLabel": 14,
+    "typeBody": 16,
+    "typeTitle": 18,
+    "elevationLow": 1,
+    "motionShort": 220,
+    "motionPage": 260
+  },
+  "light": {
+    "canvas": "#F5F6FC",
+    "ink": "#171A2C",
+    "surface": "#FFFFFF",
+    "rail": "#EEF0FB",
+    "line": "#DCE0EF",
+    "muted": "#51576D",
+    "focus": "#3F51B5"
+  },
+  "dark": {
+    "canvas": "#13141A",
+    "rail": "#191B25",
+    "surface": "#202331",
+    "ink": "#F5F6FF",
+    "muted": "#BCC1D6",
+    "line": "#43485E",
+    "focus": "#B8C2FF"
+  },
+  "amoled": {
+    "surface": "#000000",
+    "canvas": "#000000",
+    "rail": "#000000"
+  },
+  "android": {
+    "canvas": "#FFFFFF",
+    "darkCanvas": "#171825"
+  }
 }

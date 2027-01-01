@@ -87,7 +87,7 @@ class _Login extends State<Login> {
                         ),
                   child: Text(strings(context).msgSkipAndUseOffline),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: Palette.spaceLg),
               TextField(
                 controller: host,
                 keyboardType: TextInputType.url,

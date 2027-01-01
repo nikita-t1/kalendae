@@ -2,10 +2,10 @@
   background: var(--surface);
   padding: 18px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-md);
   min-width: 0;
 }
 .preferences nav button {

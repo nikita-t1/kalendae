@@ -1,46 +1,9 @@
 :root {
-  --ink: #171a2c;
-  --muted: #51576d;
-  --line: #dce0ef;
-  --surface: #fff;
-  --canvas: #f5f6fc;
-  --rail: #eef0fb;
-  --focus: var(--brand);
-  --mix: 19%;
   font:
     15px/1.45 system-ui,
     sans-serif;
   color: var(--ink);
   background: var(--canvas);
-}
-:root[data-theme='dark'],
-:root[data-theme='amoled'] {
-  color-scheme: dark;
-  --canvas: #13141a;
-  --rail: #191b25;
-  --surface: #202331;
-  --ink: #f5f6ff;
-  --muted: #bcc1d6;
-  --line: #43485e;
-  --focus: #b8c2ff;
-  --mix: 24%;
-}
-:root[data-theme='amoled'] {
-  --canvas: black;
-  --rail: black;
-  --surface: black;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme='system'] {
-    color-scheme: dark;
-    --canvas: #13141a;
-    --rail: #191b25;
-    --surface: #202331;
-    --ink: #f5f6ff;
-    --muted: #bcc1d6;
-    --line: #43485e;
-    --focus: #b8c2ff;
-  }
 }
 * {
   box-sizing: border-box;
@@ -127,7 +90,7 @@ select,
   background: var(--surface);
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
 }
 input[type='color'] {
   height: 48px;
@@ -148,4 +111,11 @@ kbd {
 }
 .primary:hover {
   background: #36469f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition:
+      background-color var(--motion-short),
+      color var(--motion-short);
+  }
 }

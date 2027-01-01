@@ -438,3 +438,7 @@ Workflow Scoped instructions and review queue added. Historical completion label
 ## restore the desktop sidebar toggle
 
 Sidebar A1 regression. Rename the conflicting collapse class. Chromium must shrink and restore the rail using the visible button. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## generate shared theme and layout tokens
+
+L8 Generated CSS and Dart tokens with parity test, including themes, spacing, type, shape, motion and elevation. Platform canvas values remain distinct. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed.

@@ -22,7 +22,7 @@ const src = computed(() => {
 img {
   display: block;
   object-fit: cover;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
 }
 .banner {
   width: 100%;

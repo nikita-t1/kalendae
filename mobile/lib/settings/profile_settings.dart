@@ -149,7 +149,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
             enableSuggestions: false,
             decoration: InputDecoration(labelText: label),
           ),
-        const SizedBox(height: 16),
+        const SizedBox(height: Palette.spaceLg),
         Text(strings(context).msgOtherBrowsersAndPhonesWillBeSignedOut),
         FilledButton(
           onPressed: saving ? null : changePassword,

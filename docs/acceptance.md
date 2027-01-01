@@ -37,7 +37,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 | L5 | Open | Separate feature, presentation and orchestration responsibilities |
 | L6 | Open | Separate Nitro transport, services and persistence |
 | L7 | Open | Reusable controls used across existing forms |
-| L8 | Open | Shared theme, typography, spacing, shape, elevation and motion |
+| L8 | Implemented | Shared theme, typography, spacing, shape, elevation and motion |
 | M5 | Recheck | Security log scope and retention |
 | N7 | Recheck | Conflict warnings and recurrence boundaries |
 | O2 | Hardware pending | Predictive back on Android |
@@ -49,3 +49,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **Workflow** Scoped instructions and review queue added. Historical completion labels require new evidence. Handoff checksums and 39 tracker rows verified.
 
 - **Sidebar** A1 regression. Rename the conflicting collapse class. Chromium must shrink and restore the rail using the visible button. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **L8** Generated CSS and Dart tokens with parity test, including themes, spacing, type, shape, motion and elevation. Platform canvas values remain distinct. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed.

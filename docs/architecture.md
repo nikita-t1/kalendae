@@ -27,7 +27,7 @@ REST handlers live in `web/server/api/v1/`. Other routes, middleware and shared 
 
 - Migrations 5–7 add account preferences, session creation and last activity times, and security activity. Session activity refreshes at most once per five minutes. GET access returns the caller’s most recent 100 security events within 90 days. Cleanup removes older entries. Event content, passwords, tokens and addresses stay out of this log.
 - The event editors check for overlapping appointments in accessible calendars on save. They use half-open time ranges and check one year of recurring appointments. The warning allows cancellation or saving. Server conflict resolution and DAV preconditions remain independent.
-- Edit the shared brand and avatar colors in `web/shared/design.json`. Run `node scripts/generate-design.mjs` to update Flutter and CSS and pass `--check` to verify them.
+- Edit the shared palette, themes, spacing, shape, elevation, typography and motion tokens in `web/shared/design.json`. Run `node scripts/generate-design.mjs` to update Flutter and CSS and pass `--check` to verify them.
 
 ## Source and build decisions
 

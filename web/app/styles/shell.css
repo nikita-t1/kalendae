@@ -30,7 +30,7 @@ aside .active {
   color: var(--ink);
   background: var(--surface);
   font-weight: 600;
-  box-shadow: 0 1px 3px #1f234516;
+  box-shadow: 0 calc(var(--elevation-low) * 1px) 3px #1f234516;
 }
 aside .active svg {
   color: #e2820c;

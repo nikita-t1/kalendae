@@ -369,7 +369,7 @@ class _Editor extends State<Editor> {
           AnimatedSize(
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
-                : const Duration(milliseconds: 220),
+                : const Duration(milliseconds: Palette.motionShort),
 
             child: rule == 'custom' || !rules.containsKey(rule)
                 ? Column(
@@ -408,7 +408,7 @@ class _Editor extends State<Editor> {
               boundary == null &&
               (widget.event?['rule'] ?? '') != '')
             Text(strings(context).msgChangesApplyToTheEntireSeries),
-          const SizedBox(height: 16),
+          const SizedBox(height: Palette.spaceLg),
           ReminderList(
             reminders,
             readOnly ? null : (v) => setState(() => reminders = v),

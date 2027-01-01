@@ -91,7 +91,7 @@ class _Planner extends State<Planner> with TickerProviderStateMixin {
 
   Duration get motion => MediaQuery.disableAnimationsOf(context)
       ? Duration.zero
-      : const Duration(milliseconds: 260);
+      : const Duration(milliseconds: Palette.motionPage);
 
   void move(int delta) {
     final target = dayPage + delta;
@@ -324,7 +324,7 @@ class _Planner extends State<Planner> with TickerProviderStateMixin {
       floatingActionButton: FloatingActionButton(
         tooltip: strings(context).msgNewEvent,
         backgroundColor: orange,
-        elevation: 1,
+        elevation: Palette.elevationLow,
         foregroundColor: Colors.black,
         onPressed: () => edit(),
         child: const Icon(LucideIcons.plus),

@@ -34,7 +34,7 @@ fieldset {
   margin: 0;
 }
 label {
-  font-size: 14px;
+  font-size: var(--type-label);
   font-weight: 500;
 }
 label:not(.line) {

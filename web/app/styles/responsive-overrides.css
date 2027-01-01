@@ -40,7 +40,7 @@
     padding: 10px;
   }
   .settings-page header span {
-    font-size: 14px;
+    font-size: var(--type-label);
   }
   .check-grid .line {
     min-height: 40px;

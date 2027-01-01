@@ -1,3 +1,4 @@
+import '../palette.dart';
 import 'package:material_ui/material_ui.dart';
 import '../event_keywords.dart';
 
@@ -24,7 +25,7 @@ class EventArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(9),
+    borderRadius: BorderRadius.circular(Palette.radiusControl),
     child: SizedBox(
       width: banner ? double.infinity : 52,
       height: banner ? null : 40,

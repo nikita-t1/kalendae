@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
+  font-size: var(--type-body);
   margin-bottom: 4px;
 }
 .preferences h2 svg {
@@ -21,7 +21,7 @@
 }
 .preferences .row {
   justify-content: space-between;
-  font-size: 14px;
+  font-size: var(--type-label);
   flex-wrap: wrap;
 }
 .preferences output {
@@ -40,5 +40,5 @@
 }
 .check-grid .line {
   font-weight: 400;
-  font-size: 14px;
+  font-size: var(--type-label);
 }

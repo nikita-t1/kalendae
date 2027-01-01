@@ -6,4 +6,53 @@
   --rust: #c2410c;
   --pink: #be185d;
   --purple: #7e22ce;
+  --canvas: #f5f6fc;
+  --ink: #171a2c;
+  --surface: #ffffff;
+  --rail: #eef0fb;
+  --line: #dce0ef;
+  --muted: #51576d;
+  --focus: #3f51b5;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --radius-control: 9px;
+  --radius-card: 8px;
+  --type-label: 14px;
+  --type-body: 16px;
+  --type-title: 18px;
+  --elevation-low: 1;
+  --motion-short: 220ms;
+  --motion-page: 260ms;
+  --mix: 19%;
+}
+:root[data-theme='dark'],
+:root[data-theme='amoled'] {
+  color-scheme: dark;
+  --canvas: #13141a;
+  --rail: #191b25;
+  --surface: #202331;
+  --ink: #f5f6ff;
+  --muted: #bcc1d6;
+  --line: #43485e;
+  --focus: #b8c2ff;
+  --mix: 24%;
+}
+:root[data-theme='amoled'] {
+  --surface: #000000;
+  --canvas: #000000;
+  --rail: #000000;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+    --canvas: #13141a;
+    --rail: #191b25;
+    --surface: #202331;
+    --ink: #f5f6ff;
+    --muted: #bcc1d6;
+    --line: #43485e;
+    --focus: #b8c2ff;
+    --mix: 24%;
+  }
 }

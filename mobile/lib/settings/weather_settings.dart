@@ -76,7 +76,7 @@ class _WeatherSettingsState extends State<WeatherSettings> {
               child: Text(strings(context).msgTurnOff),
             ),
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Palette.spaceMd),
         TextField(
           controller: city,
           maxLength: 80,

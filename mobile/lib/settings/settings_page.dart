@@ -304,7 +304,7 @@ class _SettingsPage extends State<SettingsPage> {
             if (panel == Panel.export) ExportSettings(store: widget.store),
             if (panel == Panel.info) ...[
               Image.asset('assets/kalendae.png', height: 76),
-              const SizedBox(height: 12),
+              const SizedBox(height: Palette.spaceMd),
               Text(
                 'kalendae',
                 textAlign: TextAlign.center,

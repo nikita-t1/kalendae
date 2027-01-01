@@ -59,8 +59,14 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final theme = prefs.theme, lang = prefs.lang;
     const type = TextTheme(
-      titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-      headlineSmall: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+      titleLarge: TextStyle(
+        fontSize: Palette.typeTitle,
+        fontWeight: FontWeight.w600,
+      ),
+      headlineSmall: TextStyle(
+        fontSize: Palette.typeTitle,
+        fontWeight: FontWeight.w600,
+      ),
     );
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -72,7 +78,7 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
         fontFamily: "Roboto",
         textTheme: type,
         colorSchemeSeed: indigo,
-        scaffoldBackgroundColor: Colors.white,
+        scaffoldBackgroundColor: const Color(Palette.androidCanvas),
       ),
       darkTheme: ThemeData(
         fontFamily: "Roboto",
@@ -80,8 +86,8 @@ class _App extends State<Kalendae> with WidgetsBindingObserver {
         brightness: Brightness.dark,
         colorSchemeSeed: indigo,
         scaffoldBackgroundColor: theme == 'AMOLED'
-            ? Colors.black
-            : const Color(0xff171825),
+            ? const Color(Palette.amoledCanvas)
+            : const Color(Palette.androidDarkCanvas),
       ),
       themeMode: theme == 'system'
           ? ThemeMode.system
