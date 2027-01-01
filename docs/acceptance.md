@@ -1,0 +1,49 @@
+# Roadmap acceptance review
+
+The [definition of done](../AGENTS.md) applies to each row. This is the review queue, separate from [historical evidence](status.md). Recheck means an implementation exists and still needs acceptance against this list. Open means a known gap remains. Record evidence with each change before closing a row. Finish this review before new features.
+
+| ID | Initial review | Acceptance to verify |
+|---|---|---|
+| A1 | Open | Tailwind throughout application layouts, visible sidebar controls and no obsolete stylesheet overrides |
+| A2 | Open | Pinia owns shared account, calendar, sync and preference state |
+| A3 | Open | REST operations, request and response schemas, error examples and parity checks |
+| A4 | Open | Generated TypeScript methods replace handwritten endpoint calls |
+| A5 | Open | Generated typed Dart requests and responses with validated decoding |
+| B2 | Open | Future splits preserve exceptions and handle boundary cases |
+| B3 | Recheck | Calendar moves preserve UID, permissions and offline behavior |
+| B4 | Open | Visual recurrence configuration and round trips |
+| C1 | Recheck | Owner and local calendar edits |
+| C3 | Recheck | Owner WebCal creation, copy and revocation |
+| C4 | Open | Device-only and connected ICS import with native picker |
+| C5 | Recheck | Subscribe, refresh and remove external calendars |
+| C6 | Recheck | Regional holiday subscriptions |
+| C7 | Recheck | Inspect and revoke sessions |
+| C8 | Recheck | Issue and revoke DAV credentials |
+| C9 | Recheck | Household admin and denial cases |
+| C10 | Recheck | Agenda paging, recurrence, visibility and search |
+| D1 | Recheck | Deltas and changed authorization scope |
+| D2 | Open | Resumable, bounded database staging across pages |
+| D4 | Open | Editable recovery without disclosing revoked data |
+| D5 | Open | Localized, actionable status and accurate success times |
+| D6 | Recheck | Failure isolation and dependent ordering |
+| D7 | Recheck | Jitter, retry limits and reconnect |
+| D10 | Open | Automatic cross-device sync with deliberate overrides |
+| F2 | Recheck | Device identity, timestamps and session control |
+| G5 | Recheck | Import previews, exclusions and duplicate detection |
+| L1 | Open | Typed Drizzle queries and versioned, upgrade-tested migrations |
+| L2 | Open | Typed and validated API and persistence boundaries |
+| L3 | Recheck | CI lint and formatting |
+| L4 | Open | Localize runtime messages and accessible labels in both clients |
+| L5 | Open | Separate feature, presentation and orchestration responsibilities |
+| L6 | Open | Separate Nitro transport, services and persistence |
+| L7 | Open | Reusable controls used across existing forms |
+| L8 | Open | Shared theme, typography, spacing, shape, elevation and motion |
+| M5 | Recheck | Security log scope and retention |
+| N7 | Recheck | Conflict warnings and recurrence boundaries |
+| O2 | Hardware pending | Predictive back on Android |
+| O9 | Recheck | Troubleshooting entry points and actions |
+| P1 | Recheck | Admin dashboard and access controls |
+
+## Implementation evidence
+
+- **Workflow** Scoped instructions and review queue added. Historical completion labels require new evidence. Handoff checksums and 39 tracker rows verified.

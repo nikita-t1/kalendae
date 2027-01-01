@@ -430,3 +430,7 @@ The original browser script dismissed the new conflict warning and looked for an
 - Disposable PostgreSQL passed REST, DAV, access isolation and restart tests. Chromium passed LAN and offline suites.
 - Local Compose and Podman/Quadlet configuration checks passed, the latter after retry with runtime directory access. Handoff checksums passed.
 - Debug APK 0.1.0-alpha.5-dev code 63051932 passed signature and alignment checks with 92 illustrations and predictive back enabled. APK SHA-256 `d2c82820120ee2006cba9433d14ce9d10ff31268bc01d6e14b5a8b7aacf21dcb`. Installation, native picker and background execution on physical hardware remain unverified.
+
+## define acceptance checks and split project instructions
+
+Workflow Scoped instructions and review queue added. Historical completion labels require new evidence. Handoff checksums and 39 tracker rows verified.
