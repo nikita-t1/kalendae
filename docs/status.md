@@ -486,3 +486,7 @@ L5 Extracted the web toolbar, agenda, shared settings views and preference persi
 ## separate HTTP adapters, calendar services and persistence
 
 L6 Removed the mixed store module. Split credentials, request checks, permission checks, subscription downloads, session keys and journal writes. Routes delegate queries. Feature-specific parameterized queries stay with services. Added architecture tests and exercised REST, DAV and ICS. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## preserve calendar contrast on narrow screens
+
+Contrast A1 follow-up. Limit the light hover background to wide layouts. Capture the phone view after transitions finish and assert both selected and regular date contrast. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

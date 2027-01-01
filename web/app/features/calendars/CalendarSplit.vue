@@ -86,7 +86,7 @@ const begin = (e: TouchEvent) => {
           {{ days[i + 3]!.weekNumber }}
         </div>
         <div
-          class="cell cursor-pointer overflow-auto border-0 border-s border-t border-solid border-(--line) p-[4px] hover:bg-(--canvas) narrow:flex narrow:flex-col narrow:items-center narrow:border-0 narrow:p-0"
+          class="cell cursor-pointer overflow-auto border-0 border-s border-t border-solid border-(--line) p-[4px] wide:hover:bg-(--canvas) narrow:flex narrow:flex-col narrow:items-center narrow:border-0 narrow:p-0"
           :class="{
             weekend: prefs.weekends && d.weekday >= 6,
             outside: d.month !== day.month,
