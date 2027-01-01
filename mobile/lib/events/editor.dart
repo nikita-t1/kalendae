@@ -1,7 +1,8 @@
 import 'rule_builder.dart';
 import 'overlaps.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rrule/rrule.dart';
+import 'draft.dart';
+import 'overlap_dialog.dart';
 import 'package:timezone/timezone.dart' as tz;
 import '../dates.dart';
 import '../preferences.dart';
@@ -119,34 +120,21 @@ class _Editor extends State<Editor> {
 
   Future<void> save() async {
     try {
-      final fields = <String, dynamic>{
-        for (final k in values.keys) k: values[k]!.text.trim(),
-      };
-      if (fields['title'] == '' || !end.isAfter(start)) {
-        throw FormatException(strings(context).msgCheckTitleAndDates);
-      }
-      fields['start'] = all
-          ? iso(start)
-          : start.toIso8601String().substring(0, 19);
-      fields['end'] = all ? iso(end) : end.toIso8601String().substring(0, 19);
-      fields['zone'] = all
+      final zone = all
           ? ''
           : widget.event != null && widget.event!['start'].length != 10
-          ? widget.event!['zone']
+          ? widget.event!['zone'] as String
           : await deviceZone();
       if (!mounted) return;
-      if (rule != 'custom' && rules.containsKey(rule)) {
-        fields['rule'] = rule;
-      } else if (fields['rule'].isEmpty) {
-        throw FormatException(strings(context).msgEnterARepeatRule);
-      }
-      if (fields['rule'] != '') {
-        RecurrenceRule.fromString("RRULE:${fields['rule']}");
-      }
-      if (reminders.any((n) => n < 0 || n > 525600) || reminders.length > 8) {
-        throw FormatException(strings(context).invalidReminder);
-      }
-      fields['reminders'] = reminders;
+      final fields = buildEventFields(
+        text: {for (final entry in values.entries) entry.key: entry.value.text},
+        start: start,
+        end: end,
+        allDay: all,
+        zone: zone,
+        reminders: reminders,
+        preset: rule != 'custom' && rules.containsKey(rule) ? rule : null,
+      );
       if (!existing ||
           boundary != null ||
           [
@@ -161,36 +149,12 @@ class _Editor extends State<Editor> {
           boundary ?? (existing ? widget.day : start),
         );
         if (matches.isNotEmpty) {
-          final l = strings(context);
-          final format = MaterialLocalizations.of(context);
-          final proceed = await showDialog<bool>(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              scrollable: true,
-              title: Text('${l.overlapTitle} · ${matches.length}'),
-              content: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final match in matches.take(5))
-                    Text(
-                      '${format.formatMediumDate(match.at)} · ${format.formatTimeOfDay(TimeOfDay.fromDateTime(match.at))} · ${match.title}',
-                    ),
-                  if (fields['rule'] != '') Text(l.overlapYear),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(l.msgCancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(l.saveAnyway),
-                ),
-              ],
-            ),
+          final confirmed = await confirmOverlap(
+            context,
+            matches,
+            recurring: fields['rule'] != '',
           );
-          if (proceed != true || !mounted) return;
+          if (!mounted || !confirmed) return;
         }
       }
       if (reminders.isNotEmpty) await Reminders.permission();
@@ -215,6 +179,16 @@ class _Editor extends State<Editor> {
         );
       }
       if (mounted) Navigator.pop(context);
+    } on DraftError catch (e) {
+      if (!mounted) return;
+      final l = strings(context);
+      setState(
+        () => error = switch (e) {
+          DraftError.titleOrDates => l.msgCheckTitleAndDates,
+          DraftError.rule => l.msgEnterARepeatRule,
+          DraftError.reminder => l.invalidReminder,
+        },
+      );
     } catch (e) {
       if (mounted) setState(() => error = failureLabel(context, e));
     }

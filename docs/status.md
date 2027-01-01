@@ -478,3 +478,7 @@ L2 Generate runtime Zod response checks, type Dexie snapshots and queued edits, 
 ## version PostgreSQL upgrades and use typed Drizzle queries
 
 L1 Tested empty startup, versions 1 through 7 with retained account and event data, repeat startup, unsupported history and failed upgrade rollback. Converted account, household, calendar, history, activity and access queries. Specialized parameterized SQL remains. Added CI coverage. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## separate calendar views, draft rules and offline replay
+
+L5 Extracted the web toolbar, agenda, shared settings views and preference persistence. Separated Flutter draft validation, conflict confirmation and ordered queue replay. Tested search focus, civil ends, reminders, rule validation and retry behavior. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.

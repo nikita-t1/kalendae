@@ -65,10 +65,7 @@ function submitPassword(event: Event) {
 </script>
 
 <template>
-  <section
-    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
-    v-if="user"
-  >
+  <SettingsPanel v-if="user">
     <h2><UserRound />{{ t('msgProfile') }}</h2>
     <div class="row flex flex-wrap items-center justify-between gap-[10px]">
       <b
@@ -140,5 +137,5 @@ function submitPassword(event: Event) {
       <ActionButton :busy="busy">{{ t('msgChangePassword') }}</ActionButton>
       <FormNotice :message="passwordMessage" />
     </form>
-  </section>
+  </SettingsPanel>
 </template>

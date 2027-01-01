@@ -4,9 +4,7 @@ const { prefs, t } = usePreferences()
 </script>
 
 <template>
-  <section
-    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
-  >
+  <SettingsPanel>
     <h2><Palette />{{ t('msgAppearanceRegion') }}</h2>
     <div class="pair grid grid-cols-2 gap-[10px] narrow:grid-cols-1">
       <SelectField :label="t('msgLanguage')" v-model="prefs.lang">
@@ -33,5 +31,5 @@ const { prefs, t } = usePreferences()
     </SelectField>
     <CheckField v-model="prefs.sun">{{ t('msgStartWeekOnSunday') }}</CheckField>
     <CheckField v-model="prefs.ampm">{{ t('msg12HourClock') }}</CheckField>
-  </section>
+  </SettingsPanel>
 </template>

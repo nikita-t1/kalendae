@@ -52,9 +52,7 @@ const { writable } = useCalendars()
 </script>
 
 <template>
-  <section
-    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
-  >
+  <SettingsPanel>
     <h2><CalendarPlus />{{ t('msgNewEvents') }}</h2>
     <SelectField
       :label="t('msgDefaultCalendar')"
@@ -95,5 +93,5 @@ const { writable } = useCalendars()
     </ActionButton>
     <p v-if="error" role="alert">{{ error }}</p>
     <p v-else-if="saved" role="status">{{ t('defaultsOk') }}</p>
-  </section>
+  </SettingsPanel>
 </template>

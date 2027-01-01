@@ -34,7 +34,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 | L2 | Implemented | Typed and validated API and persistence boundaries |
 | L3 | Recheck | CI lint and formatting |
 | L4 | Implemented | Localize runtime messages and accessible labels in both clients |
-| L5 | Open | Separate feature, presentation and orchestration responsibilities |
+| L5 | Implemented | Separate feature, presentation and orchestration responsibilities |
 | L6 | Open | Separate Nitro transport, services and persistence |
 | L7 | Implemented | Reusable controls used across existing forms |
 | L8 | Implemented | Shared theme, typography, spacing, shape, elevation and motion |
@@ -69,3 +69,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **L2** Generate runtime Zod response checks, type Dexie snapshots and queued edits, narrow SQL rows, and isolate malformed Drift operations. Added negative tests for invalid pages and queued edits. Stored JSON still supports the local-only calendar format. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.
 
 - **L1** Tested empty startup, versions 1 through 7 with retained account and event data, repeat startup, unsupported history and failed upgrade rollback. Converted account, household, calendar, history, activity and access queries. Specialized parameterized SQL remains. Added CI coverage. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **L5** Extracted the web toolbar, agenda, shared settings views and preference persistence. Separated Flutter draft validation, conflict confirmation and ordered queue replay. Tested search focus, civil ends, reminders, rule validation and retry behavior. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed. Disposable service, restart, live Flutter and browser suites passed.

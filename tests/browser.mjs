@@ -25,6 +25,12 @@ try {
   await p.locator('input[type=password]').fill('test-password-only')
   await p.getByText('Sign in', { exact: true }).last().click()
   await p.locator('.new').waitFor()
+  await p.keyboard.press('Control+k')
+  assert.equal(await p.locator('header .search input').evaluate(input=>document.activeElement===input),true)
+  await p.locator('header .search input').fill('unique search fixture')
+  await p.locator('.listing').waitFor()
+  await p.locator('header .search button').click()
+  await p.locator('.listing').waitFor({state:'hidden'})
   const rail = p.locator('aside')
   const toggle = rail.getByRole('button', { name: 'Toggle sidebar' })
   const width = async () => (await rail.boundingBox()).width

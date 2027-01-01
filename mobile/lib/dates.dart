@@ -1,6 +1,6 @@
 import 'package:rrule/rrule.dart';
 import 'package:timezone/timezone.dart' as tz;
-import 'store.dart';
+import 'data/json.dart';
 
 DateTime date(DateTime d, [int offset = 0]) =>
     DateTime(d.year, d.month, d.day + offset);

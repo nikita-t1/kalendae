@@ -1,5 +1,5 @@
 import '../dates.dart';
-import '../store.dart';
+import '../data/json.dart';
 
 typedef Conflict = ({String title, DateTime at});
 

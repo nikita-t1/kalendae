@@ -32,7 +32,7 @@ REST handlers live in `web/server/api/v1/`. Other routes, middleware and shared 
 ## Source and build decisions
 
 - Nuxt uses Vue feature components, Pinia stores for calendar snapshots, account, sync and preferences, Vue I18n and Tailwind layouts with shared base rules, generated theme values and calendar-specific state selectors. Flutter uses ARB catalogs with generated localizations. Both ship English and German.
-- The [OpenAPI document](../web/public/openapi.json) defines the REST operations. Generated TypeScript and Dart clients call the existing transports. Some callers still use the transports directly. Dart uses JSON maps for wire payloads. The [operations guide](operations.md) describes regeneration.
+- The [OpenAPI document](../web/public/openapi.json) defines the REST operations. Generated TypeScript and Dart clients call the existing transports. The generated web client checks responses with Zod. Dart uses typed request and response models, with JSON at the storage and domain boundaries. The [operations guide](operations.md) describes regeneration.
 - Nitro handlers delegate to services in `web/server/services/` and shared utilities. The [Drizzle schema](../web/server/database/schema.ts) describes the database and relations.
 - Drizzle query builders handle account, calendar, preference, activity and access queries. Parameterized SQL remains for locks, journal writes, authorization predicates and other specialized queries. [Forward migrations](../web/server/database/migrations.ts) run in order under the write lock, in one transaction. Existing version receipts are preserved. A newer or incomplete history prevents startup.
 - web/shared/calendar.ts handles ICS and calendar calculations for the browser and server using ical.js and Luxon. The build prepares zone definitions with web/zones.mjs. Flutter has separate date logic in mobile/lib/dates.dart. Test both against the same recurrence examples.
@@ -88,13 +88,13 @@ The process cache holds at most 256 entries. A result is reusable for one hour. 
 
 ## Web view ownership
 
-`web/app/app.vue` coordinates routing, selection and dialogs. Components own their form drafts and report actions to their parent. The settings view selects individual panels from `web/app/features/settings`. The app provides one preferences context to those descendants. Composables group agenda queries, access management, browser notifications and calendar lookups. The repository remains responsible for snapshots and offline replay.
+`web/app/app.vue` coordinates routing, selection and dialogs. Components own their form drafts and report actions to their parent. The settings view selects individual panels from `web/app/features/settings`. The app provides one preferences context to those descendants. Composables group agenda queries, access management, browser notifications and calendar lookups. CalendarToolbar and AgendaList render controls and search results. The useAccountPreferences composable handles preference persistence. The repository remains responsible for snapshots and offline replay.
 
 ## Flutter view ownership
 
 `mobile/lib/main.dart` contains startup and the Android background entry point. The app widget owns lifecycle refresh and theme selection. The planner owns selection, page controllers and collapse animation. Its model handles appointment queries, search and week layout. Grid, agenda and drawer widgets receive the data and callbacks they use. Settings pages share the serialized preference writer, while profile, export and weather panels own their transient state.
 
-The store coordinates login, foreground refresh, background replay and user actions. The HTTP transport and origin checks live in `mobile/lib/data/api.dart`. The Drift cache in `mobile/lib/data/cache.dart` returns ordered edits and atomically reconciles completed sequences with the new snapshot if the database version still matches. Neither foreground nor headless sync maintains a separate SQL implementation.
+The store coordinates login, foreground refresh, background replay and user actions. The event editor delegates field validation to `events/draft.dart` and confirmation to `events/overlap_dialog.dart`. The two sync entry points share ordered replay and redaction in `data/replay.dart`. The HTTP transport and origin checks live in `mobile/lib/data/api.dart`. The Drift cache in `mobile/lib/data/cache.dart` returns ordered edits and atomically reconciles completed sequences with the new snapshot if the database version still matches. Neither foreground nor headless sync maintains a separate SQL implementation.
 
 ## Event illustrations
 

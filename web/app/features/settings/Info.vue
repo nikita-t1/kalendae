@@ -6,37 +6,25 @@ const { builtAt: buildDate, revision } = useRuntimeConfig().public
 </script>
 
 <template>
-  <section
-    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px] about text-center"
-  >
+  <SettingsPanel class="about text-center">
     <h2><Info />Info</h2>
     <img class="self-center" src="/icon.svg" width="72" height="72" alt="" />
     <h3>kalendae</h3>
     <p>
       {{ t('msgASelfHostedCalendarForYourHousehold') }}
     </p>
-    <div
-      class="row data-row flex flex-wrap items-center justify-between gap-[10px] border-t border-solid border-(--line) pt-[10px] [overflow-wrap:anywhere] max-[1061px]:gap-[6px]"
-    >
-      Version <code>0.1.0-alpha.5-dev</code>
-    </div>
-    <div
-      class="row data-row flex flex-wrap items-center justify-between gap-[10px] border-t border-solid border-(--line) pt-[10px] [overflow-wrap:anywhere] max-[1061px]:gap-[6px]"
-    >
+    <SettingsRow> Version <code>0.1.0-alpha.5-dev</code> </SettingsRow>
+    <SettingsRow>
       {{ t('msgBuilt') }}
       <span>
         {{ new Date(buildDate).toLocaleString(prefs.lang) }}
         <code v-if="revision"> · {{ revision }}</code>
       </span>
-    </div>
-    <div
-      class="row data-row flex flex-wrap items-center justify-between gap-[10px] border-t border-solid border-(--line) pt-[10px] [overflow-wrap:anywhere] max-[1061px]:gap-[6px]"
-    >
+    </SettingsRow>
+    <SettingsRow>
       Server <span>{{ server }}</span>
-    </div>
-    <div
-      class="row data-row flex flex-wrap items-center justify-between gap-[10px] border-t border-solid border-(--line) pt-[10px] [overflow-wrap:anywhere] max-[1061px]:gap-[6px]"
-    >
+    </SettingsRow>
+    <SettingsRow>
       {{ t('msgLicense') }}
       <a
         href="https://www.gnu.org/licenses/agpl-3.0.html"
@@ -44,7 +32,7 @@ const { builtAt: buildDate, revision } = useRuntimeConfig().public
         target="_blank"
         >AGPL-3.0-or-later</a
       >
-    </div>
+    </SettingsRow>
     <details class="text-left">
       <summary class="cursor-pointer text-[var(--focus)]">
         {{ t('msgQuickGuide') }}
@@ -53,5 +41,5 @@ const { builtAt: buildDate, revision } = useRuntimeConfig().public
         {{ t('msgSelectADayAndPressNToAdd') }}
       </p>
     </details>
-  </section>
+  </SettingsPanel>
 </template>
