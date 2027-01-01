@@ -37,12 +37,15 @@ function toggleCalendar(id: string) {
 </script>
 
 <template>
-  <aside v-if="state">
-    <h1>
+  <aside
+    class="flex flex-col overflow-auto bg-(--rail) px-[10px] py-[14px] gap-[3px] tablet:px-[7px] tablet:py-[15px] narrow:hidden [&_span]:truncate [&_button]:min-h-[36px] [&_button]:justify-start [&_button]:px-[9px] [&_button]:py-[7px] [&_button]:text-(--muted)"
+    v-if="state"
+  >
+    <h1 class="mb-[12px] px-[9px] text-[21px] tablet:text-[19px]">
       <img src="/icon.svg" alt="" width="26" height="26" /><span>kalendae</span>
     </h1>
     <button
-      class="primary new"
+      class="primary new mb-[7px] text-white!"
       @click="emit('create')"
       :title="t('msgNewEvent')"
     >
@@ -71,16 +74,25 @@ function toggleCalendar(id: string) {
         "
       /><span>{{ label }}</span>
     </button>
-    <button class="group" @click="emit('manage')" aria-label="Add calendar">
+    <button
+      class="group mt-[20px] justify-between! text-[12px] font-semibold tracking-[0.7px] uppercase"
+      @click="emit('manage')"
+      aria-label="Add calendar"
+    >
       <span>{{ t('msgMyCalendars') }}</span><Plus />
     </button>
-    <div v-for="c in calendarList" :key="c.id" class="row">
+    <div
+      v-for="c in calendarList"
+      :key="c.id"
+      class="row flex flex-nowrap items-center justify-between [&>button:first-child]:flex-1"
+    >
       <button
         :aria-pressed="!prefs.hidden.includes(c.id)"
         :title="c.name"
         @click="toggleCalendar(c.id)"
       >
         <i
+          class="grid size-[18px] shrink-0 place-items-center rounded-[5px] border border-solid border-[#8790aa44] [&_svg]:w-[14px] [&_svg]:stroke-3 [&_svg]:text-white"
           :style="{
             background: prefs.hidden.includes(c.id) ? 'transparent' : c.color,
           }"
@@ -88,14 +100,16 @@ function toggleCalendar(id: string) {
         ><span>{{ c.name }}</span>
       </button>
       <button
-        class="more"
+        class="more p-[5px]! opacity-45 hover:opacity-100 [&_svg]:w-[16px]"
         :title="t('msgEditCalendar')"
         @click="emit('manage', c)"
       >
         <Settings2 />
       </button>
     </div>
-    <footer>
+    <footer
+      class="mt-auto pt-[24px] [&>button]:w-full [&>button:last-child]:font-semibold [&>button:last-child]:text-(--ink) [&_svg:last-child:not(:first-child)]:ml-auto"
+    >
       <button
         v-if="state.user.admin"
         :title="labels.admin"
@@ -122,7 +136,7 @@ function toggleCalendar(id: string) {
       </button>
       <button
         @click="collapsed = !collapsed"
-        class="sidebar-toggle"
+        class="sidebar-toggle narrow:hidden"
         aria-label="Toggle sidebar"
       >
         <PanelLeft /><span>{{ t('msgCollapse') }}</span>
@@ -134,7 +148,7 @@ function toggleCalendar(id: string) {
         :title="labels.settings"
       >
         <b
-          class="avatar"
+          class="avatar grid size-[30px] place-items-center rounded-full bg-[#ffdcb3] text-[#4f3313]"
           :style="{
             backgroundColor: state.user.avatarColor,
             color: state.user.avatarColor ? 'white' : undefined,

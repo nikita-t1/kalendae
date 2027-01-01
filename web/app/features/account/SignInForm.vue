@@ -17,8 +17,8 @@ function signIn() {
 </script>
 
 <template>
-  <main class="welcome">
-    <form class="box" @submit.prevent="signIn">
+  <main class="welcome grid min-h-dvh place-items-center p-[14px]">
+    <form class="box max-w-[390px] [&>h1]:mb-[16px]" @submit.prevent="signIn">
       <h1><img src="/icon.svg" alt="" width="30" height="30" /> kalendae</h1>
       <h2>
         {{ setup ? t('msgCreateAdministrator') : t('msgSignIn') }}

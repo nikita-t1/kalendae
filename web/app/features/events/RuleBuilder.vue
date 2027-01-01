@@ -23,7 +23,7 @@ function apply() {
 <template>
   <details>
     <summary>{{ t('msgBuildARule') }}</summary>
-    <div class="pair">
+    <div class="pair grid grid-cols-2 gap-[10px] narrow:grid-cols-1">
       <label
         >{{ t('msgEvery')
         }}<input type="number" min="1" max="1000" v-model.number="interval"
@@ -37,7 +37,10 @@ function apply() {
         <option :value="true">{{ t('msgMonths') }}</option>
       </select>
     </div>
-    <div v-if="monthly" class="pair">
+    <div
+      v-if="monthly"
+      class="pair grid grid-cols-2 gap-[10px] narrow:grid-cols-1"
+    >
       <select :aria-label="t('msgPosition')" v-model="ordinal">
         <option :value="-1">{{ t('msgLast') }}</option>
         <option :key="i" v-for="i in 4" :value="i">{{ i }}.</option>
@@ -49,7 +52,10 @@ function apply() {
       </select>
     </div>
     <div v-else class="flex flex-wrap gap-2">
-      <label class="line" :key="code" v-for="code in codes"
+      <label
+        class="line flex cursor-pointer items-center gap-[10px] min-h-[32px]"
+        :key="code"
+        v-for="code in codes"
         ><input type="checkbox" v-model="days" :value="code" />{{
           label(code)
         }}</label

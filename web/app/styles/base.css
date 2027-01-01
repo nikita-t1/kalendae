@@ -24,14 +24,7 @@ select {
   min-width: 0;
 }
 button,
-.row,
-header,
-.heading,
-.search,
-h1,
-.line,
-.card p,
-em {
+h1 {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -84,8 +77,7 @@ h3 {
 }
 input:not([type='checkbox']),
 textarea,
-select,
-.search {
+select {
   padding: 9px 11px;
   background: var(--surface);
   width: 100%;
@@ -118,4 +110,139 @@ kbd {
       background-color var(--motion-short),
       color var(--motion-short);
   }
+}
+
+.box,
+dialog {
+  color: var(--ink);
+  background: var(--surface);
+  padding: 30px;
+  width: min(94vw, 490px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 70px #171a2c18;
+}
+.box {
+  max-width: 390px;
+}
+.box h1 {
+  margin-bottom: 16px;
+}
+form,
+fieldset,
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+fieldset {
+  padding: 0;
+  min-width: 0;
+  border: none;
+  margin: 0;
+}
+label {
+  font-size: var(--type-label);
+  font-weight: 500;
+}
+label:not(.line) {
+  display: grid;
+  gap: 5px;
+}
+label input,
+label select {
+  font-weight: 400;
+}
+dialog {
+  max-height: 92dvh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #11132c65;
+}
+.x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+output {
+  position: sticky;
+  bottom: 0;
+  word-break: break-all;
+  background: var(--rail);
+  padding: 14px;
+  user-select: all;
+  border-radius: 12px;
+}
+[role='alert'],
+.danger {
+  color: #c03942;
+}
+a {
+  color: var(--focus);
+}
+.preferences h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--type-body);
+  margin-bottom: 4px;
+}
+.preferences h2 svg {
+  color: var(--focus);
+  width: 19px;
+  height: 19px;
+}
+.preferences h3 {
+  margin-top: 0;
+  font-size: 15px;
+}
+.preferences section button:not(.primary) {
+  border: 1px solid var(--line);
+  color: var(--focus);
+  font-weight: 550;
+}
+.preferences .row {
+  justify-content: space-between;
+  font-size: var(--type-label);
+  flex-wrap: wrap;
+}
+.preferences output {
+  position: static;
+}
+.line input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--brand);
+  flex-shrink: 0;
+}
+.check-grid .line {
+  font-weight: 400;
+  font-size: var(--type-label);
+}
+.preferences nav button {
+  border: none;
+  justify-content: flex-start;
+  font-weight: 450;
+  color: var(--muted);
+  border-radius: 6px;
+}
+.preferences nav button[aria-current] {
+  background: color-mix(in srgb, var(--focus) 11%, transparent);
+  color: var(--focus);
+}
+.data-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+dialog form fieldset > .row {
+  position: sticky;
+  bottom: -1px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  flex-wrap: wrap;
+  box-shadow: 0 18px 0 2px var(--surface);
 }

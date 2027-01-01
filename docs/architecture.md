@@ -31,7 +31,7 @@ REST handlers live in `web/server/api/v1/`. Other routes, middleware and shared 
 
 ## Source and build decisions
 
-- Nuxt uses Vue feature components, a Pinia preference store, Vue I18n and a mix of Tailwind utilities and existing CSS. Flutter uses ARB catalogs with generated localizations. Both ship English and German.
+- Nuxt uses Vue feature components, a Pinia preference store, Vue I18n and Tailwind layouts with shared base rules, generated theme values and calendar-specific state selectors. Flutter uses ARB catalogs with generated localizations. Both ship English and German.
 - The [OpenAPI document](../web/public/openapi.json) defines the REST operations. Generated TypeScript and Dart clients call the existing transports. Some callers still use the transports directly. Dart uses JSON maps for wire payloads. The [operations guide](operations.md) describes regeneration.
 - Nitro handlers delegate to services in `web/server/services/` and shared utilities. The [Drizzle schema](../web/server/database/schema.ts) describes the database and relations.
 - The server uses Drizzle with parameterized SQL and an initial idempotent schema in web/server/utils/store.ts. Existing installations require tested, forward-only versioned migrations before schema changes. The migration markers alone do not provide an upgrade path.

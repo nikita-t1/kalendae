@@ -446,3 +446,7 @@ L8 Generated CSS and Dart tokens with parity test, including themes, spacing, ty
 ## use shared controls across feature forms
 
 L7 Shared buttons, labelled inputs, typed selects, checkboxes, notices and native dialogs cover forms across account, settings, event, admin and calendar views. Specialized file, date, multi-value and navigation controls retain native semantics. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+## migrate application layouts to Tailwind utilities
+
+A1 Migrated shell, calendar, account, forms, settings and narrow layouts. Removed eight redundant stylesheets. Global defaults, palette and calendar state rules remain. Added grid checks for desktop and tablet. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

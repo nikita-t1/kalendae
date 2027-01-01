@@ -19,7 +19,10 @@ function createAccount() {
 </script>
 
 <template>
-  <section v-if="state">
+  <section
+    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
+    v-if="state"
+  >
     <h2><Users />{{ t('msgHousehold') }}</h2>
     <template v-if="state.user.admin"
       ><h3>{{ t('msgNewAccount') }}</h3>

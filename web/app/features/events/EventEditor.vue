@@ -199,12 +199,13 @@ function showHistory() {
           {{ c.name }}
         </option>
       </SelectField>
-      <label class="line"
+      <label
+        class="line flex cursor-pointer items-center gap-[10px] min-h-[32px]"
         ><input type="checkbox" v-model="allDay" @change="toggleDay" />{{
           t('msgAllDay')
         }}</label
       >
-      <div class="pair">
+      <div class="pair grid grid-cols-2 gap-[10px] narrow:grid-cols-1">
         <label
           >{{ t('msgStart')
           }}<input
@@ -238,7 +239,8 @@ function showHistory() {
       <template
         v-if="original?.rule && original.calendarId === draft.calendarId"
       >
-        <label class="line"
+        <label
+          class="line flex cursor-pointer items-center gap-[10px] min-h-[32px]"
           ><input type="checkbox" v-model="future" />{{
             t('msgThisAndFutureOccurrences')
           }}</label
@@ -257,7 +259,7 @@ function showHistory() {
         >{{ t('msgNotes') }}<textarea v-model="draft.notes"></textarea>
       </label>
       <label>URL<input type="url" v-model="draft.url" /></label>
-      <div class="row">
+      <div class="row flex flex-wrap items-center justify-between gap-[10px]">
         <ActionButton primary :disabled="busy">
           {{ t('msgSave') }}
         </ActionButton>

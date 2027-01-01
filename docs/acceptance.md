@@ -4,7 +4,7 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 
 | ID | Initial review | Acceptance to verify |
 |---|---|---|
-| A1 | Open | Tailwind throughout application layouts, visible sidebar controls and no obsolete stylesheet overrides |
+| A1 | Implemented | Tailwind throughout application layouts, visible sidebar controls and no obsolete stylesheet overrides |
 | A2 | Open | Pinia owns shared account, calendar, sync and preference state |
 | A3 | Open | REST operations, request and response schemas, error examples and parity checks |
 | A4 | Open | Generated TypeScript methods replace handwritten endpoint calls |
@@ -53,3 +53,5 @@ The [definition of done](../AGENTS.md) applies to each row. This is the review q
 - **L8** Generated CSS and Dart tokens with parity test, including themes, spacing, type, shape, motion and elevation. Platform canvas values remain distinct. Web typecheck, lint, tests, production build, Flutter analysis and host tests passed.
 
 - **L7** Shared buttons, labelled inputs, typed selects, checkboxes, notices and native dialogs cover forms across account, settings, event, admin and calendar views. Specialized file, date, multi-value and navigation controls retain native semantics. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.
+
+- **A1** Migrated shell, calendar, account, forms, settings and narrow layouts. Removed eight redundant stylesheets. Global defaults, palette and calendar state rules remain. Added grid checks for desktop and tablet. Web typecheck, lint, tests and build passed. Disposable service, restart, live Flutter and browser suites passed.

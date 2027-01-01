@@ -21,7 +21,11 @@ function label(m: number) {
       {{ t('msgReminders') }}
     </legend>
     <div class="check-grid grid grid-cols-2 gap-x-[6px] gap-y-[2px]">
-      <label v-for="m in choices" :key="m" class="line">
+      <label
+        v-for="m in choices"
+        :key="m"
+        class="line flex cursor-pointer items-center gap-[10px] min-h-[32px]"
+      >
         <input
           type="checkbox"
           v-model="selected"

@@ -62,11 +62,14 @@ function submitPassword(event: Event) {
 </script>
 
 <template>
-  <section v-if="state">
+  <section
+    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
+    v-if="state"
+  >
     <h2><UserRound />{{ t('msgProfile') }}</h2>
-    <div class="row">
+    <div class="row flex flex-wrap items-center justify-between gap-[10px]">
       <b
-        class="avatar"
+        class="avatar grid size-[30px] place-items-center rounded-full bg-[#ffdcb3] text-[#4f3313]"
         :style="{ backgroundColor: avatarColor, color: 'white' }"
         >{{
           Array.from(displayName.trim() || state.user.name)[0]?.toUpperCase()

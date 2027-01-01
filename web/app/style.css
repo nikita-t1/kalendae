@@ -1,15 +1,9 @@
 @import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' source('./');
-
-/* Keep the cascade in this order across desktop and phone layouts. */
 @import './styles/palette.css';
-@import './styles/base.css';
-@import './styles/shell.css';
+@import './styles/base.css' layer(base);
+@import 'tailwindcss/utilities.css' source('./');
 @import './styles/calendar.css';
-@import './styles/forms.css';
-@import './styles/responsive.css';
-@import './styles/settings-layout.css';
-@import './styles/calendar-details.css';
-@import './styles/settings-controls.css';
-@import './styles/responsive-overrides.css';
-@import './styles/dialog-actions.css';
+
+@custom-variant narrow (@media (width < 861px));
+@custom-variant wide (@media (width >= 861px));
+@custom-variant tablet (@media (861px <= width <= 1150px));

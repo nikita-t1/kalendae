@@ -5,12 +5,18 @@ const { calendarList } = useCalendars()
 </script>
 
 <template>
-  <section>
+  <section
+    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
+  >
     <h2><Download />{{ t('msgExportCalendars') }}</h2>
     <p>
       {{ t('msgDownloadTheLastSyncedVersionAsAnICalendar') }}
     </p>
-    <div class="row data-row" v-for="c in calendarList" :key="c.id">
+    <div
+      class="row data-row flex flex-wrap items-center justify-between gap-[10px] border-t border-solid border-(--line) pt-[10px] [overflow-wrap:anywhere] max-[1061px]:gap-[6px]"
+      v-for="c in calendarList"
+      :key="c.id"
+    >
       <span>{{ c.name }}</span>
       <a :href="'/api/v1/export?id=' + c.id" :download="c.name + '.ics'"
         ><Download /> .ics</a

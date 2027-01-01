@@ -39,7 +39,9 @@ const { writable } = useCalendars()
 </script>
 
 <template>
-  <section>
+  <section
+    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
+  >
     <h2><CalendarPlus />{{ t('msgNewEvents') }}</h2>
     <SelectField
       :label="t('msgDefaultCalendar')"
@@ -52,7 +54,7 @@ const { writable } = useCalendars()
         {{ c.name }}
       </option>
     </SelectField>
-    <div class="pair">
+    <div class="pair grid grid-cols-2 gap-[10px] narrow:grid-cols-1">
       <SelectField :label="t('msgStartTime')" v-model="prefs.hour">
         <option :key="i" v-for="i in 24" :value="i - 1">
           {{ String(i - 1).padStart(2, '0') }}:00

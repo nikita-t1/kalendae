@@ -232,8 +232,16 @@ function dismissInbox() {
     v-model="setup"
     :server-error="error"
   />
-  <div v-else class="shell" :class="{ collapsed, drawer }">
-    <div v-if="drawer" class="shade" @click="drawer = false"></div>
+  <div
+    v-else
+    class="shell grid h-dvh grid-cols-[clamp(202px,15.5vw,252px)_minmax(0,1fr)] tablet:grid-cols-[181px_minmax(0,1fr)] narrow:block narrow:bg-(--brand)"
+    :class="{ collapsed, drawer }"
+  >
+    <div
+      v-if="drawer"
+      class="shade narrow:fixed narrow:inset-0 narrow:z-4 narrow:bg-black/40"
+      @click="drawer = false"
+    ></div>
     <CalendarSidebar
       v-model="collapsed"
       :view="view"
@@ -253,26 +261,47 @@ function dismissInbox() {
       :labels="labels"
       @back="goto('calendar')"
     />
-    <section v-else class="workspace">
-      <header>
-        <button class="phone" @click="drawer = true" aria-label="Menu">
+    <section
+      v-else
+      class="workspace flex min-h-0 min-w-0 flex-col px-[14px] pb-[14px] tablet:px-[10px] tablet:pb-[12px] narrow:h-full narrow:p-0"
+    >
+      <header
+        class="flex shrink-0 items-center h-[clamp(56px,7vh,66px)] gap-[10px] tablet:gap-[7px] narrow:h-[62px] narrow:gap-[4px] narrow:px-[10px] narrow:py-[6px] narrow:text-white"
+      >
+        <button
+          class="phone hidden narrow:flex"
+          @click="drawer = true"
+          aria-label="Menu"
+        >
           <Menu />
         </button>
         <button
-          class="nav"
+          class="nav border border-solid border-(--line) bg-(--surface) p-[8px] text-(--focus) narrow:hidden"
           aria-label="Previous month"
           @click="shift(-1, true)"
         >
           <ChevronLeft />
         </button>
         <h1>{{ day.toFormat('LLLL yyyy') }}</h1>
-        <button class="nav" aria-label="Next month" @click="shift(1, true)">
+        <button
+          class="nav border border-solid border-(--line) bg-(--surface) p-[8px] text-(--focus) narrow:hidden"
+          aria-label="Next month"
+          @click="shift(1, true)"
+        >
           <ChevronRight />
         </button>
-        <button class="today" @click="today" aria-label="Today">
-          <span>{{ t('msgToday') }}</span><CalendarCheck class="phone" />
+        <button
+          class="today rounded-[20px] border border-solid border-(--line) bg-(--surface) px-[17px] py-[7px] text-(--focus) narrow:border-none narrow:bg-transparent narrow:p-[8px] narrow:text-white narrow:[&>span]:hidden"
+          @click="today"
+          aria-label="Today"
+        >
+          <span>{{ t('msgToday') }}</span><CalendarCheck
+            class="phone hidden narrow:flex"
+          />
         </button>
-        <div class="search">
+        <div
+          class="search ml-auto flex w-[min(32%,390px)] items-center gap-[10px] rounded-(--radius-control) border border-solid border-[#919ab4] bg-(--surface) px-[10px] text-(--muted) narrow:hidden [&>input]:border-none [&>input]:bg-transparent [&>input]:pl-0 [&>button]:p-[2px]"
+        >
           <Search /><input
             ref="search"
             v-model="query"
@@ -280,18 +309,21 @@ function dismissInbox() {
           /><button v-if="query" @click="query = ''"><X /></button
           ><kbd v-else>⌘ K</kbd>
         </div>
-        <button @click="week = !week" class="desktop">
+        <button @click="week = !week" class="desktop narrow:hidden">
           <Settings2 />{{ week ? t('msgMonth') : t('msgWeek') }}
         </button>
         <button
-          class="phone"
+          class="phone hidden narrow:flex"
           @click="goto(view === 'agenda' ? 'calendar' : 'agenda')"
           aria-label="Agenda"
         >
           <CalendarRange />
         </button>
       </header>
-      <div v-if="view === 'trash' || agenda" class="listing">
+      <div
+        v-if="view === 'trash' || agenda"
+        class="listing overflow-auto rounded-[16px] bg-(--surface) p-[22px] narrow:flex-1 narrow:touch-pan-y narrow:rounded-b-none narrow:px-[17px] narrow:pt-[18px] narrow:pb-[94px] [&>h2]:mb-[16px] [&>button]:w-full [&>button]:justify-start [&>button]:flex-wrap [&>button]:border-b [&>button]:border-solid [&>button]:border-(--line) [&>button]:p-(--space-lg) [&_.row_button]:text-(--focus)"
+      >
         <h2>
           {{
             view === 'trash' ? t('msgTrash30Days') : t('msgAgendaNext12Months')
@@ -299,12 +331,16 @@ function dismissInbox() {
         </h2>
         <input
           v-model="query"
-          class="phone"
+          class="phone hidden narrow:flex"
           type="search"
           :placeholder="t('msgSearchEvents')"
         />
         <template v-if="view === 'trash'"
-          ><div class="row" v-for="e in deleted" :key="e.id">
+          ><div
+            class="row flex flex-wrap items-center justify-between gap-[10px]"
+            v-for="e in deleted"
+            :key="e.id"
+          >
             <strong>{{ e.title }}</strong> {{ e.start.slice(0, 10)
             }}<button
               v-if="cal(e.calendarId).role !== 'viewer'"
@@ -340,7 +376,11 @@ function dismissInbox() {
         @edit="edit"
         @shift="shift"
       />
-      <button class="fab phone" @click="edit()" aria-label="New event">
+      <button
+        class="fab fixed right-[22px] bottom-[24px] size-[56px] rounded-[16px] bg-(--accent) text-[#171a2c] shadow-[0_4px_12px_#1113] [&_svg]:size-[28px] phone hidden narrow:flex"
+        @click="edit()"
+        aria-label="New event"
+      >
         <Plus />
       </button>
     </section>

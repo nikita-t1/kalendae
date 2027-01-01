@@ -15,36 +15,15 @@ const src = computed(() => {
 </script>
 
 <template>
-  <img v-if="src" :src="src" alt="" :class="banner ? 'banner' : 'thumbnail'" />
+  <img
+    v-if="src"
+    :src="src"
+    alt=""
+    class="block rounded-(--radius-control) object-cover"
+    :class="
+      banner
+        ? 'banner w-full aspect-[10/3]'
+        : 'thumbnail ml-auto h-[40px] w-[52px] flex-none [.card_&]:order-1 wide:[.card_&]:float-right wide:[.card_&]:mb-[6px] wide:[.card_&]:ml-[8px] wide:[.card_&]:w-[68px] wide:[.card_&]:h-[54px]'
+    "
+  />
 </template>
-
-<style scoped>
-img {
-  display: block;
-  object-fit: cover;
-  border-radius: var(--radius-control);
-}
-.banner {
-  width: 100%;
-  aspect-ratio: 10 / 3;
-}
-.thumbnail {
-  flex: none;
-  width: 52px;
-  height: 40px;
-  margin-left: auto;
-}
-@media (max-width: 860px) {
-  .card .thumbnail {
-    order: 1;
-  }
-}
-@media (min-width: 861px) {
-  .card .thumbnail {
-    float: right;
-    margin: 0 0 6px 8px;
-    width: 68px;
-    height: 54px;
-  }
-}
-</style>

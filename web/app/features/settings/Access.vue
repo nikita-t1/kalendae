@@ -83,7 +83,9 @@ function revoke(key: string) {
 </script>
 
 <template>
-  <section>
+  <section
+    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px]"
+  >
     <h2><ShieldCheck />{{ t('msgNotificationsAccess') }}</h2>
     <AppDialog ref="renameDialog">
       <form @submit.prevent="rename">
@@ -165,7 +167,11 @@ function revoke(key: string) {
       </ActionButton>
     </details>
     <ActionButton @click="manage()">{{ t('sessionEnd') }}</ActionButton>
-    <div class="row" v-for="s in accessList.feeds" :key="s.key">
+    <div
+      class="row flex flex-wrap items-center justify-between gap-[10px]"
+      v-for="s in accessList.feeds"
+      :key="s.key"
+    >
       {{ s.label || (s.cal && cal(s.cal)?.name) }} · {{ s.key.slice(0, 6)
       }}<ActionButton @click="revoke(s.key)">
         {{ t('msgRevoke') }}

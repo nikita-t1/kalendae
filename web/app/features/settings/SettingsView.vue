@@ -59,9 +59,11 @@ const panels = computed(() => [
 <template>
   <section
     v-if="state"
-    class="workspace settings-page overflow-y-auto bg-[var(--canvas)]"
+    class="flex min-w-0 flex-col gap-(--space-md) rounded-(--radius-control) border border-solid border-(--line) bg-(--surface) p-[18px] max-[1061px]:p-[14px] workspace settings-page overflow-y-auto bg-[var(--canvas)] flex min-h-0 min-w-0 flex-col px-[14px] pb-[14px] tablet:px-[10px] tablet:pb-[12px] narrow:h-full narrow:p-0 narrow:[&>header]:bg-(--brand) narrow:[&>header]:px-[14px]"
   >
-    <header class="mx-auto w-full max-w-[1100px]">
+    <header
+      class="flex shrink-0 items-center h-[clamp(56px,7vh,66px)] gap-[10px] tablet:gap-[7px] narrow:h-[62px] narrow:gap-[4px] narrow:px-[10px] narrow:py-[6px] narrow:text-white mx-auto w-full max-w-[1100px]"
+    >
       <button @click="emit('back')" :aria-label="labels.calendar">
         <ArrowLeft />
       </button>
@@ -71,9 +73,12 @@ const panels = computed(() => [
       }}</span>
     </header>
     <main
-      class="preferences mx-auto grid w-full max-w-[1100px] grid-cols-[220px_minmax(0,1fr)] items-start gap-x-6 gap-y-3 pb-4"
+      class="preferences mx-auto grid w-full max-w-[1100px] grid-cols-[220px_minmax(0,1fr)] items-start gap-x-6 gap-y-3 pb-4 max-[1061px]:grid-cols-1 max-[1061px]:max-w-[680px] narrow:p-[10px]"
     >
-      <nav class="grid gap-0.5" :aria-label="labels.settings">
+      <nav
+        class="grid gap-0.5 max-[1061px]:hidden"
+        :aria-label="labels.settings"
+      >
         <button
           v-for="item in panels"
           :key="item.id"
@@ -84,7 +89,7 @@ const panels = computed(() => [
         </button>
       </nav>
       <select
-        class="panel-picker hidden"
+        class="panel-picker hidden max-[1061px]:block max-[1061px]:w-full"
         :aria-label="labels.settings"
         v-model="panel"
       >
